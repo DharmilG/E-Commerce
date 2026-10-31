@@ -21,5 +21,8 @@ process.env.DATABASE_URL = testDatabaseUrl;
 process.env.DATABASE_TEST_URL = testDatabaseUrl;
 process.env.REDIS_URL = process.env.REDIS_URL ?? 'redis://localhost:6379';
 process.env.KAFKA_BROKERS = process.env.KAFKA_BROKERS ?? 'localhost:9092';
+// No suite joins the consumer group unless it opts in: the HTTP tests must not
+// depend on a broker, and the one live spec sets this back to 'true' itself.
+process.env.KAFKA_CONSUMER_ENABLED = 'false';
 process.env.INTERNAL_SERVICE_KEY =
   process.env.INTERNAL_SERVICE_KEY ?? 'dev-internal-service-key-change-in-prod';

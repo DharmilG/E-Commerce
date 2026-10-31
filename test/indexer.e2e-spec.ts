@@ -563,10 +563,20 @@ describe('Indexer & Internal API (e2e)', () => {
       expect(response.body).toEqual({
         accepted: expect.any(Number),
         skipped: expect.any(Number),
+        committed: expect.any(Number),
         duplicate: expect.any(Number),
         ignored: expect.any(Number),
         invalid: expect.any(Number),
         dlq: expect.any(Number),
+        commit: expect.any(Number),
+        stalled: expect.any(Number),
+        // `srch-002` additions: the lag gauge and the last committed offset.
+        // No sample exists without a broker, and nothing committed on the
+        // in-memory path, so both are still empty here.
+        lag: {},
+        totalLag: 0,
+        lastCommit: null,
+        sampledAt: null,
       });
 
       // The suite consumed events above, so the in-memory path must be counted.

@@ -17,6 +17,9 @@ export const envValidationSchema = Joi.object({
     .pattern(/^rediss?:\/\/.+/)
     .default('redis://localhost:6379'),
   KAFKA_BROKERS: Joi.string().default('localhost:9092'),
+  // Off keeps the HTTP API and the index searchable without the consumer: the
+  // suite sets it to false, and an operator can park ingestion on purpose.
+  KAFKA_CONSUMER_ENABLED: Joi.boolean().default(true),
   INTERNAL_SERVICE_KEY: Joi.string()
     .min(16)
     .default('dev-internal-service-key-change-in-prod'),
