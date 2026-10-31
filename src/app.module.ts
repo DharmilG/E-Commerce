@@ -21,6 +21,8 @@ import Joi from 'joi';
         JWT_SECRET: Joi.string().min(32).required(),
         KAFKA_BROKERS: Joi.string().default('localhost:9092'),
         DISABLE_OUTBOX_RELAY: Joi.boolean().default(false),
+        // Where add-to-cart reads names and payable prices from.
+        CATALOG_SVC_URL: Joi.string().uri().default('http://localhost:4020'),
         // The guard's development fallback must be impossible in production.
         INTERNAL_SERVICE_KEY: Joi.string()
           .min(16)

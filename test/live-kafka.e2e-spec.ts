@@ -24,7 +24,11 @@ import {
   OUTBOX_STORE,
 } from '@ecom/messaging/nest';
 import { AppModule } from './../src/app.module.js';
-import { FIXTURE_PRODUCTS } from './../src/cart/catalog.client.js';
+import { CATALOG_CLIENT } from './../src/cart/catalog.client.js';
+import {
+  FixtureCatalogClient,
+  FIXTURE_PRODUCTS,
+} from './../src/cart/catalog.fixture.js';
 import { closePool, getPool } from './../src/db/pool.js';
 import {
   cartOutboxRows,
@@ -74,6 +78,8 @@ describe.runIf(RUN_LIVE)('cart.updated over a real broker (live)', () => {
     const moduleFixture = await Test.createTestingModule({
       imports: [AppModule],
     })
+      .overrideProvider(CATALOG_CLIENT)
+      .useClass(FixtureCatalogClient)
       .overrideProvider(OUTBOX_PUBLISHER)
       .useValue(publisher)
       .compile();

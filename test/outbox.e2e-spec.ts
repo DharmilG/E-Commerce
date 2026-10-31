@@ -27,9 +27,13 @@ import {
 } from './../src/auth/auth.constants.js';
 import { AppModule } from './../src/app.module.js';
 import {
-  FIXTURE_PRODUCTS,
+  CATALOG_CLIENT,
   type CatalogProductSnapshot,
 } from './../src/cart/catalog.client.js';
+import {
+  FixtureCatalogClient,
+  FIXTURE_PRODUCTS,
+} from './../src/cart/catalog.fixture.js';
 import { closePool, getPool } from './../src/db/pool.js';
 import {
   cartOutboxRows,
@@ -136,6 +140,8 @@ describe('Cart outbox (e2e)', () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     })
+      .overrideProvider(CATALOG_CLIENT)
+      .useClass(FixtureCatalogClient)
       .overrideProvider(OUTBOX_PUBLISHER)
       .useValue(publisher)
       .compile();

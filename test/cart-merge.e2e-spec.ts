@@ -13,10 +13,12 @@ import {
   JWT_ISSUER,
 } from './../src/auth/auth.constants.js';
 import { AppModule } from './../src/app.module.js';
-import {
-  FIXTURE_PRODUCTS,
-} from './../src/cart/catalog.client.js';
+import { CATALOG_CLIENT } from './../src/cart/catalog.client.js';
 import type { CatalogProductSnapshot } from './../src/cart/catalog.client.js';
+import {
+  FixtureCatalogClient,
+  FIXTURE_PRODUCTS,
+} from './../src/cart/catalog.fixture.js';
 import { closePool, getPool } from './../src/db/pool.js';
 import { SettingsService } from './../src/settings/settings.service.js';
 import type { GuestMergeStrategy } from './../src/settings/settings.registry.js';
@@ -517,6 +519,8 @@ async function createApp(
   const builder: TestingModuleBuilder = Test.createTestingModule({
     imports: [AppModule],
   })
+    .overrideProvider(CATALOG_CLIENT)
+    .useClass(FixtureCatalogClient)
     .overrideProvider(SettingsService)
     .useValue({
       getGuestMergeStrategy: async () => policy(),

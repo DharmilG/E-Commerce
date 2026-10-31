@@ -16,9 +16,11 @@ import {
   JWT_ISSUER,
 } from './../src/auth/auth.constants.js';
 import { AppModule } from './../src/app.module.js';
+import { CATALOG_CLIENT } from './../src/cart/catalog.client.js';
 import {
+  FixtureCatalogClient,
   FIXTURE_PRODUCTS,
-} from './../src/cart/catalog.client.js';
+} from './../src/cart/catalog.fixture.js';
 import { closePool, getPool } from './../src/db/pool.js';
 import { RedisService } from './../src/redis/redis.service.js';
 import {
@@ -544,7 +546,11 @@ describe('Cart CRUD (e2e)', () => {
 async function createApp(redisDown = false): Promise<INestApplication<App>> {
   let builder: TestingModuleBuilder = Test.createTestingModule({
     imports: [AppModule],
-  });
+  })
+    // Add-to-cart reads catalog over HTTP in production; the suite reads the
+    // fixture so it needs neither catalog-svc nor a network.
+    .overrideProvider(CATALOG_CLIENT)
+    .useClass(FixtureCatalogClient);
 
   if (redisDown) {
     builder = builder.overrideProvider(RedisService).useValue({

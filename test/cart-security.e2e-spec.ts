@@ -12,6 +12,8 @@ import {
   JWT_ISSUER,
 } from './../src/auth/auth.constants.js';
 import { AppModule } from './../src/app.module.js';
+import { CATALOG_CLIENT } from './../src/cart/catalog.client.js';
+import { FixtureCatalogClient } from './../src/cart/catalog.fixture.js';
 import { closePool, getPool } from './../src/db/pool.js';
 import {
   countCartOutboxFor,
@@ -37,7 +39,9 @@ describe('Cart Security & Audit (e2e)', () => {
   beforeAll(async () => {
     const builder = Test.createTestingModule({
       imports: [AppModule],
-    });
+    })
+      .overrideProvider(CATALOG_CLIENT)
+      .useClass(FixtureCatalogClient);
 
     const moduleFixture = await builder.compile();
     app = moduleFixture.createNestApplication();

@@ -11,7 +11,8 @@ import { CartMergeService } from './cart-merge.service.js';
 import { CartController } from './cart.controller.js';
 import { CartRepository } from './cart.repository.js';
 import { CartService } from './cart.service.js';
-import { CATALOG_CLIENT, FixtureCatalogClient } from './catalog.client.js';
+import { CATALOG_CLIENT } from './catalog.client.js';
+import { HttpCatalogClient } from './http-catalog.client.js';
 import { IdempotencyInterceptor } from './idempotency.interceptor.js';
 import { IdempotencyService } from './idempotency.service.js';
 
@@ -40,7 +41,10 @@ import { IdempotencyService } from './idempotency.service.js';
     IdempotencyInterceptor,
     {
       provide: CATALOG_CLIENT,
-      useClass: FixtureCatalogClient,
+      // The cart snapshots name and price at add time, so this is the write
+      // path that decides what the customer is quoted. It has to be the real
+      // catalog; the fixture lives in catalog.fixture.ts for suites only.
+      useClass: HttpCatalogClient,
     },
     {
       provide: APP_FILTER,

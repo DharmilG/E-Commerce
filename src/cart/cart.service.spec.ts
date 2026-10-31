@@ -1,6 +1,6 @@
 import type { CartIdentity } from '../auth/guards/cart-identity.guard.js';
 import type { CatalogClient } from './catalog.client.js';
-import { FIXTURE_PRODUCTS } from './catalog.client.js';
+import { FIXTURE_PRODUCTS } from './catalog.fixture.js';
 import type { CartRepository, CartItemRow, CartRow } from './cart.repository.js';
 import { computeTotals } from './cart.mapper.js';
 import { CartService } from './cart.service.js';

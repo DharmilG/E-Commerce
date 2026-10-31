@@ -13,6 +13,8 @@ import {
 } from './../src/auth/auth.constants.js';
 import { DEFAULT_INTERNAL_SERVICE_KEY } from './../src/auth/guards/service-key.guard.js';
 import { AppModule } from './../src/app.module.js';
+import { CATALOG_CLIENT } from './../src/cart/catalog.client.js';
+import { FixtureCatalogClient } from './../src/cart/catalog.fixture.js';
 import { closePool, getPool } from './../src/db/pool.js';
 import {
   cartOutboxRows,
@@ -198,7 +200,10 @@ describe('Internal cart conversion (e2e)', () => {
 async function createApp(): Promise<INestApplication<App>> {
   const moduleFixture = await Test.createTestingModule({
     imports: [AppModule],
-  }).compile();
+  })
+    .overrideProvider(CATALOG_CLIENT)
+    .useClass(FixtureCatalogClient)
+    .compile();
 
   const app = moduleFixture.createNestApplication();
   app.setGlobalPrefix('/api/v1', {
