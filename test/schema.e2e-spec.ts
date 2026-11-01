@@ -30,7 +30,7 @@ describe('Cart Schema (e2e)', () => {
     await closePool();
   });
 
-  it('1. 7 base tables exist in cart schema', async () => {
+  it('1. 8 base tables exist in cart schema', async () => {
     const { rows } = await client.query<{ table_name: string }>(
       `SELECT table_name 
        FROM information_schema.tables 
@@ -43,6 +43,7 @@ describe('Cart Schema (e2e)', () => {
       'cart_items',
       'carts',
       'outbox',
+      'processed_events',
       'settings',
       'settings_audit',
       'wishlist_items',
@@ -70,6 +71,7 @@ describe('Cart Schema (e2e)', () => {
       'idx_cart_settings_audit_scope_changed_at',
       'idx_cart_settings_audit_changed_by',
       'idx_outbox_pending',
+      'idx_cart_processed_events_processed_at',
     ];
 
     for (const expected of expectedIndexes) {

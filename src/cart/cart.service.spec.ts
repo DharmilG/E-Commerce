@@ -17,7 +17,6 @@ describe('CartService', () => {
   let deleteItem: ReturnType<typeof vi.fn>;
   let deleteItems: ReturnType<typeof vi.fn>;
   let clearItems: ReturnType<typeof vi.fn>;
-  let convertActiveCart: ReturnType<typeof vi.fn>;
   let catalogGetProduct: ReturnType<typeof vi.fn>;
   let service: CartService;
 
@@ -44,7 +43,6 @@ describe('CartService', () => {
     deleteItem = vi.fn();
     deleteItems = vi.fn();
     clearItems = vi.fn();
-    convertActiveCart = vi.fn();
     catalogGetProduct = vi.fn();
 
     const repository = {
@@ -56,7 +54,6 @@ describe('CartService', () => {
       deleteItem,
       deleteItems,
       clearItems,
-      convertActiveCart,
     } as unknown as CartRepository;
     const catalog = {
       getProduct: catalogGetProduct,
@@ -183,35 +180,6 @@ describe('CartService', () => {
       service.removeItem(identity, 'foreign-item'),
     ).rejects.toMatchObject({
       response: { code: 'CART_ITEM_NOT_FOUND' },
-    });
-  });
-
-  describe('convertCart', () => {
-    const userCart: CartRow = {
-      ...cart,
-      user_id: '11111111-1111-4111-8111-111111111111',
-      session_id: null,
-      status: 'converted',
-      last_activity_at: new Date('2026-10-30T10:00:00Z'),
-    };
-
-    it('returns the converted cart without re-reading its items', async () => {
-      convertActiveCart.mockResolvedValue(userCart);
-
-      const result = await service.convertCart(userCart.user_id!);
-
-      expect(convertActiveCart).toHaveBeenCalledWith(userCart.user_id);
-      expect(result).toEqual({
-        cartId: userCart.id,
-        convertedAt: '2026-10-30T10:00:00.000Z',
-      });
-      expect(findItems).not.toHaveBeenCalled();
-    });
-
-    it('returns null when there is no active cart', async () => {
-      convertActiveCart.mockResolvedValue(null);
-
-      await expect(service.convertCart(userCart.user_id!)).resolves.toBeNull();
     });
   });
 

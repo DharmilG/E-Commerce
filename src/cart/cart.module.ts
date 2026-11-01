@@ -31,7 +31,9 @@ import { IdempotencyService } from './idempotency.service.js';
     }),
   ],
   controllers: [CartController],
-  exports: [CartService],
+  // `CartRepository` goes out too: the `order.created` consumer has to convert
+  // a cart inside the transaction its own idempotency claim opened.
+  exports: [CartService, CartRepository],
   providers: [
     CartService,
     CartMergeService,

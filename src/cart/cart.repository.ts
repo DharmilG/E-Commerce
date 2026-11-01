@@ -240,31 +240,43 @@ export class CartRepository {
   }
 
   /**
-   * Converts the user's active cart in place. The partial unique index
-   * `one_active_cart_per_user` guarantees at most one row, but the items must be
-   * read against the same snapshot as the status change, so this is a
-   * transaction: `UPDATE ... RETURNING` then read items then record.
+   * Converts the user's active cart in place, inside the caller's transaction.
+   *
+   * `ca-009` replaced the internal HTTP bridge with an `order.created`
+   * consumer, and the consumer has to claim the event id and convert the cart
+   * atomically: a claim that commits without the conversion would lose the
+   * conversion on a redelivery, and a conversion without the claim would run
+   * twice. So this takes the client rather than opening its own transaction,
+   * and the caller (`OrderCreatedHandler`) passes the one its claim is using.
+   *
+   * The partial unique index `one_active_cart_per_user` guarantees at most one
+   * row; `UPDATE ... RETURNING` then reads items and records the
+   * `cart.updated` row against that same snapshot.
+   *
+   * `null` means the user had no active cart — a shopper who checked out
+   * without one, or a replay after the first delivery converted it.
    */
-  async convertActiveCart(userId: string): Promise<CartRow | null> {
-    return this.withTransaction(async (client) => {
-      const { rows } = await client.query<CartRow>(
-        `UPDATE cart.carts
-            SET status = 'converted',
-                last_activity_at = now()
-          WHERE user_id = $1
-            AND status = 'active'
-          RETURNING ${CART_COLUMNS}`,
-        [userId],
-      );
+  async convertForOrder(
+    client: PoolClient,
+    userId: string,
+  ): Promise<CartRow | null> {
+    const { rows } = await client.query<CartRow>(
+      `UPDATE cart.carts
+          SET status = 'converted',
+              last_activity_at = now()
+        WHERE user_id = $1
+          AND status = 'active'
+        RETURNING ${CART_COLUMNS}`,
+      [userId],
+    );
 
-      const cart = rows[0];
-      if (!cart) {
-        return null;
-      }
+    const cart = rows[0];
+    if (!cart) {
+      return null;
+    }
 
-      await this.record(client, cart);
-      return cart;
-    });
+    await this.record(client, cart);
+    return cart;
   }
 
   async mergeActiveCarts(
@@ -527,7 +539,15 @@ export class CartRepository {
     return items;
   }
 
-  private async withTransaction<T>(
+  /**
+   * Runs `action` in one transaction on its own connection.
+   *
+   * Public because the `order.created` consumer needs the claim
+   * (`ProcessedEventsStore.claim`) and the conversion to share a transaction,
+   * and only the repository owns the connection pool. Every other caller here
+   * is a mutating method wrapping itself.
+   */
+  async withTransaction<T>(
     action: (client: PoolClient) => Promise<T>,
   ): Promise<T> {
     const client = await getPool().connect();
