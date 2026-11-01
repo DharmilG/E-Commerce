@@ -104,6 +104,53 @@ Each record is classified against `@ecom/contracts` before any database work:
 Dedupe lives in `search.processed_events` (`db/003-processed-events.sql`), so a
 redelivery is a no-op even when its payload looks newer than the stored row.
 
+### DLQ replay
+
+A record that cannot be indexed is parked in `<topic>.dlq` as a JSON envelope
+written by the shared `KafkaDlqPublisher`:
+
+```jsonc
+{
+  "source": { "topic": "product.updated", "partition": 0, "offset": "42" },
+  "failedAt": "2026-10-31T10:00:00.000Z",
+  "reason": "invalid-payload",        // invalid-json | invalid-envelope | invalid-payload | transient-exhausted
+  "error": "…",
+  "originalPayload": { /* … */ },     // present when the body parsed but was rejected
+  "rawValue": "…"                      // present for invalid-json, where nothing parsed
+}
+```
+
+Once the cause is fixed (a corrected contract, a broker that came back, a poison
+record you mean to retry), the replay tool re-publishes each dead letter back to
+its **source topic** so the normal consumer path runs it again — you never
+copy/paste from the DLQ:
+
+```bash
+pnpm build
+pnpm replay:dlq                                   # every subscribed topic
+pnpm replay:dlq -- --topic product.updated        # one source topic
+pnpm replay:dlq -- --idle-ms 5000 --max 1000      # tune the drain window / cap
+```
+
+How it works and why it is safe:
+
+- It reads `<topic>.dlq` from the beginning under a short-lived
+  `search-svc-dlq-replay-*` group, so it never disturbs the live `search-svc`
+  group's committed offsets.
+- A record is replayed when it carries a recoverable body: `originalPayload`
+  (re-published verbatim) or, failing that, `rawValue`. Records with no value,
+  non-JSON values, a missing source topic, or a source topic that is itself a
+  `.dlq` (a replay loop) are skipped and reported, never guessed at.
+- The partition key is carried through, so ordering per aggregate is preserved.
+- Re-running is harmless: an event the consumer already applied is deduped by
+  `search.processed_events`, and one it never applied is exactly what you wanted
+  re-sent. A producer rejection aborts the pass loudly rather than reporting a
+  silently-short replay.
+
+The interpretation lives in `src/events/dlq-replay.ts` (pure, unit-tested in
+`test/dlq-replay.spec.ts`); `src/events/dlq-replay.cli.ts` is only the kafkajs
+wiring around it.
+
 ## Environment
 
 | Variable | Default | Notes |
