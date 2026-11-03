@@ -5,6 +5,9 @@ CREATE SCHEMA IF NOT EXISTS search;
 -- 1. search_documents
 -- Denormalized, eventually consistent read model indexed from Kafka events (product, category, blog).
 -- search_vector is automatically maintained via PostgreSQL GENERATED ALWAYS AS ... STORED.
+-- The identity is (document_type, id): `id` is a *source entity* id, and the type is
+-- part of it, so a product and a category may legitimately carry the same id. This is
+-- also the arbiter the indexer's `ON CONFLICT (document_type, id)` upsert matches.
 CREATE TABLE IF NOT EXISTS search.search_documents (
   id varchar(64) NOT NULL,
   document_type varchar(20) NOT NULL,
@@ -22,16 +25,12 @@ CREATE TABLE IF NOT EXISTS search.search_documents (
   ) STORED,
   source_updated_at timestamptz NOT NULL,
   synced_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT search_documents_pkey PRIMARY KEY (id),
+  CONSTRAINT search_documents_pkey PRIMARY KEY (document_type, id),
   CONSTRAINT chk_search_documents_type CHECK (document_type IN ('product', 'category', 'blog')),
   CONSTRAINT chk_search_documents_status CHECK (status IN ('active', 'inactive')),
   CONSTRAINT chk_search_documents_price CHECK (price >= 0),
   CONSTRAINT chk_search_documents_effective_price CHECK (effective_price >= 0)
 );
-
--- Explicit target for ON CONFLICT (document_type, id) upserts
-CREATE UNIQUE INDEX IF NOT EXISTS search_documents_type_id_key
-  ON search.search_documents (document_type, id);
 
 -- Full-text search index over the generated tsvector
 CREATE INDEX IF NOT EXISTS idx_search_documents_vector

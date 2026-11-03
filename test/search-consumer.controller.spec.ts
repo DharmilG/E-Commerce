@@ -5,8 +5,13 @@ import {
   RecordingLogger,
   type KafkaProducerLike,
 } from '@ecom/messaging';
-import { KafkaEventHandler, KafkaConsumerStalledError } from '@ecom/messaging/nest';
+import {
+  KafkaConsumerStalledError,
+  KafkaEventHandler,
+  type KafkaEventHandlerOptions,
+} from '@ecom/messaging/nest/consumer';
 import { ConsumerMetrics } from '../src/events/consumer-metrics.js';
+import { INDEX_CONSTRAINT_VIOLATION, translateIndexError } from '../src/events/index-errors.js';
 import { SearchConsumerController } from '../src/events/search-consumer.controller.js';
 import type {
   HandleEventOutcome,
@@ -71,6 +76,38 @@ describe('SearchConsumerController', () => {
     return request.topic;
   };
 
+  /**
+   * Built per case rather than in `beforeEach` because one case has to pass
+   * `translateError`: the terminal mapping belongs to search-svc, and proving the
+   * consumer is wired to it is the point of that case.
+   */
+  const buildHandler = (overrides: KafkaEventHandlerOptions = {}) => {
+    const dlq = new KafkaDlqPublisher({
+      brokers: ['localhost:9092'],
+      clientId: 'search-svc-test',
+      producer: producer as KafkaProducerLike,
+      clock: () => new Date('2026-10-31T12:00:00.000Z'),
+    });
+
+    return new KafkaEventHandler({
+      dlq,
+      metrics,
+      logger: new RecordingLogger(),
+      maxRetries: 2,
+      retryDelaysMs: [1, 2],
+      sleep: async () => {
+        order.push('sleep');
+      },
+      ...overrides,
+    });
+  };
+
+  const buildController = (overrides: KafkaEventHandlerOptions = {}) =>
+    new SearchConsumerController(
+      buildHandler(overrides),
+      indexer as unknown as IndexerService,
+    );
+
   beforeEach(() => {
     order.length = 0;
     indexer = { handleEvent: vi.fn() };
@@ -89,28 +126,7 @@ describe('SearchConsumerController', () => {
       }),
     };
 
-    const dlq = new KafkaDlqPublisher({
-      brokers: ['localhost:9092'],
-      clientId: 'search-svc-test',
-      producer: producer as KafkaProducerLike,
-      clock: () => new Date('2026-10-31T12:00:00.000Z'),
-    });
-
-    const handler = new KafkaEventHandler({
-      dlq,
-      metrics,
-      logger: new RecordingLogger(),
-      maxRetries: 2,
-      retryDelaysMs: [1, 2],
-      sleep: async () => {
-        order.push('sleep');
-      },
-    });
-
-    controller = new SearchConsumerController(
-      handler,
-      indexer as unknown as IndexerService,
-    );
+    controller = buildController();
   });
 
   it('indexes a valid message, commits the next offset, and counts it', async () => {
@@ -269,6 +285,36 @@ describe('SearchConsumerController', () => {
     expect(order).toEqual(['sleep', 'sleep', 'dlq', 'commit']);
     expect(commitOffsets).toHaveBeenCalledWith([
       { topic: 'blog.updated', partition: 1, offset: '201' },
+    ]);
+    expect(metrics.snapshot()).toMatchObject({ dlq: 1, stalled: 0 });
+  });
+
+  it('dead-letters a constraint breach on the first attempt and still commits', async () => {
+    controller = buildController({ translateError: translateIndexError });
+    indexer.handleEvent.mockRejectedValue(
+      Object.assign(
+        new Error(
+          'duplicate key value violates unique constraint "search_documents_pkey"',
+        ),
+        { code: '23505' },
+      ),
+    );
+
+    await controller.onProductUpdated(
+      JSON.stringify(envelope()),
+      context('61', 2),
+    );
+
+    // Redelivery cannot repair a deterministic constraint breach, so the ladder is
+    // never walked: no `sleep` in the order, and the handler ran exactly once. That
+    // is what keeps the partition inside its broker session — the outage this
+    // prevents was a 31s ladder outrunning a 30s session timeout.
+    expect(indexer.handleEvent).toHaveBeenCalledTimes(1);
+    expect(order).toEqual(['dlq', 'commit']);
+    expect(sentTopic()).toBe('product.updated.dlq');
+    expect(sentRecord().reason).toBe(INDEX_CONSTRAINT_VIOLATION);
+    expect(commitOffsets).toHaveBeenCalledWith([
+      { topic: 'product.updated', partition: 2, offset: '62' },
     ]);
     expect(metrics.snapshot()).toMatchObject({ dlq: 1, stalled: 0 });
   });

@@ -26,6 +26,9 @@ export class IndexerRepository {
   }
 
   async upsert(doc: SearchDocument, client?: PoolClient): Promise<UpsertResult> {
+    // The arbiter is the primary key, so (document_type, id) is the whole
+    // identity: the same source id under another document_type is a different
+    // document and inserts rather than colliding on `id` alone.
     const query = `
       INSERT INTO search.search_documents (
         id, document_type, title, slug, content, image_url,
@@ -82,6 +85,7 @@ export class IndexerRepository {
   }
 
   async forceUpsert(doc: SearchDocument, client: PoolClient): Promise<void> {
+    // Same arbiter as `upsert`; see the note there for why it is the primary key.
     const query = `
       INSERT INTO search.search_documents (
         id, document_type, title, slug, content, image_url,

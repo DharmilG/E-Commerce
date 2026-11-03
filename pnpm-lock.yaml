@@ -9,11 +9,11 @@ importers:
   .:
     dependencies:
       '@ecom/contracts':
-        specifier: file:./vendor/ecom-contracts-1.9.0.tgz
-        version: file:vendor/ecom-contracts-1.9.0.tgz(zod@4.6.7)
+        specifier: file:./vendor/ecom-contracts-1.13.0.tgz
+        version: file:vendor/ecom-contracts-1.13.0.tgz(zod@4.6.7)
       '@ecom/messaging':
-        specifier: file:../ecom-messaging/ecom-messaging-0.3.0.tgz
-        version: file:../ecom-messaging/ecom-messaging-0.3.0.tgz(@ecom/contracts@file:vendor/ecom-contracts-1.9.0.tgz(zod@4.6.7))(@nestjs/common@12.3.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/microservices@12.3.2)(kafkajs@2.2.4)
+        specifier: file:../ecom-messaging/ecom-messaging-0.5.0.tgz
+        version: file:../ecom-messaging/ecom-messaging-0.5.0.tgz(@ecom/contracts@file:vendor/ecom-contracts-1.13.0.tgz(zod@4.6.7))(@nestjs/common@12.3.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/microservices@12.3.2)(kafkajs@2.2.4)
       '@nestjs/common':
         specifier: ^12.0.1
         version: 12.3.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
@@ -164,23 +164,26 @@ packages:
     resolution: {integrity: sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==}
     engines: {node: '>=0.1.90'}
 
-  '@ecom/contracts@file:vendor/ecom-contracts-1.9.0.tgz':
-    resolution: {integrity: sha512-oI4qtc6YqPUCNNxDDevG1fYtfaDth84CBppUrgErdpLOSOW24OsjTaO3XKYGgNFc1jxkFQRAReOhQBYLcJsnsw==, tarball: file:vendor/ecom-contracts-1.9.0.tgz}
-    version: 1.9.0
+  '@ecom/contracts@file:vendor/ecom-contracts-1.13.0.tgz':
+    resolution: {integrity: sha512-QiBNfYGy54Ac4WYhPA8+/uO5Z6qod1OCDBY0Coz8jameOQz5omt4gD41IczUlF3H9MhLoudwQyZvbVQkB77K0g==, tarball: file:vendor/ecom-contracts-1.13.0.tgz}
+    version: 1.13.0
     engines: {node: '>=22'}
     peerDependencies:
       zod: '>=4 <5'
 
-  '@ecom/messaging@file:../ecom-messaging/ecom-messaging-0.3.0.tgz':
-    resolution: {integrity: sha512-T1BwHxHKwInElYFysGYd/1cClInrwEmRSV8n+foFcHGzmDzF3/FtPXFWVAxB8+zCnKjX/3GP5mVDzn1tY3MqBg==, tarball: file:../ecom-messaging/ecom-messaging-0.3.0.tgz}
-    version: 0.3.0
+  '@ecom/messaging@file:../ecom-messaging/ecom-messaging-0.5.0.tgz':
+    resolution: {integrity: sha512-B4qFTPB4zXfE80d9rlQ/gctlYe3iFVFuY+PxDiXiaRkVbm+NrnARHsbQzK0O71jQwTXiibLnwfQS8R/NH90FSw==, tarball: file:../ecom-messaging/ecom-messaging-0.5.0.tgz}
+    version: 0.5.0
     engines: {node: '>=22'}
     peerDependencies:
+      '@aws-sdk/client-sqs': ^3.1100.0
       '@ecom/contracts': '>=1.9.0 <2'
       '@nestjs/common': ^12.0.1
       '@nestjs/microservices': ^12.0.1
       kafkajs: ^2.2.4
     peerDependenciesMeta:
+      '@aws-sdk/client-sqs':
+        optional: true
       '@nestjs/common':
         optional: true
       '@nestjs/microservices':
@@ -2009,13 +2012,13 @@ snapshots:
   '@colors/colors@1.5.0':
     optional: true
 
-  '@ecom/contracts@file:vendor/ecom-contracts-1.9.0.tgz(zod@4.6.7)':
+  '@ecom/contracts@file:vendor/ecom-contracts-1.13.0.tgz(zod@4.6.7)':
     dependencies:
       zod: 4.6.7
 
-  '@ecom/messaging@file:../ecom-messaging/ecom-messaging-0.3.0.tgz(@ecom/contracts@file:vendor/ecom-contracts-1.9.0.tgz(zod@4.6.7))(@nestjs/common@12.3.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/microservices@12.3.2)(kafkajs@2.2.4)':
+  '@ecom/messaging@file:../ecom-messaging/ecom-messaging-0.5.0.tgz(@ecom/contracts@file:vendor/ecom-contracts-1.13.0.tgz(zod@4.6.7))(@nestjs/common@12.3.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/microservices@12.3.2)(kafkajs@2.2.4)':
     dependencies:
-      '@ecom/contracts': file:vendor/ecom-contracts-1.9.0.tgz(zod@4.6.7)
+      '@ecom/contracts': file:vendor/ecom-contracts-1.13.0.tgz(zod@4.6.7)
     optionalDependencies:
       '@nestjs/common': 12.3.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
       '@nestjs/microservices': 12.3.2(@nestjs/common@12.3.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(ioredis@6.0.0(supports-color@7.2.0))(kafkajs@2.2.4)(reflect-metadata@0.2.2)(rxjs@7.8.2)

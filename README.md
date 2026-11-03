@@ -28,26 +28,40 @@ pnpm start:dev
 
 The service listens on `http://127.0.0.1:4090`.
 
-### Database Schema & Seed Setup (Manual)
+### Database Schema Setup (Manual)
 
-To apply the schema and seed dataset manually via `psql`:
+The two databases are **not** set up the same way, and the difference is the whole
+point: the dev index is a read model that must match its sources, so nothing here
+hand-authors a row into it.
 
 ```bash
-# Development database
+# Development database — schema only. The index is populated by Kafka events and
+# `pnpm search:reindex` in ../ecom-infra, never by a SQL fixture.
 psql -h localhost -p 5433 -U ecom -d ecom -f db/001-search-schema.sql
-psql -h localhost -p 5433 -U ecom -d ecom -f db/002-seed-search.sql
 psql -h localhost -p 5433 -U ecom -d ecom -f db/003-processed-events.sql
+psql -h localhost -p 5433 -U ecom -d ecom -f db/004-search-documents-composite-pk.sql
 
-# E2E test database
+# E2E test database — schema plus the fixed 12-document fixture the suites assert on.
 psql -h localhost -p 5433 -U ecom -d postgres -c "CREATE DATABASE ecom_search_test;"
 psql -h localhost -p 5433 -U ecom -d ecom_search_test -f db/001-search-schema.sql
 psql -h localhost -p 5433 -U ecom -d ecom_search_test -f db/002-seed-search.sql
 psql -h localhost -p 5433 -U ecom -d ecom_search_test -f db/003-processed-events.sql
+psql -h localhost -p 5433 -U ecom -d ecom_search_test -f db/004-search-documents-composite-pk.sql
 ```
 
-`003` creates `search.processed_events`, the consumer's dedupe table. Running
-without it makes `handleEvent` fail on the first mapped event with
-`relation "search.processed_events" does not exist`.
+All four are idempotent, so re-running any of them is a no-op.
+
+- `002-seed-search.sql` is **test-only**. It hand-authors ids that
+  `../catalog-svc/db/002-seed-catalog.sql` assigns to different entity types, so
+  applying it to the dev database writes category documents no source owns — and
+  under the old `PRIMARY KEY (id)` it made the consumer's upsert of the colliding
+  product id a fatal `23505` (`srch-004`).
+- `003` creates `search.processed_events`, the consumer's dedupe table. Running
+  without it makes `handleEvent` fail on the first mapped event with
+  `relation "search.processed_events" does not exist`.
+- `004` makes `(document_type, id)` the primary key, which is what
+  `ON CONFLICT (document_type, id)` arbitrates. On a database that predates it the
+  old unique index is dropped as part of the same transaction.
 
 ## API Endpoints
 
@@ -99,7 +113,8 @@ Each record is classified against `@ecom/contracts` before any database work:
 | Unknown or unsubscribed type | counted as `ignored`, committed, warning |
 | Valid, new event id | `search_documents` upsert + `processed_events` claim in one transaction |
 | Valid, seen event id | counted as `duplicate`, committed, no write |
-| Infrastructure error | 5 attempts (1/2/4/8/16s), then `<topic>.dlq` (`transient-exhausted`); the offset is committed only after the DLQ write succeeds |
+| Constraint violation that redelivery cannot repair (SQLSTATE `23505`) | `<topic>.dlq` (`index-constraint-violation`), committed, **no retry** — `src/events/index-errors.ts` |
+| Infrastructure error | retries with 1/2/4/8/16s sleeps **truncated to a 20s total budget** (`retryBudgetMs`, against the consumer's 45s session timeout), then `<topic>.dlq` (`transient-exhausted`); the offset is committed only after the DLQ write succeeds |
 
 Dedupe lives in `search.processed_events` (`db/003-processed-events.sql`), so a
 redelivery is a no-op even when its payload looks newer than the stored row.
@@ -113,7 +128,7 @@ written by the shared `KafkaDlqPublisher`:
 {
   "source": { "topic": "product.updated", "partition": 0, "offset": "42" },
   "failedAt": "2026-10-31T10:00:00.000Z",
-  "reason": "invalid-payload",        // invalid-json | invalid-envelope | invalid-payload | transient-exhausted
+  "reason": "invalid-payload",        // invalid-json | invalid-envelope | invalid-payload | index-constraint-violation | transient-exhausted
   "error": "…",
   "originalPayload": { /* … */ },     // present when the body parsed but was rejected
   "rawValue": "…"                      // present for invalid-json, where nothing parsed

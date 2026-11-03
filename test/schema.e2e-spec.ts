@@ -80,7 +80,6 @@ describe('Search Schema (e2e)', () => {
 
       const indexNames = result.rows.map((row) => row.indexname);
       expect(indexNames).toContain('search_documents_pkey');
-      expect(indexNames).toContain('search_documents_type_id_key');
       expect(indexNames).toContain('idx_search_documents_vector');
       expect(indexNames).toContain('idx_search_documents_active');
       expect(indexNames).toContain('idx_search_documents_popularity');
@@ -104,6 +103,40 @@ describe('Search Schema (e2e)', () => {
       expect(categoryIndex?.indexdef).toContain(
         "WHERE ((document_type)::text = 'product'::text)",
       );
+    });
+
+    it('makes (document_type, id) the primary key and keeps no second unique path to it', async () => {
+      // The identity of an index row is a source entity id *plus* its type, so
+      // there must be exactly one constraint expressing it. With
+      // `PRIMARY KEY (id)` alongside a unique index on `(document_type, id)`, the
+      // upsert's arbiter matched the index and the insert was then rejected by the
+      // key — a 23505 that redelivery can never clear. `db/004` collapsed the two.
+      const pk = await pool.query<{ condef: string }>(
+        `SELECT pg_get_constraintdef(oid) AS condef
+         FROM pg_constraint
+         WHERE conrelid = 'search.search_documents'::regclass
+           AND contype = 'p'`,
+      );
+      expect(pk.rows).toHaveLength(1);
+      expect(pk.rows[0]?.condef).toBe('PRIMARY KEY (document_type, id)');
+
+      const result = await pool.query<IndexInfo>(
+        `SELECT indexname, indexdef
+         FROM pg_indexes
+         WHERE schemaname = 'search' AND tablename = 'search_documents'`,
+      );
+
+      // The PK index covers exactly the columns the dropped unique index did, so
+      // the lookup `ON CONFLICT (document_type, id)` needs is served by one
+      // index rather than two.
+      expect(result.rows.map((row) => row.indexname)).not.toContain(
+        'search_documents_type_id_key',
+      );
+      const pkey = result.rows.find(
+        (row) => row.indexname === 'search_documents_pkey',
+      );
+      expect(pkey?.indexdef).toContain('UNIQUE INDEX');
+      expect(pkey?.indexdef).toContain('(document_type, id)');
     });
   });
 
@@ -145,10 +178,70 @@ describe('Search Schema (e2e)', () => {
 
         expect(caughtError).not.toBeNull();
         expect(caughtError?.code).toBe('23505'); // unique_violation
-        expect([
-          'search_documents_type_id_key',
-          'search_documents_pkey',
-        ]).toContain(caughtError?.constraint);
+        // One constraint owns this key now, so the error names it — which is what
+        // makes the DLQ reason `index-constraint-violation` debuggable.
+        expect(caughtError?.constraint).toBe('search_documents_pkey');
+      });
+    });
+
+    it('accepts the same id under two document types and upserts each one alone', async () => {
+      // The shape that took the index down: catalog-svc publishes
+      // `...0101` as a product while the search seed owns the same literal for a
+      // category. Both rows are legitimate, and the consumer's upsert targets
+      // `(document_type, id)` — so a type pair on one id must both land and stay
+      // independently updatable.
+      const sharedId = '0190a8b0-0000-7000-8000-000000000990';
+
+      const upsert = (documentType: 'product' | 'category', title: string) =>
+        client.query(
+          `INSERT INTO search.search_documents (
+             id, document_type, title, slug, content, source_updated_at
+           ) VALUES ($1, $2, $3, $4, 'cross-type probe', now())
+           ON CONFLICT (document_type, id) DO UPDATE SET title = EXCLUDED.title`,
+          [sharedId, documentType, title, `shared-id-${documentType}`],
+        );
+
+      await withRollback(async () => {
+        await upsert('product', 'Shared Id Product');
+
+        // The collision. Under the old key this raised 23505 on the first
+        // attempt, and every retry raised it again.
+        const inserted = await upsert('category', 'Shared Id Category');
+        expect(inserted.rowCount).toBe(1);
+
+        const both = await client.query<{
+          document_type: string;
+          title: string;
+        }>(
+          `SELECT document_type, title
+           FROM search.search_documents
+           WHERE id = $1
+           ORDER BY document_type`,
+          [sharedId],
+        );
+        expect(both.rows).toEqual([
+          { document_type: 'category', title: 'Shared Id Category' },
+          { document_type: 'product', title: 'Shared Id Product' },
+        ]);
+
+        // Re-upserting one type rewrites that row only; it neither touches nor
+        // threatens the row that shares its id.
+        await upsert('product', 'Shared Id Product v2');
+
+        const after = await client.query<{
+          document_type: string;
+          title: string;
+        }>(
+          `SELECT document_type, title
+           FROM search.search_documents
+           WHERE id = $1
+           ORDER BY document_type`,
+          [sharedId],
+        );
+        expect(after.rows).toEqual([
+          { document_type: 'category', title: 'Shared Id Category' },
+          { document_type: 'product', title: 'Shared Id Product v2' },
+        ]);
       });
     });
 

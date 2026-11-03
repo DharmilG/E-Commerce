@@ -1,6 +1,6 @@
 import { Controller } from '@nestjs/common';
 import { Ctx, EventPattern, Payload, type KafkaContext } from '@nestjs/microservices';
-import { KafkaEventHandler } from '@ecom/messaging/nest';
+import { KafkaEventHandler } from '@ecom/messaging/nest/consumer';
 import { IndexerService } from '../indexer/indexer.service.js';
 import { toHandlerOutcome } from './handler-outcome.js';
 import type { SearchTopic } from './search-topics.js';

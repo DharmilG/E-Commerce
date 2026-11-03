@@ -3,9 +3,11 @@ import request from 'supertest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import type { Pool } from 'pg';
+import type { SearchDocument } from '@ecom/contracts';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { closePool, getPool } from '../src/db/pool.js';
+import { IndexerRepository } from '../src/indexer/indexer.repository.js';
 import { DEFAULT_INTERNAL_SERVICE_KEY } from '../src/auth/guards/service-key.guard.js';
 import { InMemoryEventConsumer } from '../src/events/in-memory-event-consumer.js';
 
@@ -293,6 +295,89 @@ describe('Indexer & Internal API (e2e)', () => {
           code: 'PAYLOAD_TOO_LARGE',
         },
       });
+    });
+  });
+
+  describe('IndexerRepository against the composite primary key', () => {
+    // One source id carried by two document types is not hypothetical — catalog-svc
+    // and the search seed both use `...0101`. `db/004` made (document_type, id) the
+    // key the upsert arbitrates, so the pair is two documents, not a collision.
+    const sharedId = '0190a8b0-0000-7000-8000-000000000750';
+
+    const doc = (
+      documentType: 'product' | 'category',
+      title: string,
+    ): SearchDocument => ({
+      id: sharedId,
+      documentType,
+      title,
+      slug: `cross-type-${documentType}`,
+      content: 'Cross-type indexing probe',
+      status: 'active',
+      sourceUpdatedAt: '2026-10-28T12:00:00.000Z',
+    });
+
+    it('upserts the same id under two document types as two accepted writes', async () => {
+      const repository = app.get(IndexerRepository);
+
+      await expect(repository.upsert(doc('product', 'Cross Type Product'))).resolves.toEqual({
+        status: 'accepted',
+      });
+      // Before `db/004` this second call raised 23505: the `ON CONFLICT` arbiter
+      // matched the unique index on (document_type, id), the insert passed it, and
+      // the primary key on `id` alone then rejected the row — a failure that no
+      // amount of redelivery could clear.
+      await expect(
+        repository.upsert(doc('category', 'Cross Type Category')),
+      ).resolves.toEqual({ status: 'accepted' });
+
+      const rows = await pool.query<{
+        document_type: string;
+        title: string;
+      }>(
+        `SELECT document_type, title
+         FROM search.search_documents
+         WHERE id = $1
+         ORDER BY document_type`,
+        [sharedId],
+      );
+      expect(rows.rows).toEqual([
+        { document_type: 'category', title: 'Cross Type Category' },
+        { document_type: 'product', title: 'Cross Type Product' },
+      ]);
+    });
+
+    it('prunes a document_type without reaching the row that shares its id', async () => {
+      const repository = app.get(IndexerRepository);
+      await repository.upsert(doc('product', 'Cross Type Product'));
+      await repository.upsert(doc('category', 'Cross Type Category'));
+
+      // A reindex whose category snapshot no longer contains the id deletes the
+      // category document and must leave the product sibling alone: `pruneMissing`
+      // is scoped by type, which is only safe because the type is part of the key.
+      // Rolled back so the seeded categories survive for the rest of the suite.
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+
+        const pruned = await repository.pruneMissing(
+          'category',
+          ['0190a8b0-0000-7000-8000-000000000101'],
+          client,
+        );
+        expect(pruned).toBeGreaterThanOrEqual(1);
+
+        const survivors = await client.query<{ document_type: string }>(
+          `SELECT document_type
+           FROM search.search_documents
+           WHERE id = $1`,
+          [sharedId],
+        );
+        expect(survivors.rows).toEqual([{ document_type: 'product' }]);
+      } finally {
+        await client.query('ROLLBACK');
+        client.release();
+      }
     });
   });
 

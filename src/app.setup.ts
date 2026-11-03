@@ -1,7 +1,7 @@
 import { Logger, ValidationPipe, type INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { createKafkaConsumerStrategy } from '@ecom/messaging/nest';
+import { createKafkaConsumerStrategy } from '@ecom/messaging/nest/consumer';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 import { CacheControlInterceptor } from './common/interceptors/cache-control.interceptor.js';
 import { requestIdMiddleware } from './common/http/request-id.js';
