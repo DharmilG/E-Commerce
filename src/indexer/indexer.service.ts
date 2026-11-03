@@ -84,6 +84,31 @@ export class IndexerService {
     return { accepted, skipped, rejected };
   }
 
+  async reindex(
+    documents: SearchDocument[],
+  ): Promise<{ indexed: number; removed: number }> {
+    return this.repository.withTransaction(async (client) => {
+      for (const doc of documents) {
+        await this.repository.forceUpsert(doc, client);
+      }
+
+      // Group IDs by documentType to prune absent rows
+      const idsByType = new Map<string, string[]>();
+      for (const doc of documents) {
+        const list = idsByType.get(doc.documentType) ?? [];
+        list.push(doc.id);
+        idsByType.set(doc.documentType, list);
+      }
+
+      let removed = 0;
+      for (const [type, ids] of idsByType.entries()) {
+        removed += await this.repository.pruneMissing(type, ids, client);
+      }
+
+      return { indexed: documents.length, removed };
+    });
+  }
+
   async stats(): Promise<SearchStats> {
     return this.repository.stats();
   }
