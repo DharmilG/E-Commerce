@@ -76,8 +76,8 @@ export class EventMapper {
         const rawStock = payload.stock;
         const stock = typeof rawStock === 'number' ? rawStock : undefined;
         const sourceStatus = payload.status;
-        const isActive =
-          sourceStatus === 'active' && (stock === undefined || stock > 0);
+        // Search visibility follows catalog status (active products stay searchable even when stock hits 0)
+        const isActive = sourceStatus === 'active';
 
         const sourceUpdatedAt =
           typeof payload.updatedAt === 'string'
