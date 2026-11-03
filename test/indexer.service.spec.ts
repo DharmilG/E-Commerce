@@ -22,6 +22,8 @@ const PRODUCT_EVENT = {
 describe('IndexerService', () => {
   let repository: {
     upsert: ReturnType<typeof vi.fn>;
+    forceUpsert: ReturnType<typeof vi.fn>;
+    pruneMissing: ReturnType<typeof vi.fn>;
     withTransaction: ReturnType<typeof vi.fn>;
     markProcessed: ReturnType<typeof vi.fn>;
     stats: ReturnType<typeof vi.fn>;
@@ -32,6 +34,8 @@ describe('IndexerService', () => {
   beforeEach(() => {
     repository = {
       upsert: vi.fn(),
+      forceUpsert: vi.fn(),
+      pruneMissing: vi.fn(),
       // A transaction mock that simply runs the callback on a fake client.
       withTransaction: vi.fn(
         async (fn: (c: PoolClient) => Promise<unknown>) => fn(client),
@@ -173,6 +177,27 @@ describe('IndexerService', () => {
       await expect(service.ingestMany([docA])).rejects.toThrow(
         'connection timeout / network broken',
       );
+    });
+  });
+
+  describe('reindex', () => {
+    it('forces upsert of all snapshot documents and prunes missing IDs by type', async () => {
+      const doc1: SearchDocument = {
+        id: 'prod-1',
+        documentType: 'product',
+        title: 'Chunky Wool Throw',
+        slug: 'chunky-wool-throw',
+        content: 'Warm blanket',
+        status: 'active',
+        sourceUpdatedAt: '2026-10-30T10:00:00.000Z',
+      };
+      repository.forceUpsert.mockResolvedValue(undefined);
+      repository.pruneMissing.mockResolvedValue(5);
+
+      const result = await service.reindex([doc1]);
+      expect(result).toEqual({ indexed: 1, removed: 5 });
+      expect(repository.forceUpsert).toHaveBeenCalledWith(doc1, client);
+      expect(repository.pruneMissing).toHaveBeenCalledWith('product', ['prod-1'], client);
     });
   });
 
