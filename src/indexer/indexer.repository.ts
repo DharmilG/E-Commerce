@@ -81,6 +81,70 @@ export class IndexerRepository {
     return { status: 'skipped' };
   }
 
+  async forceUpsert(doc: SearchDocument, client: PoolClient): Promise<void> {
+    const query = `
+      INSERT INTO search.search_documents (
+        id, document_type, title, slug, content, image_url,
+        price, effective_price, category_id, popularity, status,
+        source_updated_at, synced_at
+      )
+      VALUES (
+        $1, $2, $3, $4, $5, $6,
+        $7, $8, $9, COALESCE($10, 0), $11,
+        $12, now()
+      )
+      ON CONFLICT (document_type, id) DO UPDATE SET
+        title = EXCLUDED.title,
+        slug = EXCLUDED.slug,
+        content = EXCLUDED.content,
+        image_url = EXCLUDED.image_url,
+        price = EXCLUDED.price,
+        effective_price = EXCLUDED.effective_price,
+        category_id = EXCLUDED.category_id,
+        popularity = COALESCE($10, search.search_documents.popularity),
+        status = EXCLUDED.status,
+        source_updated_at = EXCLUDED.source_updated_at,
+        synced_at = now();
+    `;
+
+    const values = [
+      doc.id,
+      doc.documentType,
+      doc.title,
+      doc.slug,
+      doc.content,
+      doc.imageUrl ?? null,
+      doc.price ?? null,
+      doc.effectivePrice ?? null,
+      doc.categoryId ?? null,
+      doc.popularity ?? null,
+      doc.status,
+      doc.sourceUpdatedAt,
+    ];
+
+    await client.query(query, values);
+  }
+
+  async pruneMissing(
+    documentType: string,
+    keepIds: string[],
+    client: PoolClient,
+  ): Promise<number> {
+    let result;
+    if (keepIds.length === 0) {
+      result = await client.query(
+        `DELETE FROM search.search_documents WHERE document_type = $1`,
+        [documentType],
+      );
+    } else {
+      result = await client.query(
+        `DELETE FROM search.search_documents WHERE document_type = $1 AND NOT (id = ANY($2::text[]))`,
+        [documentType, keepIds],
+      );
+    }
+    return result.rowCount ?? 0;
+  }
+
   /**
    * Runs `fn` on a dedicated connection inside BEGIN/COMMIT, rolling back on a
    * throw. Callers pass the client down so the dedupe row and the index write
