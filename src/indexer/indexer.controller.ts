@@ -10,8 +10,11 @@ import {
 } from '@nestjs/common';
 import {
   ingestSearchDocumentsSchema,
+  reindexSearchDocumentsSchema,
   type IngestSearchDocumentsPayload,
   type IngestSearchDocumentsResponse,
+  type ReindexSearchDocumentsPayload,
+  type ReindexSearchDocumentsResponse,
   type SearchStats,
 } from '@ecom/contracts';
 import { ServiceKeyGuard } from '../auth/guards/service-key.guard.js';
@@ -30,6 +33,15 @@ export class IndexerController {
     body: IngestSearchDocumentsPayload,
   ): Promise<IngestSearchDocumentsResponse> {
     return this.indexerService.ingestMany(body.documents);
+  }
+
+  @Post('reindex')
+  @HttpCode(HttpStatus.OK)
+  async reindexDocuments(
+    @Body(new ZodValidationPipe(reindexSearchDocumentsSchema))
+    body: ReindexSearchDocumentsPayload,
+  ): Promise<ReindexSearchDocumentsResponse> {
+    return this.indexerService.reindex(body.documents);
   }
 
   @Get('stats')
