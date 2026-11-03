@@ -43,7 +43,7 @@ describe('EventMapper', () => {
     expect(doc?.popularity).toBeUndefined();
   });
 
-  it('marks product inactive when stock is 0', () => {
+  it('keeps active product findable even when stock is 0', () => {
     const envelope = {
       topic: 'product.imported',
       eventType: 'product.imported',
@@ -59,7 +59,7 @@ describe('EventMapper', () => {
     };
 
     const doc = EventMapper.mapToSearchDocument(envelope);
-    expect(doc?.status).toBe('inactive');
+    expect(doc?.status).toBe('active');
   });
 
   it('falls back to images[0] when imageUrl is missing for product', () => {
