@@ -74,11 +74,7 @@ export class SearchConsumerController {
     await this.handle('product.imported', raw, ctx);
   }
 
-  /**
-   * `topic` is passed explicitly rather than read from the context so a
-   * mistyped `@EventPattern` produces a wrong DLQ name in the tests instead of
-   * quietly going to the right place.
-   */
+  // ADR-testing: topic explicit so DLQ names fail loudly (see Documentation/ARCHITECTURE_DECISIONS.md)
   private async handle(
     topic: SearchTopic,
     raw: string,

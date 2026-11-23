@@ -31,10 +31,6 @@ export class HealthService {
     private readonly kafkaHealthService: KafkaHealthService,
   ) {}
 
-  /**
-   * Liveness: is this process able to answer HTTP?
-   * Performs no external dependency calls.
-   */
   checkLiveness(): LivenessResponse {
     return { status: 'ok' };
   }

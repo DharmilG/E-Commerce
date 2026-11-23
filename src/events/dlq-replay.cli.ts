@@ -155,7 +155,6 @@ async function drainAndReplayTopic(
   return summary;
 }
 
-/** A promise that resolves once the timer has not been poked for `ms`. */
 function createIdleTimer(ms: number): {
   poke: () => void;
   finish: () => void;

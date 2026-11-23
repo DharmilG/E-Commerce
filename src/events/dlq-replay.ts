@@ -56,13 +56,9 @@ export type ReplaySkipReason = 'unparsable' | 'no-source-topic' | 'no-payload';
 export type ReplayPlan =
   | {
       kind: 'replay';
-      /** The original event topic `record.source.topic` pointed at. */
       topic: string;
-      /** The dead letter's partition key, carried through so ordering holds. */
       key: string | null;
-      /** The bytes to re-publish: the recovered original envelope. */
       value: string;
-      /** `originalPayload.id` when present — logging only, never a decision. */
       eventId?: string;
       /** The reason the record was dead-lettered — logging only. */
       deadLetterReason?: string;
@@ -89,14 +85,12 @@ export interface ReplayLogger {
 
 const NOOP_LOGGER: ReplayLogger = { warn: () => {}, debug: () => {} };
 
-/** Tally of one replay pass, for the operator's summary line. */
 export interface ReplaySummary {
   replayed: number;
   skipped: number;
   skipReasons: Record<ReplaySkipReason, number>;
 }
 
-/** A zeroed tally; handy for callers that fold several topics into one report. */
 export function emptyReplaySummary(): ReplaySummary {
   return {
     replayed: 0,
@@ -105,7 +99,6 @@ export function emptyReplaySummary(): ReplaySummary {
   };
 }
 
-/** Adds `right` into `left` and returns `left`, so passes can be accumulated. */
 export function mergeReplaySummary(
   left: ReplaySummary,
   right: ReplaySummary,

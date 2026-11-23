@@ -28,11 +28,9 @@ export class ConsumerMetrics extends SharedConsumerMetrics {}
  * the one question this endpoint exists to answer.
  */
 export interface ConsumerStatsSnapshot extends ConsumerCounters {
-  /** Uncommitted records per topic, from the last background sample. */
   lag: Record<string, number>;
   totalLag: number;
   lastCommit: ConsumerCommitMark | null;
-  /** `null` until the first sample; the gauge is not the consumer's health. */
   sampledAt: string | null;
 }
 
@@ -49,7 +47,6 @@ export function recordEventOutcome(
   recordHandlerOutcome(metrics, toHandlerOutcome(outcome));
 }
 
-/** Composes the endpoint's payload from the counters and the last lag sample. */
 export function buildConsumerStats(
   metrics: ConsumerMetrics,
   sample: LagSample | null,

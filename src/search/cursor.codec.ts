@@ -38,9 +38,6 @@ export class CursorValidationError extends Error {
   }
 }
 
-/**
- * Computes a deterministic SHA-256 fingerprint from the query and active filter parameters.
- */
 export function computeQueryFingerprint(params: CanonicalQueryParams): string {
   const parts = [
     params.q.trim().toLowerCase(),
@@ -53,17 +50,11 @@ export function computeQueryFingerprint(params: CanonicalQueryParams): string {
   return createHash('sha256').update(parts.join('|')).digest('hex');
 }
 
-/**
- * Encodes a cursor payload into an opaque base64url string.
- */
 export function encodeCursor(payload: CursorPayload): string {
   const json = JSON.stringify(payload);
   return Buffer.from(json, 'utf8').toString('base64url');
 }
 
-/**
- * Decodes and verifies a base64url cursor string against the expected query fingerprint.
- */
 export function decodeCursor(
   raw: string,
   expectedFingerprint: string,

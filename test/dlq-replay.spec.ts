@@ -15,7 +15,6 @@ import {
  * these two functions.
  */
 
-/** Builds a `<topic>.dlq` message value in the exact shape `KafkaDlqPublisher` writes. */
 function dlqValue(fields: Record<string, unknown>): string {
   return JSON.stringify({
     source: { topic: 'product.updated', partition: 0, offset: '42' },

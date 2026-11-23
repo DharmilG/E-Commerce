@@ -18,7 +18,6 @@
  * record in the DLQ rather than a stalled partition.
  */
 
-/** Postgres `unique_violation`: the SQLSTATE every constraint breach carries. */
 const UNIQUE_VIOLATION = '23505';
 
 /** DLQ reason. Named here so the README, the tests and the code agree on it. */

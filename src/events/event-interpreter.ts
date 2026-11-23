@@ -34,7 +34,6 @@ export type InterpretResult =
       error: string;
     };
 
-/** Longest error summary kept on a DLQ record; a Zod error can be huge. */
 const MAX_ERROR_LENGTH = 300;
 const MAX_ISSUES = 3;
 

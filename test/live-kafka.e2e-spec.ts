@@ -26,7 +26,6 @@ if (RUN_LIVE) {
 }
 
 const RUN_ID = randomUUID().slice(0, 8);
-/** Time for the new group to join and settle on its start offset. */
 const GROUP_SETTLE_MS = 3000;
 const PREFIX = `0190a8b0-0000-7000-8000-0000${RUN_ID.slice(0, 6)}`;
 const PRODUCT_ID = `${PREFIX}01`;

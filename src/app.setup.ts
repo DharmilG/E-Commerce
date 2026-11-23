@@ -46,30 +46,7 @@ const consumerLogger = new Logger('EventConsumer');
  */
 const RECONNECT_DELAY_MS = 5000;
 
-/**
- * Starts the Kafka consumer on the Nest transport, unless it is switched off.
- *
- * Deliberately separate from `configureApp`: every e2e suite calls
- * `configureApp` alone, and an HTTP test must never join a consumer group. The
- * guard is `KAFKA_CONSUMER_ENABLED` (default on, off in the test suites), the
- * same switch `catalog-svc` uses — the API has to be able to come up while the
- * event path is deliberately parked.
- *
- * `connectMicroservice` registers the strategy; `startAllMicroservices` is what
- * subscribes and starts the run loop. `app.listen()` does neither on its own in
- * this Nest version.
- *
- * A broker that is down does **not** stop the service. Search can still answer
- * from PostgreSQL, so a failed start is retried every five seconds instead of
- * being awaited forever at boot — which is what the consumer this replaces did,
- * and a search API that refuses to start because a broker is restarting is a
- * worse outcome than an index that catches up a minute late.
- *
- * Resolves `true` once the consumer is running, `false` if it is disabled or
- * the first attempt failed (the retries continue in the background). Callers
- * that must not wait, i.e. `main.ts`, drop the promise; the live e2e spec
- * awaits it.
- */
+// ADR-testing: consumer separate from configureApp (see Documentation/ARCHITECTURE_DECISIONS.md)
 export async function configureEventConsumer(
   app: INestApplication,
   config: ConfigService,
