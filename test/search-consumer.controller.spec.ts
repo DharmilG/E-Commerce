@@ -18,6 +18,10 @@ import type {
   IndexerService,
 } from '../src/indexer/indexer.service.js';
 
+// A test helper may vary any knob except the DLQ publisher, which the suite
+// owns so its mock producer is the one every send assertion inspects.
+type HandlerOverrides = Partial<Omit<KafkaEventHandlerOptions, 'dlq'>>;
+
 const EVENT_ID = '0190a8b0-0000-7000-8000-00000000e201';
 
 const INDEXED: HandleEventOutcome = {
@@ -81,7 +85,7 @@ describe('SearchConsumerController', () => {
    * `translateError`: the terminal mapping belongs to search-svc, and proving the
    * consumer is wired to it is the point of that case.
    */
-  const buildHandler = (overrides: KafkaEventHandlerOptions = {}) => {
+  const buildHandler = (overrides: HandlerOverrides = {}) => {
     const dlq = new KafkaDlqPublisher({
       brokers: ['localhost:9092'],
       clientId: 'search-svc-test',
@@ -90,6 +94,7 @@ describe('SearchConsumerController', () => {
     });
 
     return new KafkaEventHandler({
+      ...overrides,
       dlq,
       metrics,
       logger: new RecordingLogger(),
@@ -98,11 +103,10 @@ describe('SearchConsumerController', () => {
       sleep: async () => {
         order.push('sleep');
       },
-      ...overrides,
     });
   };
 
-  const buildController = (overrides: KafkaEventHandlerOptions = {}) =>
+  const buildController = (overrides: HandlerOverrides = {}) =>
     new SearchConsumerController(
       buildHandler(overrides),
       indexer as unknown as IndexerService,
