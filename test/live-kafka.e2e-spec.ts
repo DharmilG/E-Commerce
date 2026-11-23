@@ -224,7 +224,6 @@ describe.runIf(RUN_LIVE)('user.registered over a real broker (live)', () => {
   }
 });
 
-/** Narrow the store to one aggregate id, for a shared test database. */
 function onlyUser(
   store: OutboxStorePort,
   userId: string,
