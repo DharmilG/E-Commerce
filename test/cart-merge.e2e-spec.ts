@@ -42,7 +42,6 @@ interface Shopper {
   userId: string;
   sessionId: string;
   token: string;
-  /** Every cart this shopper touched, so the outbox assertions can scope to it. */
   cartIds: string[];
 }
 

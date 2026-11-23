@@ -25,10 +25,6 @@ export function kafkaBrokers(config: ConfigService): string[] {
     .filter(Boolean);
 }
 
-/**
- * Adapts the shared protocol's three-method logger onto Nest's, so consumer
- * warnings land in the same stream as the rest of the service's logs.
- */
 export class NestRelayLogger implements RelayLogger {
   constructor(private readonly logger: Logger) {}
 

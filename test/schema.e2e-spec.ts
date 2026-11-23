@@ -100,13 +100,11 @@ describe('Cart Schema (e2e)', () => {
   it('5. enforces single active cart per user (one_active_cart_per_user)', async () => {
     const userId = randomUUID();
 
-    // First active cart
     await client.query(
       `INSERT INTO cart.carts (user_id, status) VALUES ($1, 'active')`,
       [userId],
     );
 
-    // Second active cart for the same user should violate unique constraint
     await client.query('SAVEPOINT sp5');
     try {
       await expect(
@@ -119,7 +117,6 @@ describe('Cart Schema (e2e)', () => {
       await client.query('ROLLBACK TO SAVEPOINT sp5');
     }
 
-    // But an abandoned cart for the same user is permitted
     const res = await client.query(
       `INSERT INTO cart.carts (user_id, status) VALUES ($1, 'abandoned') RETURNING id`,
       [userId],
@@ -134,7 +131,6 @@ describe('Cart Schema (e2e)', () => {
     const cartId = cartRes.rows[0].id;
     const productId = randomUUID();
 
-    // Negative qty
     await client.query('SAVEPOINT sp6_qty');
     try {
       await expect(
@@ -148,7 +144,6 @@ describe('Cart Schema (e2e)', () => {
       await client.query('ROLLBACK TO SAVEPOINT sp6_qty');
     }
 
-    // Negative unit_price
     await client.query('SAVEPOINT sp6_price');
     try {
       await expect(
@@ -170,14 +165,12 @@ describe('Cart Schema (e2e)', () => {
     const cartId = cartRes.rows[0].id;
     const productId = randomUUID();
 
-    // Insert first line without variant
     await client.query(
       `INSERT INTO cart.cart_items (cart_id, product_id, variant_id, qty, unit_price, product_name)
        VALUES ($1, $2, NULL, 1, 10.00, 'Item')`,
       [cartId, productId],
     );
 
-    // Duplicate line without variant must violate unique constraint under NULLS NOT DISTINCT
     await expect(
       client.query(
         `INSERT INTO cart.cart_items (cart_id, product_id, variant_id, qty, unit_price, product_name)
@@ -202,10 +195,8 @@ describe('Cart Schema (e2e)', () => {
       [cartId, productId],
     );
 
-    // Delete cart
     await client.query(`DELETE FROM cart.carts WHERE id = $1`, [cartId]);
 
-    // Items must be gone
     const itemsRes = await client.query(
       `SELECT * FROM cart.cart_items WHERE cart_id = $1`,
       [cartId],
@@ -346,7 +337,6 @@ describe('Cart Schema (e2e)', () => {
         [eventId, aggregateType, aggregateId, envelope],
       );
 
-    // The happy path: every check passes.
     const eventId = randomUUID();
     await insert(eventId, 'cart', envelopeFor(eventId));
 

@@ -360,7 +360,6 @@ describe('Cart CRUD (e2e)', () => {
       .send({ productId: MUG.productId, qty: 1 })
       .expect(201);
 
-    // User B's cart is mutated by this suite, so its rows count as ours.
     track(await userCartId(userBToken));
     const before = await eventCount();
     const response = await request(app.getHttpServer())

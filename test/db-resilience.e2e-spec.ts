@@ -32,7 +32,6 @@ describe('Database resilience (e2e)', () => {
     // Give the pool a moment to observe the dropped connection.
     await new Promise((resolve) => setTimeout(resolve, 500));
 
-    // The process must still be alive and serving
     await request(app.getHttpServer()).get('/health/ready').expect(200);
     await request(app.getHttpServer())
       .get('/health')

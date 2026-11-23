@@ -51,7 +51,6 @@ const TEE = FIXTURE_PRODUCTS[0];
 const MUG = FIXTURE_PRODUCTS[1];
 const RUN_ID = randomUUID().slice(0, 8);
 
-/** Pretend the retry backoff elapsed, so the next drain can claim the row. */
 async function expireLease(rowId: string): Promise<void> {
   await getPool().query(
     `UPDATE cart.outbox SET locked_until = now() - interval '1 second' WHERE id = $1`,
@@ -481,11 +480,9 @@ describe('Cart outbox (e2e)', () => {
     publisher.failNext = 5;
     for (let attempt = 0; attempt < 5; attempt += 1) {
       if (attempt > 0) {
-        // The previous attempt set a backoff on the lease.
         await expireLease(row!.id);
       }
       const result = await relay.drainOnce();
-      // A drain that claimed nothing would leave the row short of five attempts.
       expect(result.failed).toBe(1);
     }
 

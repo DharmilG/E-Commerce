@@ -240,7 +240,6 @@ describe('Cart Security & Audit (e2e)', () => {
         .expect(404);
 
       expect(updateRes.body.error?.code).toBe('CART_ITEM_NOT_FOUND');
-      // A rejected mutation writes no outbox row: nothing to publish.
       expect(await countCartOutboxFor(pool, trackedCartIds)).toBe(before);
     });
   });

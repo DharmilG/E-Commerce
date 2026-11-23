@@ -225,7 +225,6 @@ describe('CartConsumerController', () => {
       context('200', 1, 'b-1'),
     );
 
-    // 1 attempt + 2 retries.
     expect(handle).toHaveBeenCalledTimes(3);
     expect(sentRecord().reason).toBe('transient-exhausted');
     expect(sentRecord().error).toBe('permanent error');

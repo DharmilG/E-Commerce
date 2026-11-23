@@ -146,7 +146,6 @@ describe('Wishlist (e2e)', () => {
       createdItemId = res.body.item.id;
       originalAddedAt = res.body.item.addedAt;
 
-      // Verify DB row created
       const dbCheck = await pool.query(
         `SELECT id, created_at, updated_at FROM cart.wishlists WHERE user_id = $1`,
         [customerAId],
@@ -165,7 +164,6 @@ describe('Wishlist (e2e)', () => {
       expect(res.body.item.productId).toBe(testProductId);
       expect(res.body.item.addedAt).toBe(originalAddedAt);
 
-      // Verify no duplicate row in DB
       const itemsCount = await pool.query(
         `SELECT count(*) FROM cart.wishlist_items wi
            JOIN cart.wishlists w ON w.id = wi.wishlist_id
@@ -212,7 +210,6 @@ describe('Wishlist (e2e)', () => {
     });
 
     it('rejects foreign user deletion with 404 WISHLIST_ITEM_NOT_FOUND', async () => {
-      // Customer B has no wishlist yet, attempt to delete Customer A's item
       const res = await request(app.getHttpServer())
         .delete(`/api/v1/wishlist/items/${customerAItemId}`)
         .set('Authorization', `Bearer ${customerBToken}`)
@@ -222,14 +219,12 @@ describe('Wishlist (e2e)', () => {
     });
 
     it('rejects foreign user deletion when foreign user has an existing wishlist with 404', async () => {
-      // Customer B adds their own item first
       await request(app.getHttpServer())
         .post('/api/v1/wishlist/items')
         .set('Authorization', `Bearer ${customerBToken}`)
         .send({ productId: randomUUID() })
         .expect(201);
 
-      // Now customer B attempts to delete customer A's item
       const res = await request(app.getHttpServer())
         .delete(`/api/v1/wishlist/items/${customerAItemId}`)
         .set('Authorization', `Bearer ${customerBToken}`)
@@ -249,7 +244,6 @@ describe('Wishlist (e2e)', () => {
     });
 
     it('allows owner to delete item with 204 No Content and touches wishlists.updated_at', async () => {
-      // Record initial updated_at
       const beforeQuery = await pool.query<{ updated_at: Date }>(
         `SELECT updated_at FROM cart.wishlists WHERE user_id = $1`,
         [customerAId],
@@ -264,14 +258,12 @@ describe('Wishlist (e2e)', () => {
         .set('Authorization', `Bearer ${customerAToken}`)
         .expect(204);
 
-      // Verify item deleted from DB
       const itemQuery = await pool.query(
         `SELECT id FROM cart.wishlist_items WHERE id = $1`,
         [customerAItemId],
       );
       expect(itemQuery.rowCount).toBe(0);
 
-      // Verify wishlists.updated_at was touched
       const afterQuery = await pool.query<{ updated_at: Date }>(
         `SELECT updated_at FROM cart.wishlists WHERE user_id = $1`,
         [customerAId],

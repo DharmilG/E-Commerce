@@ -34,7 +34,6 @@ describe('order.created consumer (e2e)', () => {
   let handler: OrderCreatedHandler;
   let pool: Pool;
 
-  /** Everything this suite mutates, so the assertions and teardown can scope. */
   const userIds: string[] = [];
   const cartIds: string[] = [];
   const eventIds: string[] = [];
