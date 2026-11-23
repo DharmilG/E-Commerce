@@ -151,7 +151,6 @@ describe('Catalog Hardening & Security (e2e)', () => {
         .expect(200);
 
       expect(Array.isArray(res.body.data)).toBe(true);
-      // Ensure products table still exists and serves requests
       const checkRes = await request(app.getHttpServer())
         .get('/api/v1/catalog/products')
         .expect(200);

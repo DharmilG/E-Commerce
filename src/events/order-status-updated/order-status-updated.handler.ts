@@ -101,7 +101,6 @@ export class OrderStatusUpdatedHandler {
     }
 
     if (!RELEASE_STATUSES.has(payload.to)) {
-      // The common case: most status events are forward moves.
       return {
         kind: 'ignored',
         reason: 'not-release-status',

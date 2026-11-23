@@ -81,7 +81,6 @@ describe('Inventory & Stock Ledger (e2e)', () => {
 
   it('should adjust stock and record movements for an active product', async () => {
     const slugSuffix = Math.random().toString(36).substring(2, 9);
-    // 1. Create a product with initial stock 10
     const createRes = await request(app.getHttpServer())
       .post('/api/v1/catalog/products')
       .set('Authorization', `Bearer ${adminToken}`)
@@ -98,20 +97,17 @@ describe('Inventory & Stock Ledger (e2e)', () => {
     const productId = createRes.body.product.id;
     expect(createRes.body.product.stock).toBe(10);
 
-    // 2. Unauthenticated adjustment should fail with 401
     await request(app.getHttpServer())
       .post(`/api/v1/catalog/products/${productId}/stock`)
       .send({ delta: 5 })
       .expect(401);
 
-    // 3. Customer role adjustment should fail with 403
     await request(app.getHttpServer())
       .post(`/api/v1/catalog/products/${productId}/stock`)
       .set('Authorization', `Bearer ${customerToken}`)
       .send({ delta: 5 })
       .expect(403);
 
-    // 4. Admin adjustment (+5) should succeed and return new stock 15
     const adjustRes = await request(app.getHttpServer())
       .post(`/api/v1/catalog/products/${productId}/stock`)
       .set('Authorization', `Bearer ${adminToken}`)
@@ -124,7 +120,6 @@ describe('Inventory & Stock Ledger (e2e)', () => {
     expect(adjustRes.body.movement.qtyAfter).toBe(15);
     expect(adjustRes.body.movement.reason).toBe('restock');
 
-    // 5. Decreasing below 0 should fail with 409 Conflict
     const conflictRes = await request(app.getHttpServer())
       .post(`/api/v1/catalog/products/${productId}/stock`)
       .set('Authorization', `Bearer ${adminToken}`)
@@ -133,7 +128,6 @@ describe('Inventory & Stock Ledger (e2e)', () => {
 
     expect(conflictRes.body.error.code).toBe('INSUFFICIENT_STOCK');
 
-    // 6. Query stock movements history
     const movementsRes = await request(app.getHttpServer())
       .get(`/api/v1/catalog/products/${productId}/stock-movements`)
       .set('Authorization', `Bearer ${adminToken}`)

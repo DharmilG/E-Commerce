@@ -78,18 +78,15 @@ describe('Internal Service-to-Service APIs (e2e)', () => {
   });
 
   it('should enforce x-service-key authentication on internal routes', async () => {
-    // 1. Missing header -> 401
     await request(app.getHttpServer())
       .get('/api/v1/catalog/internal/products')
       .expect(401);
 
-    // 2. Invalid header -> 401
     await request(app.getHttpServer())
       .get('/api/v1/catalog/internal/products')
       .set('x-service-key', 'wrong-key')
       .expect(401);
 
-    // 3. Valid header -> 200
     const res = await request(app.getHttpServer())
       .get('/api/v1/catalog/internal/products')
       .set('x-service-key', serviceKey)
@@ -99,7 +96,6 @@ describe('Internal Service-to-Service APIs (e2e)', () => {
   });
 
   it('should validate stock level and reject missing products', async () => {
-    // Non-existent product -> 404
     await request(app.getHttpServer())
       .get(
         '/api/v1/catalog/internal/stock?productId=0190a8b0-0000-7000-8000-000000000999',
@@ -107,7 +103,6 @@ describe('Internal Service-to-Service APIs (e2e)', () => {
       .set('x-service-key', serviceKey)
       .expect(404);
 
-    // Create a product
     const slugSuffix = Math.random().toString(36).substring(2, 9);
     const createRes = await request(app.getHttpServer())
       .post('/api/v1/catalog/products')
@@ -125,7 +120,6 @@ describe('Internal Service-to-Service APIs (e2e)', () => {
     const productId = createRes.body.product.id;
     createdProductIds.push(productId);
 
-    // Check stock via internal endpoint
     const stockRes = await request(app.getHttpServer())
       .get(`/api/v1/catalog/internal/stock?productId=${productId}`)
       .set('x-service-key', serviceKey)
@@ -309,7 +303,6 @@ describe('Internal Service-to-Service APIs (e2e)', () => {
 
   it('should hydrate batch product snapshots for cart-svc', async () => {
     const slugSuffix = Math.random().toString(36).substring(2, 9);
-    // Create product
     const createRes = await request(app.getHttpServer())
       .post('/api/v1/catalog/products')
       .set('Authorization', `Bearer ${adminToken}`)
@@ -326,7 +319,6 @@ describe('Internal Service-to-Service APIs (e2e)', () => {
     const productId = createRes.body.product.id;
     createdProductIds.push(productId);
 
-    // Attach primary image
     await request(app.getHttpServer())
       .post(`/api/v1/catalog/products/${productId}/images`)
       .set('Authorization', `Bearer ${adminToken}`)
@@ -337,7 +329,6 @@ describe('Internal Service-to-Service APIs (e2e)', () => {
       })
       .expect(201);
 
-    // Attach 20% discount
     await request(app.getHttpServer())
       .post(`/api/v1/catalog/products/${productId}/discounts`)
       .set('Authorization', `Bearer ${adminToken}`)
@@ -349,7 +340,6 @@ describe('Internal Service-to-Service APIs (e2e)', () => {
       })
       .expect(201);
 
-    // Hydrate snapshot for cart-svc
     const hydrateRes = await request(app.getHttpServer())
       .get(`/api/v1/catalog/internal/products?ids=${productId}`)
       .set('x-service-key', serviceKey)
@@ -367,7 +357,6 @@ describe('Internal Service-to-Service APIs (e2e)', () => {
     expect(snapshot.available).toBe(true);
     expect(snapshot.stock).toBe(12);
 
-    // Invalid UUID rejection
     await request(app.getHttpServer())
       .get('/api/v1/catalog/internal/products?ids=not-a-valid-uuid')
       .set('x-service-key', serviceKey)

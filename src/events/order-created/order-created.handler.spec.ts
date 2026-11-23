@@ -110,7 +110,6 @@ describe('OrderCreatedHandler', () => {
     );
 
     expect(outcome).toEqual({ kind: 'ignored', reason: 'no-reservation' });
-    // Nothing to commit means no transaction at all.
     expect(reservations.withTransaction).not.toHaveBeenCalled();
   });
 

@@ -102,7 +102,6 @@ export class ProductsController {
     await this.productsService.deleteProduct(id);
   }
 
-  // --- Sub-resources posted under product id ---
   @Post(':id/variants')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')

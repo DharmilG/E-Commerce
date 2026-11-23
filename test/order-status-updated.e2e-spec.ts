@@ -279,7 +279,6 @@ describe('order.status.updated consumer (e2e)', () => {
     expect(await movementReasons(reservationId)).toEqual(['return', 'sale']);
     expect(await claimCount(event.id as string)).toBe(1);
 
-    // A redelivery of the same refund is a no-op: no second restock.
     await expect(handler.handle(event)).resolves.toMatchObject({
       kind: 'duplicate',
     });
@@ -343,7 +342,6 @@ describe('order.status.updated consumer (e2e)', () => {
     ).resolves.toMatchObject({ kind: 'released' });
     expect(await stockOf(productId)).toBe(9);
 
-    // The commit arrives second and must not dead-letter a correct outcome.
     await expect(
       orderCreated.handle(orderCreatedEvent(reservationId, orderId)),
     ).resolves.toEqual({

@@ -270,7 +270,6 @@ describe('product.imported consumer (e2e)', () => {
     // import must not also queue 10 000 product.updated events.
     expect(await outboxCount()).toBe(outboxBefore);
 
-    // One figure stated per row: the product plus each variant.
     const movements = await importMovements(productId);
     expect(movements).toHaveLength(3);
     expect(movements[0]).toEqual({ variant_id: null, qty_change: 5, qty_after: 5 });
@@ -449,7 +448,6 @@ describe('product.imported consumer (e2e)', () => {
     await handler.handle(eventFor(payloadFor(productId, { stock: 10 })));
     expect((await productRow(productId))?.stock).toBe(10);
 
-    // A shopper holds 2 of the 10: the row now says 8 on hand.
     const reservationId = randomUUID();
     reservationIds.push(reservationId);
     await reservations.reserve(reservationId, [{ productId, quantity: 2 }], 900);
@@ -463,8 +461,6 @@ describe('product.imported consumer (e2e)', () => {
     expect((await productRow(productId))?.stock).toBe(8);
 
     const movements = await importMovements(productId);
-    // Exactly one row per import that stated a figure, including the assertion
-    // that changed nothing.
     expect(movements).toHaveLength(2);
     expect(movements[1]).toEqual({ variant_id: null, qty_change: 0, qty_after: 8 });
   });

@@ -287,7 +287,6 @@ describe('Catalog outbox (e2e)', () => {
 
     rows = await catalogOutboxRows(pool, [product.id]);
     expect(rows).toHaveLength(5);
-    // Every one of them describes the product the storefront renders.
     for (const row of rows) {
       expect(row.aggregate_type).toBe('product');
       expect(row.aggregate_id).toBe(product.id);
@@ -349,7 +348,6 @@ describe('Catalog outbox (e2e)', () => {
       name: `Outbox Category Renamed ${RUN_ID}`,
       isActive: true,
     });
-    // The delete payload is the row that committed: inactive, new timestamp.
     expect(parseEventEnvelope('category.updated', rows[2]!.envelope)).toMatchObject({
       isActive: false,
     });

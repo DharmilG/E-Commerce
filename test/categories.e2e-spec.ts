@@ -220,7 +220,6 @@ describe('Categories (e2e)', () => {
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(204);
 
-    // Subsequent slug lookup should now 404
     await request(app.getHttpServer())
       .get(`/api/v1/catalog/categories/${createdSlug}`)
       .expect(404);

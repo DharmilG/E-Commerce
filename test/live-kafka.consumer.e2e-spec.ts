@@ -116,7 +116,6 @@ describe.runIf(RUN_LIVE)('catalog consumer over a real broker (live)', () => {
     heldProductId = randomUUID();
     await insertProduct(heldProductId, `LIVE-ORD-${RUN_ID}`, 8);
 
-    // The hold decrements stock at reserve time, exactly as a checkout does.
     await reservations.reserve(
       reservationId,
       [{ productId: heldProductId, quantity: 3 }],
@@ -212,7 +211,6 @@ describe.runIf(RUN_LIVE)('catalog consumer over a real broker (live)', () => {
         .map((partition) => Number(partition.offset))
         .filter((offset) => Number.isFinite(offset) && offset > 0);
 
-    // Both routes committed through the one consumer.
     expect(committed(ORDER_TOPIC).length).toBeGreaterThan(0);
     expect(committed(IMPORT_TOPIC).length).toBeGreaterThan(0);
   }, 60_000);
@@ -234,7 +232,6 @@ describe.runIf(RUN_LIVE)('catalog consumer over a real broker (live)', () => {
     eventId: string,
     payload: Record<string, unknown>,
   ): Promise<void> {
-    // Built through the contract so this suite cannot drift from the producer.
     const parsed = parseEventPayload(topic, payload);
 
     await producer.send({

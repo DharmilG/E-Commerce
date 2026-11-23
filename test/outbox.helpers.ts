@@ -46,7 +46,6 @@ export async function catalogOutboxRows(
   return rows;
 }
 
-/** Teardown: the aggregate rows go, so their events go too. */
 export async function deleteCatalogOutbox(
   pool: Pool,
   aggregateIds: string[],

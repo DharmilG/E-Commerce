@@ -141,7 +141,6 @@ describe('OrderStatusUpdatedHandler', () => {
       reason: 'not-release-status',
       status: 'shipped',
     });
-    // A shipped order is the common case; it must not cost a transaction.
     expect(reservations.withTransaction).not.toHaveBeenCalled();
   });
 
@@ -245,7 +244,6 @@ describe('OrderStatusUpdatedHandler', () => {
       }),
     );
 
-    // A second refund event (new id) for the same sold hold moves nothing.
     expect(outcome).toMatchObject({
       kind: 'restocked',
       outcome: 'already-restocked',

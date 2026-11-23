@@ -181,12 +181,10 @@ export class CategoriesService {
     const map = new Map<string, CategoryTreeItem>();
     const roots: CategoryTreeItem[] = [];
 
-    // First pass: create node objects
     for (const cat of categories) {
       map.set(cat.id, { ...cat, children: [] });
     }
 
-    // Second pass: link children to parent or root
     for (const cat of categories) {
       const node = map.get(cat.id);
       if (!node) continue;

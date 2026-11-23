@@ -216,8 +216,6 @@ describe('ProductsService', () => {
     });
 
     expect(variant.sku).toBe('TEE-BLK-S');
-    // Added in cat-007: a variant that changes stock or price has to move the
-    // storefront card, and before this the mutation emitted nothing at all.
     expect(outbox.recordProduct).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ id: sampleDetail.id }),

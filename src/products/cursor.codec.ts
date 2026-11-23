@@ -45,7 +45,6 @@ export interface ProductCursorPayload {
   name?: string;
   rating?: number | null;
   popularity?: number;
-  /** `array_position` in the manual `ids` list, for curated sections. */
   orderIndex?: number;
 }
 
@@ -56,13 +55,11 @@ export class CursorValidationError extends Error {
   }
 }
 
-/** Manual curation (ids) has no default `created_desc` walk. */
 export function resolveProductSort(query: ProductCursorQuery): ProductSort {
   if (query.sort) return query.sort as ProductSort;
   return query.ids && query.ids.length > 0 ? 'manual' : 'created_desc';
 }
 
-/** Deterministic fingerprint of every membership-affecting filter + the sort. */
 export function computeProductQueryFingerprint(query: ProductCursorQuery): string {
   const sort = resolveProductSort(query);
   const parts = [

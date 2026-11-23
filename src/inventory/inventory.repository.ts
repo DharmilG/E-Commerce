@@ -212,7 +212,6 @@ export class InventoryRepository {
           cursorId = idStr;
         }
       } catch {
-        // ignore invalid cursor
       }
     }
 

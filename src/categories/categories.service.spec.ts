@@ -8,8 +8,6 @@ import { CategoriesRepository } from './categories.repository.js';
 import { CategoriesService } from './categories.service.js';
 import { Category } from './categories.types.js';
 
-// No database in unit tests: run the mutation callback directly and assert
-// that the outbox write follows the repository call.
 vi.mock('../db/tx.js', () => ({
   withTransaction: <T>(action: (client: unknown) => Promise<T>): Promise<T> =>
     action({ query: () => Promise.resolve({ rows: [] }) }),

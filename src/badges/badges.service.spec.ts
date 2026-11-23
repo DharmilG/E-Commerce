@@ -5,7 +5,6 @@ import { BadgesRepository } from './badges.repository.js';
 import { BadgesService } from './badges.service.js';
 import { Badge, ProductBadgeItem } from './badges.types.js';
 
-// No database in unit tests: run the mutation callback directly.
 vi.mock('../db/tx.js', () => ({
   withTransaction: <T>(action: (client: unknown) => Promise<T>): Promise<T> =>
     action({ query: () => Promise.resolve({ rows: [] }) }),
@@ -149,8 +148,6 @@ describe('BadgesService', () => {
       badges: [{ badgeId: sampleBadge.id, sortOrder: 0 }],
     });
     expect(result).toEqual(assigned);
-    // Badge assignment changes what a card renders, so it emits like any other
-    // product mutation (cat-007 coverage expansion).
     expect(outbox.recordProduct).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ id: 'p1' }),

@@ -201,7 +201,6 @@ describe('Catalog Schema (e2e)', () => {
     const productId = prodRows[0].id;
     const userId = randomUUID();
 
-    // Rating 0 should fail
     await expect(
       client.query(`
         INSERT INTO catalog.reviews (product_id, user_id, rating, title, body, is_approved)
@@ -209,7 +208,6 @@ describe('Catalog Schema (e2e)', () => {
       `),
     ).rejects.toThrow(/violates check constraint "reviews_rating_check"/);
 
-    // Rating 6 should fail
     await client.query('ROLLBACK TO SAVEPOINT test_sp');
     await client.query('SAVEPOINT test_sp');
 
@@ -227,7 +225,6 @@ describe('Catalog Schema (e2e)', () => {
     );
     const productId = prodRows[0].id;
 
-    // Invalid discount type
     await expect(
       client.query(`
         INSERT INTO catalog.product_discounts (product_id, discount_type, value, starts_at, ends_at)
@@ -240,7 +237,6 @@ describe('Catalog Schema (e2e)', () => {
     await client.query('ROLLBACK TO SAVEPOINT test_sp');
     await client.query('SAVEPOINT test_sp');
 
-    // Percent > 100 should fail
     await expect(
       client.query(`
         INSERT INTO catalog.product_discounts (product_id, discount_type, value, starts_at, ends_at)
@@ -275,7 +271,6 @@ describe('Catalog Schema (e2e)', () => {
     const productId = prodRows[0].id;
     const originalUpdatedAt = new Date(prodRows[0].updated_at).getTime();
 
-    // Small delay to ensure timestamp difference in PostgreSQL
     await new Promise((resolve) => setTimeout(resolve, 50));
 
     await client.query(
@@ -356,7 +351,6 @@ describe('Catalog Schema (e2e)', () => {
     );
     const badgeId = badgeRows[0].id;
 
-    // Unique key check
     await client.query('SAVEPOINT badge_key_sp');
     await expect(
       client.query(
@@ -367,7 +361,6 @@ describe('Catalog Schema (e2e)', () => {
     ).rejects.toThrow();
     await client.query('ROLLBACK TO SAVEPOINT badge_key_sp');
 
-    // Create a product and assign badge
     const pSlug = `prod-${randomUUID()}`;
     const pSku = `SKU-${randomUUID().slice(0, 8)}`;
     const { rows: pRows } = await client.query<{ id: string }>(
@@ -440,7 +433,6 @@ describe('Catalog Schema (e2e)', () => {
     );
     const productId = prodRows[0].id;
 
-    // Verify valid placement succeeds
     const { rows: inserted } = await client.query<{ id: string }>(
       `INSERT INTO catalog.product_options (product_id, name, display_type, card_placement, position)
        VALUES ($1, 'Placement Test', 'pill', 'brand-hover', 99)
@@ -449,7 +441,6 @@ describe('Catalog Schema (e2e)', () => {
     );
     expect(inserted).toHaveLength(1);
 
-    // Verify invalid placement throws check constraint violation
     await expect(
       client.query(
         `INSERT INTO catalog.product_options (product_id, name, display_type, card_placement, position)

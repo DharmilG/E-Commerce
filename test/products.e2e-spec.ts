@@ -337,7 +337,6 @@ describe('Products & PDP (e2e)', () => {
     expect(res.body.discount.value).toBe(10);
     createdDiscountId = res.body.discount.id;
 
-    // Verify PDP now reflects active discount and effective price
     const pdp = await request(app.getHttpServer())
       .get(`/api/v1/catalog/products/${newSlug}`)
       .expect(200);
@@ -359,7 +358,6 @@ describe('Products & PDP (e2e)', () => {
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(204);
 
-    // Subsequent PDP query should now 404
     await request(app.getHttpServer())
       .get(`/api/v1/catalog/products/${newSlug}`)
       .expect(404);

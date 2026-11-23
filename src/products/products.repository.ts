@@ -192,7 +192,6 @@ export class ProductsRepository {
         orderBy = 'p.popularity DESC, p.id DESC';
         break;
       case 'manual':
-        // No explicit sort with an id list: the admin's order is the order.
         orderBy = `array_position($${idsParamIdx}::uuid[], p.id), p.id DESC`;
         break;
       default:
@@ -917,7 +916,6 @@ export class ProductsRepository {
     return rows[0] ?? null;
   }
 
-  // --- Variants ---
   async createVariant(
     productId: string,
     dto: CreateVariantDto,
@@ -1127,7 +1125,6 @@ export class ProductsRepository {
     return rows[0]?.product_id ?? null;
   }
 
-  // --- Options ---
   async createOption(
     productId: string,
     dto: CreateOptionDto,
@@ -1309,7 +1306,6 @@ export class ProductsRepository {
     };
   }
 
-  // --- Images ---
   async createImage(
     productId: string,
     dto: CreateImageDto,
@@ -1427,7 +1423,6 @@ export class ProductsRepository {
     return rows.length > 0 ? rows[0].product_id : null;
   }
 
-  // --- Discounts ---
   async createDiscount(
     productId: string,
     dto: CreateDiscountDto,

@@ -199,7 +199,6 @@ export class ProductsService {
     });
   }
 
-  // --- Variants ---
   async createVariant(
     productId: string,
     dto: CreateVariantDto,
@@ -273,7 +272,6 @@ export class ProductsService {
     });
   }
 
-  // --- Options ---
   async createOption(
     productId: string,
     dto: CreateOptionDto,
@@ -310,7 +308,6 @@ export class ProductsService {
     });
   }
 
-  // --- Images ---
   async createImage(
     productId: string,
     dto: CreateImageDto,
@@ -348,7 +345,6 @@ export class ProductsService {
     });
   }
 
-  // --- Discounts ---
   async createDiscount(
     productId: string,
     dto: CreateDiscountDto,
