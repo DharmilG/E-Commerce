@@ -36,7 +36,6 @@ describe('Auth Refresh & Logout (e2e)', () => {
     const email = `shopper-${randomUUID()}@example.com`;
     const password = 'Password123';
 
-    // 1. Register and login
     await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({ email, password, firstName: 'Bhide', lastName: 'Master' })
@@ -49,7 +48,6 @@ describe('Auth Refresh & Logout (e2e)', () => {
 
     const originalRefreshToken = loginRes.body.refreshToken;
 
-    // 2. Perform refresh
     const refreshRes = await request(app.getHttpServer())
       .post('/api/v1/auth/refresh')
       .send({ refreshToken: originalRefreshToken })
@@ -59,7 +57,6 @@ describe('Auth Refresh & Logout (e2e)', () => {
     expect(refreshRes.body).toHaveProperty('refreshToken');
     expect(refreshRes.body.refreshToken).not.toBe(originalRefreshToken);
 
-    // 3. The new refresh token works for another refresh
     const nextRefreshRes = await request(app.getHttpServer())
       .post('/api/v1/auth/refresh')
       .send({ refreshToken: refreshRes.body.refreshToken })
@@ -85,13 +82,11 @@ describe('Auth Refresh & Logout (e2e)', () => {
 
     const token = loginRes.body.refreshToken;
 
-    // Tab 1 refreshes
     await request(app.getHttpServer())
       .post('/api/v1/auth/refresh')
       .send({ refreshToken: token })
       .expect(200);
 
-    // Tab 2 sends the exact same old token within 1 second (<10s grace period)
     const secondCall = await request(app.getHttpServer())
       .post('/api/v1/auth/refresh')
       .send({ refreshToken: token })
@@ -116,7 +111,6 @@ describe('Auth Refresh & Logout (e2e)', () => {
 
     const firstToken = loginRes.body.refreshToken;
 
-    // 1. Legitimate refresh creates secondToken
     const refreshRes = await request(app.getHttpServer())
       .post('/api/v1/auth/refresh')
       .send({ refreshToken: firstToken })
@@ -124,7 +118,6 @@ describe('Auth Refresh & Logout (e2e)', () => {
 
     const secondToken = refreshRes.body.refreshToken;
 
-    // 2. Simulate time passage (>10s): backdate the revoked_at of firstToken to 20 seconds ago
     const client = await getPool().connect();
     try {
       await client.query(
@@ -134,13 +127,11 @@ describe('Auth Refresh & Logout (e2e)', () => {
       client.release();
     }
 
-    // 3. Attacker replays firstToken
     await request(app.getHttpServer())
       .post('/api/v1/auth/refresh')
       .send({ refreshToken: firstToken })
       .expect(401);
 
-    // 4. Now the legitimate user's secondToken must ALSO be revoked (family destroyed)
     await request(app.getHttpServer())
       .post('/api/v1/auth/refresh')
       .send({ refreshToken: secondToken })
@@ -169,7 +160,6 @@ describe('Auth Refresh & Logout (e2e)', () => {
       .send({ refreshToken: token })
       .expect(204);
 
-    // Logging out again is safe and idempotent
     await request(app.getHttpServer())
       .post('/api/v1/auth/logout')
       .send({ refreshToken: token })

@@ -36,7 +36,6 @@ describe('Auth Address Book (e2e)', () => {
     const email = `shopper-${randomUUID()}@example.com`;
     const password = 'Password123';
 
-    // 1. Register & Login
     await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({ email, password, firstName: 'Roshan', lastName: 'Singh' })
@@ -49,7 +48,6 @@ describe('Auth Address Book (e2e)', () => {
 
     const token = loginRes.body.accessToken;
 
-    // 2. Create first address as default
     const addr1Res = await request(app.getHttpServer())
       .post('/api/v1/auth/me/addresses')
       .set('Authorization', `Bearer ${token}`)
@@ -66,7 +64,6 @@ describe('Auth Address Book (e2e)', () => {
     const addr1Id = addr1Res.body.address.id;
     expect(addr1Res.body.address.is_default).toBe(true);
 
-    // 3. Create second address ALSO as default
     const addr2Res = await request(app.getHttpServer())
       .post('/api/v1/auth/me/addresses')
       .set('Authorization', `Bearer ${token}`)
@@ -83,7 +80,6 @@ describe('Auth Address Book (e2e)', () => {
     const addr2Id = addr2Res.body.address.id;
     expect(addr2Res.body.address.is_default).toBe(true);
 
-    // 4. List addresses: addr2 must be default (true), addr1 must now be false!
     const listRes = await request(app.getHttpServer())
       .get('/api/v1/auth/me/addresses')
       .set('Authorization', `Bearer ${token}`)
@@ -96,7 +92,6 @@ describe('Auth Address Book (e2e)', () => {
     expect(addr1InList.is_default).toBe(false);
     expect(addr2InList.is_default).toBe(true);
 
-    // 5. Update addr1 line2
     const updateRes = await request(app.getHttpServer())
       .patch(`/api/v1/auth/me/addresses/${addr1Id}`)
       .set('Authorization', `Bearer ${token}`)
@@ -105,13 +100,11 @@ describe('Auth Address Book (e2e)', () => {
 
     expect(updateRes.body.address.line2).toBe('Flat 101, A Wing');
 
-    // 6. Delete addr1
     await request(app.getHttpServer())
       .delete(`/api/v1/auth/me/addresses/${addr1Id}`)
       .set('Authorization', `Bearer ${token}`)
       .expect(204);
 
-    // 7. Verify only 1 address remains
     const finalList = await request(app.getHttpServer())
       .get('/api/v1/auth/me/addresses')
       .set('Authorization', `Bearer ${token}`)

@@ -3,9 +3,7 @@ import { Pool } from 'pg';
 
 const logger = new Logger('DbPool');
 
-// How long to wait for a pooled connection to be established.
 const CONNECTION_TIMEOUT_MS = 5000;
-// How long a single query may run before the client is torn down.
 const QUERY_TIMEOUT_MS = 10000;
 
 let pool: Pool | null = null;

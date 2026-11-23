@@ -197,12 +197,10 @@ export class AuthService {
         throw new UnauthorizedException('Invalid or expired refresh token');
       }
 
-      // Check if token was previously revoked (theft or grace period reuse)
       if (token.revoked_at !== null) {
         const revokedTime = new Date(token.revoked_at).getTime();
         const diff = Date.now() - revokedTime;
 
-        // Grace window ONLY applies if there is an active unrevoked token in this family
         const activeFamilyToken = await findActiveFamilyToken(client, { familyId: token.family_id });
 
         if (activeFamilyToken && diff < 10000) {
@@ -223,21 +221,17 @@ export class AuthService {
           };
         }
 
-        // Theft detected (>10s or whole family already revoked): Revoke entire family!
         await revokeTokenFamily(client, { familyId: token.family_id });
         throw new UnauthorizedException('Session terminated due to security violation');
       }
 
-      // Normal rotation:
       const user = await findUserById(client, { id: token.user_id });
       if (!user || user.status !== 'active') {
         throw new UnauthorizedException('Account is disabled');
       }
 
-      // Revoke current token
       await revokeRefreshToken(client, { tokenId: token.id });
 
-      // Create new refresh token with same family_id
       const rawRefreshToken = randomBytes(32).toString('hex');
       const newTokenHash = createHash('sha256').update(rawRefreshToken).digest('hex');
       const newTokenId = uuidv7();
@@ -361,7 +355,6 @@ export class AuthService {
       const newPasswordHash = await argon2.hash(dto.newPassword);
       await updateUserPassword(client, { id: userId, passwordHash: newPasswordHash });
 
-      // Security rule: revoke all existing sessions for this user!
       await revokeAllUserTokens(client, { userId });
     } finally {
       client.release();
@@ -480,7 +473,6 @@ export class AuthService {
     }
   }
 
-  // --- Admin RBAC & User Management ---
 
   async listUsers(query: ListUsersQueryDTO) {
     const client = await getPool().connect();
@@ -523,7 +515,6 @@ export class AuthService {
         throw new NotFoundException('User not found');
       }
 
-      // If user is disabled, immediately revoke all active refresh tokens!
       if (status === 'disabled') {
         await revokeAllUserTokens(client, { userId });
       }

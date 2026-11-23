@@ -36,7 +36,6 @@ describe('Auth Login (e2e)', () => {
     const email = `shopper-${randomUUID()}@example.com`;
     const password = 'Password123';
 
-    // 1. Register user first
     await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({
@@ -60,7 +59,6 @@ describe('Auth Login (e2e)', () => {
     expect(response.body).toHaveProperty('accessToken');
     expect(response.body).toHaveProperty('refreshToken');
 
-    // Verify user object
     expect(response.body.user.email).toBe(email.toLowerCase());
     expect(response.body.user.firstName).toBe('Daya');
     expect(response.body.user.lastName).toBe('Gada');
@@ -68,7 +66,6 @@ describe('Auth Login (e2e)', () => {
     expect(response.body.user).not.toHaveProperty('password');
     expect(response.body.user).not.toHaveProperty('password_hash');
 
-    // Verify token formats
     const parts = response.body.accessToken.split('.');
     expect(parts.length).toBe(3); // JWT format (header.payload.signature)
 
@@ -96,7 +93,6 @@ describe('Auth Login (e2e)', () => {
       })
       .expect(201);
 
-    // Login with uppercase email
     const response = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
       .send({

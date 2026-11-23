@@ -200,21 +200,18 @@ describe('Schema (e2e)', () => {
     );
     const userId = userRes.rows[0].id;
 
-    // insert address
     await client.query(
       `INSERT INTO auth.addresses (user_id, line1, city, postal_code)
        VALUES ($1, '123 Main St', 'Cityville', '12345');`,
       [userId],
     );
 
-    // insert refresh_token
     await client.query(
       `INSERT INTO auth.refresh_tokens (user_id, family_id, token_hash, expires_at)
        VALUES ($1, $2, $3, now() + interval '30 days');`,
       [userId, randomUUID(), `hash-${randomUUID()}`],
     );
 
-    // insert user_role
     const roleRes = await client.query<{ id: string }>(
       `SELECT id FROM auth.roles WHERE slug = 'customer' LIMIT 1;`,
     );
@@ -225,10 +222,8 @@ describe('Schema (e2e)', () => {
       [userId, roleId],
     );
 
-    // Delete user
     await client.query(`DELETE FROM auth.users WHERE id = $1;`, [userId]);
 
-    // Check counts
     const addrCount = await client.query(
       `SELECT count(*) FROM auth.addresses WHERE user_id = $1;`,
       [userId],
@@ -271,7 +266,6 @@ describe('Schema (e2e)', () => {
       [roleId, permId],
     );
 
-    // Delete role -> removes join row
     await client.query(`DELETE FROM auth.roles WHERE id = $1;`, [roleId]);
     const check1 = await client.query(
       `SELECT count(*) FROM auth.role_permissions WHERE role_id = $1;`,
@@ -279,7 +273,6 @@ describe('Schema (e2e)', () => {
     );
     expect(Number(check1.rows[0].count)).toBe(0);
 
-    // Re-create role & join, then delete permission
     const roleRes2 = await client.query<{ id: string }>(
       `INSERT INTO auth.roles (name, slug)
        VALUES ('Temporary Role 2', $1)
@@ -324,7 +317,6 @@ describe('Schema (e2e)', () => {
     );
     const userId = userRes.rows[0].id;
 
-    // First default address succeeds
     await client.query(
       `INSERT INTO auth.addresses (user_id, line1, city, postal_code, is_default)
        VALUES ($1, 'Default Address 1', 'Cityville', '12345', true);`,

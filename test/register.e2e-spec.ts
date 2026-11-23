@@ -7,7 +7,6 @@ import { closePool, getPool } from '../src/db/pool.js';
 
 describe('Auth Register (e2e)', () => {
   let app: INestApplication;
-  /** Users this suite created, so the outbox rows can be cleaned up after it. */
   const createdUserIds: string[] = [];
 
   beforeAll(async () => {
@@ -78,14 +77,12 @@ describe('Auth Register (e2e)', () => {
       lastName: 'Gada',
     };
 
-    // First registration succeeds
     const first = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send(payload)
       .expect(201);
     createdUserIds.push(first.body.user.id);
 
-    // Second registration with the same email (even with uppercase letters) fails with 409
     const response = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({

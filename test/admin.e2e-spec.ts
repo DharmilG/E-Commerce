@@ -36,7 +36,6 @@ describe('Auth Admin RBAC & User Management (e2e)', () => {
     const email = `customer-${randomUUID()}@example.com`;
     const password = 'Password123';
 
-    // 1. Register customer
     await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({ email, password, firstName: 'Goli', lastName: 'Hathi' })
@@ -49,7 +48,6 @@ describe('Auth Admin RBAC & User Management (e2e)', () => {
 
     const customerToken = loginRes.body.accessToken;
 
-    // 2. Customer attempts to list users -> 403 Forbidden
     const forbidden = await request(app.getHttpServer())
       .get('/api/v1/auth/users')
       .set('Authorization', `Bearer ${customerToken}`)
@@ -61,7 +59,6 @@ describe('Auth Admin RBAC & User Management (e2e)', () => {
     expect(forbidden.body.requestId).toEqual(expect.any(String));
     expect(forbidden.body.timestamp).toEqual(expect.any(String));
 
-    // 3. Customer attempts to create role -> 403 Forbidden
     await request(app.getHttpServer())
       .post('/api/v1/auth/roles')
       .set('Authorization', `Bearer ${customerToken}`)
@@ -74,7 +71,6 @@ describe('Auth Admin RBAC & User Management (e2e)', () => {
     const targetEmail = `target-${randomUUID()}@example.com`;
     const password = 'Password123';
 
-    // 1. Register both users
     const adminReg = await request(app.getHttpServer())
       .post('/api/v1/auth/register')
       .send({ email: adminEmail, password, firstName: 'Admin', lastName: 'Boss' })
@@ -88,7 +84,6 @@ describe('Auth Admin RBAC & User Management (e2e)', () => {
     const adminUserId = adminReg.body.user.id;
     const targetUserId = targetReg.body.user.id;
 
-    // 2. Promote adminUser in DB to 'admin' role
     const client = await getPool().connect();
     try {
       const adminRoleRes = await client.query("SELECT id FROM auth.roles WHERE slug = 'admin'");
@@ -101,7 +96,6 @@ describe('Auth Admin RBAC & User Management (e2e)', () => {
       client.release();
     }
 
-    // 3. Login as admin to get token with 'admin' role
     const adminLoginRes = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
       .send({ email: adminEmail, password })
@@ -110,7 +104,6 @@ describe('Auth Admin RBAC & User Management (e2e)', () => {
     const adminToken = adminLoginRes.body.accessToken;
     expect(adminLoginRes.body.user.roles).toContain('admin');
 
-    // 4. Admin lists users
     const listRes = await request(app.getHttpServer())
       .get('/api/v1/auth/users?page=1&perPage=10')
       .set('Authorization', `Bearer ${adminToken}`)
@@ -120,7 +113,6 @@ describe('Auth Admin RBAC & User Management (e2e)', () => {
     expect(listRes.body).toHaveProperty('total');
     expect(Array.isArray(listRes.body.data)).toBe(true);
 
-    // 5. Admin creates a new role
     const newRoleSlug = `support-${randomUUID().slice(0, 8)}`;
     const roleRes = await request(app.getHttpServer())
       .post('/api/v1/auth/roles')
@@ -134,7 +126,6 @@ describe('Auth Admin RBAC & User Management (e2e)', () => {
 
     expect(roleRes.body.role.slug).toBe(newRoleSlug);
 
-    // 6. Admin assigns the new role to target user
     const assignRes = await request(app.getHttpServer())
       .patch(`/api/v1/auth/users/${targetUserId}/roles`)
       .set('Authorization', `Bearer ${adminToken}`)
@@ -145,7 +136,6 @@ describe('Auth Admin RBAC & User Management (e2e)', () => {
 
     expect(assignRes.body.userRoles).toContain(newRoleSlug);
 
-    // 7. Admin disables target user
     const statusRes = await request(app.getHttpServer())
       .patch(`/api/v1/auth/users/${targetUserId}/status`)
       .set('Authorization', `Bearer ${adminToken}`)
@@ -154,7 +144,6 @@ describe('Auth Admin RBAC & User Management (e2e)', () => {
 
     expect(statusRes.body.user.status).toBe('disabled');
 
-    // 8. Verify target user is now refused login with 401
     await request(app.getHttpServer())
       .post('/api/v1/auth/login')
       .send({ email: targetEmail, password })

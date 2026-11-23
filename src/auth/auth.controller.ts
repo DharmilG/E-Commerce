@@ -118,7 +118,6 @@ export class AuthController {
     await this.authService.deleteAddress(userId, addressId);
   }
 
-  // --- Admin RBAC & User Management Endpoints ---
 
   @Get('users')
   @UseGuards(JwtAuthGuard, RolesGuard)

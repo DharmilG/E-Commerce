@@ -35,7 +35,6 @@ describe('Auth Profile & Password Change (e2e)', () => {
   });
 
   it('GET /api/v1/auth/me requires Bearer token', async () => {
-    // 1. Missing header
     const missing = await request(app.getHttpServer())
       .get('/api/v1/auth/me')
       .expect(401);
@@ -46,7 +45,6 @@ describe('Auth Profile & Password Change (e2e)', () => {
     expect(missing.body.requestId).toEqual(expect.any(String));
     expect(missing.body.timestamp).toEqual(expect.any(String));
 
-    // 2. Invalid token
     const invalid = await request(app.getHttpServer())
       .get('/api/v1/auth/me')
       .set('Authorization', 'Bearer invalid-token')
@@ -170,7 +168,6 @@ describe('Auth Profile & Password Change (e2e)', () => {
 
     const { accessToken, refreshToken } = loginRes.body;
 
-    // 1. Wrong current password -> 401
     await request(app.getHttpServer())
       .patch('/api/v1/auth/me/password')
       .set('Authorization', `Bearer ${accessToken}`)
@@ -180,7 +177,6 @@ describe('Auth Profile & Password Change (e2e)', () => {
       })
       .expect(401);
 
-    // 2. Weak new password -> 400
     await request(app.getHttpServer())
       .patch('/api/v1/auth/me/password')
       .set('Authorization', `Bearer ${accessToken}`)
@@ -190,7 +186,6 @@ describe('Auth Profile & Password Change (e2e)', () => {
       })
       .expect(400);
 
-    // 3. Successful password change -> 204
     await request(app.getHttpServer())
       .patch('/api/v1/auth/me/password')
       .set('Authorization', `Bearer ${accessToken}`)
@@ -200,19 +195,16 @@ describe('Auth Profile & Password Change (e2e)', () => {
       })
       .expect(204);
 
-    // 4. Verify existing refresh token is revoked
     await request(app.getHttpServer())
       .post('/api/v1/auth/refresh')
       .send({ refreshToken })
       .expect(401);
 
-    // 5. Old password no longer works
     await request(app.getHttpServer())
       .post('/api/v1/auth/login')
       .send({ email, password: oldPassword })
       .expect(401);
 
-    // 6. New password works
     await request(app.getHttpServer())
       .post('/api/v1/auth/login')
       .send({ email, password: newPassword })

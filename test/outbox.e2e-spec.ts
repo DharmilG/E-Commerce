@@ -51,7 +51,6 @@ async function rowsFor(aggregateId: string): Promise<OutboxRecord[]> {
   return rows;
 }
 
-/** Pretend the retry backoff elapsed, so the next drain can claim the row. */
 async function expireLease(rowId: string): Promise<void> {
   await getPool().query(
     `UPDATE auth.outbox SET locked_until = now() - interval '1 second' WHERE id = $1`,
@@ -184,7 +183,6 @@ describe('Auth outbox (e2e)', () => {
       displayName: 'Alice Smith',
       registeredAt: row!.envelope.timestamp,
     });
-    // PII rule: the id and a display name, never the email address.
     expect(JSON.stringify(row!.envelope.payload)).not.toContain('@');
   });
 
@@ -201,7 +199,6 @@ describe('Auth outbox (e2e)', () => {
       })
       .expect(409);
 
-    // The only user with this address is the first one, and it owns one event.
     expect(await rowsFor(userId)).toHaveLength(1);
 
     // The rolled-back attempt's row would have outlived its user; none may exist.
@@ -286,11 +283,9 @@ describe('Auth outbox (e2e)', () => {
     publisher.failNext = 5;
     for (let attempt = 0; attempt < 5; attempt += 1) {
       if (attempt > 0) {
-        // The previous attempt set a backoff on the lease.
         await expireLease(row!.id);
       }
       const result = await relay.drainOnce();
-      // A drain that claimed nothing would leave the row short of five attempts.
       expect(result.failed).toBe(1);
     }
 

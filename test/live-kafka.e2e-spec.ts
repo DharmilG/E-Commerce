@@ -188,7 +188,6 @@ describe.runIf(RUN_LIVE)('user.registered over a real broker (live)', () => {
     const payload = parseEventEnvelope('user.registered', envelope);
     expect(payload.userId).toBe(userId);
     expect(payload.displayName).toBe('Alice Smith');
-    // PII rule: the id and a display name, never the email address.
     expect(payload).not.toHaveProperty('email');
     expect(JSON.stringify(payload)).not.toContain('@');
     expect(JSON.stringify(payload)).not.toContain(email);
