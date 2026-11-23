@@ -19,7 +19,6 @@ import { CATALOG_CONSUMER_TOPICS } from './catalog-topics.js';
  */
 export const CONSUMER_GROUP_ID = 'catalog-svc';
 
-/** `KAFKA_BROKERS`, split the way every other consumer in the platform does. */
 export function kafkaBrokers(config: ConfigService): string[] {
   return config
     .get<string>('KAFKA_BROKERS', 'localhost:9092')
@@ -48,7 +47,6 @@ export class NestRelayLogger implements RelayLogger {
   }
 }
 
-/** Flattens a thrown value into something Nest prints readably. */
 function formatError(error: unknown): string | undefined {
   if (error instanceof Error) {
     return error.stack ?? error.message;
@@ -72,7 +70,6 @@ function formatError(error: unknown): string | undefined {
 
 const consumerLogger = new Logger('EventConsumer');
 
-/** How long to wait before re-attempting a consumer start. */
 const RECONNECT_DELAY_MS = 5000;
 
 /**

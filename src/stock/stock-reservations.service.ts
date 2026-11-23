@@ -72,7 +72,6 @@ export class StockReservationsService {
     return reservation;
   }
 
-  /** Called by the expiry scheduler and by tests; safe to run concurrently. */
   async sweepExpired(limit = 100): Promise<ExpiredReservation[]> {
     const expired = await this.reservations.expireDue(limit);
     if (expired.length > 0) {

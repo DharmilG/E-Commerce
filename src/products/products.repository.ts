@@ -492,11 +492,6 @@ export class ProductsRepository {
     return { data, nextCursor };
   }
 
-  /**
-   * Distinct facet values over active products, optionally narrowed by
-   * category/brand. Derived from rows, never seeded — a tag the rail offers
-   * is a tag a real product carries.
-   */
   async findFacets(filter: {
     categoryId?: string;
     brandId?: string;

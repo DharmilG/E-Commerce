@@ -7,7 +7,6 @@ import {
 import { ZodError } from 'zod';
 import { StockReservationsRepository } from '../../stock/stock-reservations.repository.js';
 
-/** The second event this consumer interprets; `order.created` is the first. */
 const ORDER_STATUS_UPDATED = 'order.status.updated';
 
 /**
@@ -20,7 +19,6 @@ const ORDER_STATUS_UPDATED = 'order.status.updated';
  */
 const RELEASE_STATUSES = new Set(['cancelled', 'failed', 'refunded']);
 
-/** Longest error summary kept on a DLQ record; a Zod error can be huge. */
 const MAX_ERROR_LENGTH = 300;
 const MAX_ISSUES = 3;
 
@@ -37,16 +35,13 @@ export type OrderStatusUpdatedOutcome =
       reservationId: string;
       orderId: string;
       eventId: string;
-      /** Distinguishes "this event restored stock" from a redelivery. */
       outcome: 'released' | 'already-released';
     }
   | {
-      /** cat-012: a refund brought back stock that had already been sold. */
       kind: 'restocked';
       reservationId: string;
       orderId: string;
       eventId: string;
-      /** Distinguishes "this event restocked" from a redelivery. */
       outcome: 'restocked' | 'already-restocked';
     }
   | { kind: 'duplicate'; eventId: string }
@@ -58,7 +53,6 @@ export type OrderStatusUpdatedOutcome =
         | 'no-reservation'
         | 'not-releasable';
       type?: string;
-      /** The status that made this a no-op, for the log line. */
       status?: string;
       orderId?: string;
     }

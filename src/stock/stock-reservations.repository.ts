@@ -26,7 +26,6 @@ import {
   type StockReservationView,
 } from './stock.types.js';
 
-/** One reservation as stored. Exported for the consumers that lock it. */
 export interface ReservationRow {
   id: string;
   order_id: string | null;
@@ -410,7 +409,6 @@ export class StockReservationsRepository {
     throw new ReservationClosedError(reservationId, existing.status);
   }
 
-  /** Consumes a held reservation; stock was already decremented at hold time. */
   async commit(
     reservationId: string,
     orderId?: string,

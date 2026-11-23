@@ -106,7 +106,6 @@ describe('product.imported consumer (e2e)', () => {
     await closePool();
   });
 
-  /** A unique payload per test, so nothing depends on seeded catalog data. */
   function payloadFor(
     productId: string,
     overrides: Record<string, unknown> = {},

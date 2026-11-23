@@ -7,13 +7,11 @@ import type { PoolClient } from 'pg';
 import { slugify } from '../../categories/categories.service.js';
 import { ProductImportRejectedError } from './import.errors.js';
 
-/** What one applied import produced, for the handler's log line. */
 export interface ImportWriteResult {
   productId: string;
   created: boolean;
   variants: number;
   images: number;
-  /** Stock figures the payload stated (product + variants); 0 when none. */
   stockFigures: number;
 }
 
@@ -345,7 +343,6 @@ export class ProductImportRepository {
     return { written: onHand };
   }
 
-  /** Held units for the product itself (holds without a variant). */
   private async openReservedForProduct(
     client: PoolClient,
     productId: string,
@@ -363,7 +360,6 @@ export class ProductImportRepository {
     return rows[0]?.reserved ?? 0;
   }
 
-  /** Held units for one variant. */
   private async openReservedForVariant(
     client: PoolClient,
     productId: string,

@@ -9,15 +9,7 @@ import { v7 as uuidv7 } from 'uuid';
 import type { Category } from '../categories/categories.types.js';
 import type { ProductDetail, ProductRow } from '../products/products.types.js';
 
-/**
- * Writes catalog events into `catalog.outbox`.
- *
- * The write must happen inside the transaction that mutated the row, so the
- * event and the catalog state commit or roll back together. Payload assembly
- * lives here rather than in the services because `store.write` validates it
- * against the contracts schema: a drifted payload now aborts the mutation
- * instead of publishing something downstream cannot parse.
- */
+// ADR-events: outbox write in domain transaction (see Documentation/ARCHITECTURE_DECISIONS.md)
 @Injectable()
 export class CatalogOutbox {
   constructor(@Inject(OUTBOX_STORE) private readonly store: OutboxStorePort) {}

@@ -25,10 +25,8 @@ if (RUN_LIVE) {
 const RUN_ID = randomUUID().slice(0, 8);
 const ORDER_TOPIC = 'order.created';
 const IMPORT_TOPIC = 'product.imported';
-/** Exactly the group the strategy joins, with no `-server` suffix. */
 const GROUP_ID = 'catalog-svc';
 const GROUP_ID_NO_POSTFIX = 'catalog-svc-server';
-/** Time for the group to join and settle on its start offset. */
 const GROUP_SETTLE_MS = 3000;
 
 function brokers(): string[] {

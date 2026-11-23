@@ -10,10 +10,8 @@ import { ReservationClosedError } from '../../stock/stock-reservations.errors.js
 import { StockReservationsRepository } from '../../stock/stock-reservations.repository.js';
 import type { StockCommitOutcome } from '../../stock/stock.types.js';
 
-/** The event this handler interprets; `order.status.updated` is the other. */
 const ORDER_CREATED = 'order.created';
 
-/** Longest error summary kept on a DLQ record; a Zod error can be huge. */
 const MAX_ERROR_LENGTH = 300;
 const MAX_ISSUES = 3;
 
@@ -33,7 +31,6 @@ export type OrderCreatedOutcome =
       reservationId: string;
       orderId: string;
       eventId: string;
-      /** Distinguishes "this event moved the hold" from an idempotent replay. */
       outcome: 'committed' | 'already-committed';
     }
   | { kind: 'duplicate'; eventId: string }

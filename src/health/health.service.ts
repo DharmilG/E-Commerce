@@ -9,17 +9,10 @@ import { getPool } from '../db/pool.js';
 export class HealthService {
   private readonly logger = new Logger(HealthService.name);
 
-  /**
-   * Liveness: is this process able to answer HTTP?
-   * Performs no external dependency calls.
-   */
   checkLiveness(): { status: 'ok' } {
     return { status: 'ok' };
   }
 
-  /**
-   * Readiness: probes PostgreSQL to verify database connectivity.
-   */
   async checkReadiness(): Promise<{
     status: 'ready';
     checks: { db: 'up' };

@@ -68,7 +68,6 @@ describeLive('Live Kafka delivery (e2e)', () => {
       .send(body);
   }
 
-  /** Drains until this aggregate's row is published, then returns its event id. */
   async function drainAndReadEventId(aggregateId: string): Promise<string> {
     for (let attempt = 0; attempt < 25; attempt += 1) {
       const rows = await catalogOutboxRows(pool, [aggregateId]);

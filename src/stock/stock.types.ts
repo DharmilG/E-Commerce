@@ -83,7 +83,6 @@ export interface StockReservationView extends StockReservationResult {
  */
 export type ReleaseOutcome =
   | { kind: 'released'; reservationId: string; items: ReleasedItemResult[] }
-  /** The stock was already back on the shelf; nothing moved. */
   | {
       kind: 'already-released';
       reservationId: string;
@@ -106,9 +105,7 @@ export type ReleaseOutcome =
  */
 export type RestockOutcome =
   | { kind: 'restocked'; reservationId: string; items: ReleasedItemResult[] }
-  /** The refund was already restocked; nothing moved. */
   | { kind: 'already-restocked'; reservationId: string }
-  /** This hold has no sold stock to bring back. */
   | {
       kind: 'not-refundable';
       reservationId: string;

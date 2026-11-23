@@ -10,22 +10,12 @@ import { withTransaction } from '../../db/tx.js';
 import type { ImportWriteResult } from './product-import.repository.js';
 import { ProductImportRepository } from './product-import.repository.js';
 
-/** The only event this handler interprets. */
 const PRODUCT_IMPORTED = 'product.imported';
 
-/** Longest error summary kept on a DLQ record; a Zod error can be huge. */
 const MAX_ERROR_LENGTH = 300;
 const MAX_ISSUES = 3;
 
-/**
- * What one `product.imported` record turns out to be.
- *
- * There is no `ignored`-with-a-business-reason branch here, unlike
- * `order.created`: every import either applies, is a replay, or cannot be read.
- * A rejected import (a dangling category id, a sku owned by another product) is
- * *thrown*, not returned, so the transaction rolls the claim back and the record
- * lands in `product.imported.dlq` with a reason from `ProductImportReason`.
- */
+// ADR-events: thrown rejects roll back the claim (see Documentation/ARCHITECTURE_DECISIONS.md)
 export type ProductImportedOutcome =
   | ({ kind: 'applied' } & ImportWriteResult)
   | { kind: 'duplicate'; eventId: string }

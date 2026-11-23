@@ -21,7 +21,6 @@ export type ProductSort =
   | 'popularity_desc'
   | 'manual';
 
-/** Only the fields that change *which* rows are in the walk. `limit` does not. */
 export interface ProductCursorQuery {
   includeInactive?: string;
   status?: string;
@@ -38,10 +37,8 @@ export interface ProductCursorQuery {
 
 export interface ProductCursorPayload {
   v: 1;
-  /** sha256 of the canonical query — rejects a cursor from another filter set. */
   q: string;
   sort: ProductSort;
-  /** UUID tie-breaker, always present. */
   id: string;
   createdAt?: string;
   price?: number;

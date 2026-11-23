@@ -37,7 +37,6 @@ describe('Catalog outbox (e2e)', () => {
   const productIds: string[] = [];
   const categoryIds: string[] = [];
   const badgeIds: string[] = [];
-  /** Every aggregate this suite writes events for; teardown scopes to these. */
   const aggregateIds: string[] = [];
 
   function trackProduct(id: string): string {
@@ -57,7 +56,6 @@ describe('Catalog outbox (e2e)', () => {
     return id;
   }
 
-  /** Admin write against the prefixed API; every mutation needs bearer auth. */
   function post(path: string, body: Record<string, unknown>) {
     return request(app.getHttpServer())
       .post(`/api/v1${path}`)

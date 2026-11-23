@@ -27,7 +27,6 @@ const OUTBOX_COLUMNS = `id, event_id, aggregate_type, aggregate_id, event_type,
        envelope, status, attempts, last_error, locked_until, created_at,
        published_at`;
 
-/** All rows written for one aggregate, in publish order. */
 export async function catalogOutboxRows(
   pool: Pool,
   aggregateIds: string[],
