@@ -36,7 +36,6 @@ describe('IndexerService', () => {
       upsert: vi.fn(),
       forceUpsert: vi.fn(),
       pruneMissing: vi.fn(),
-      // A transaction mock that simply runs the callback on a fake client.
       withTransaction: vi.fn(
         async (fn: (c: PoolClient) => Promise<unknown>) => fn(client),
       ),
@@ -165,7 +164,6 @@ describe('IndexerService', () => {
         skipped: 1,
         rejected: 1,
       });
-      // The HTTP path writes without a client and without claiming an id.
       expect(repository.upsert).toHaveBeenCalledWith(docA);
     });
 

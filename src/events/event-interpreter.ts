@@ -10,11 +10,6 @@ import { ZodError } from 'zod';
 import { EventMapper } from '../indexer/event-mapper.js';
 import { isSearchTopic } from './search-topics.js';
 
-/**
- * What one incoming record turns out to be. The three branches map one-to-one
- * onto the three things the consumer can do with it: index it, ignore it, or
- * send it to the DLQ.
- */
 export type InterpretResult =
   | {
       kind: 'mapped';

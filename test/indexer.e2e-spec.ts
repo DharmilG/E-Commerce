@@ -133,7 +133,6 @@ describe('Indexer & Internal API (e2e)', () => {
         sourceUpdatedAt: '2026-10-28T15:00:00.000Z',
       };
 
-      // 1. Initial ingestion
       const res1 = await request(app.getHttpServer())
         .post('/api/v1/search/internal/documents')
         .set('x-service-key', SERVICE_KEY)
@@ -146,7 +145,6 @@ describe('Indexer & Internal API (e2e)', () => {
         rejected: 0,
       });
 
-      // 2. Idempotent replay with identical timestamps: both are skipped
       const res2 = await request(app.getHttpServer())
         .post('/api/v1/search/internal/documents')
         .set('x-service-key', SERVICE_KEY)
@@ -159,7 +157,6 @@ describe('Indexer & Internal API (e2e)', () => {
         rejected: 0,
       });
 
-      // 3. Stale event: update with older timestamp is skipped
       const staleDoc = {
         ...doc1,
         title: 'Older Version Should Be Skipped',
@@ -178,7 +175,6 @@ describe('Indexer & Internal API (e2e)', () => {
         rejected: 0,
       });
 
-      // Verify title in DB remains the newer version
       const dbCheck = await pool.query<{ title: string }>(
         `SELECT title FROM search.search_documents WHERE id = $1`,
         [doc1.id],
@@ -269,7 +265,6 @@ describe('Indexer & Internal API (e2e)', () => {
     });
 
     it('returns 413 PAYLOAD_TOO_LARGE when payload exceeds 1MB limit', async () => {
-      // 1MB string
       const largeContent = 'x'.repeat(1024 * 1024 + 100);
 
       const response = await request(app.getHttpServer())
@@ -419,7 +414,6 @@ describe('Indexer & Internal API (e2e)', () => {
     it('processes blog.updated unpublish event and sets document status to inactive', async () => {
       const blogId = '507f1f77bcf86cd799439033';
 
-      // 1. Ingest initial published blog
       await request(app.getHttpServer())
         .post('/api/v1/search/internal/documents')
         .set('x-service-key', SERVICE_KEY)
@@ -444,7 +438,6 @@ describe('Indexer & Internal API (e2e)', () => {
       );
       expect(before.rows[0].status).toBe('active');
 
-      // 2. Consume blog.updated event with status: 'draft' (unpublish)
       const unpublishEvent = {
         id: '0190a8b0-0000-7000-8000-000000000901',
         topic: 'blog.updated',
@@ -467,7 +460,6 @@ describe('Indexer & Internal API (e2e)', () => {
         eventId: '0190a8b0-0000-7000-8000-000000000901',
       });
 
-      // 3. Document in database is now inactive
       const after = await pool.query<{ status: string }>(
         `SELECT status FROM search.search_documents WHERE id = $1`,
         [blogId],
@@ -478,7 +470,6 @@ describe('Indexer & Internal API (e2e)', () => {
     it('processes category.updated deactivate event and sets status to inactive', async () => {
       const categoryId = '0190a8b0-0000-7000-8000-000000000788';
 
-      // 1. Ingest initial active category
       await request(app.getHttpServer())
         .post('/api/v1/search/internal/documents')
         .set('x-service-key', SERVICE_KEY)
@@ -497,7 +488,6 @@ describe('Indexer & Internal API (e2e)', () => {
         })
         .expect(200);
 
-      // 2. Consume deactivate event
       const deactivateEvent = {
         id: '0190a8b0-0000-7000-8000-000000000902',
         topic: 'category.updated',
@@ -664,7 +654,6 @@ describe('Indexer & Internal API (e2e)', () => {
         sampledAt: null,
       });
 
-      // The suite consumed events above, so the in-memory path must be counted.
       expect(response.body.ignored).toBeGreaterThanOrEqual(1);
       expect(response.body.invalid).toBeGreaterThanOrEqual(1);
       // Nothing on the in-memory path can reach a DLQ.

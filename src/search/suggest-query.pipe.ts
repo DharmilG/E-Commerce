@@ -23,7 +23,6 @@ export class SuggestQueryPipe implements PipeTransform<unknown, ValidatedSuggest
     if (!parsed.success) {
       const issues = parsed.error.issues;
 
-      // Unrecognized keys check (unknown query parameters)
       const unrecognizedIssue = issues.find(
         (issue) => issue.code === 'unrecognized_keys',
       );
@@ -34,7 +33,6 @@ export class SuggestQueryPipe implements PipeTransform<unknown, ValidatedSuggest
         });
       }
 
-      // 'q' bounds and type errors
       const qIssue = issues.find((issue) => issue.path[0] === 'q');
       if (qIssue) {
         if (
@@ -54,7 +52,6 @@ export class SuggestQueryPipe implements PipeTransform<unknown, ValidatedSuggest
         }
       }
 
-      // 'limit' validation errors
       const limitIssue = issues.find((issue) => issue.path[0] === 'limit');
       if (limitIssue) {
         throw new BadRequestException({
@@ -63,7 +60,6 @@ export class SuggestQueryPipe implements PipeTransform<unknown, ValidatedSuggest
         });
       }
 
-      // Generic schema fallback
       throw new BadRequestException({
         code: 'INVALID_FILTER',
         message: 'Invalid query parameters',

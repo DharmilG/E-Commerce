@@ -150,7 +150,6 @@ describe.runIf(RUN_LIVE)('search consumer over a real broker (live)', () => {
     expect(stats.accepted as number).toBeGreaterThanOrEqual(1);
     expect(stats.commit as number).toBeGreaterThanOrEqual(1);
     expect(stats.stalled as number).toBe(0);
-    // The lag gauge samples over its own admin connection on the same group.
     expect(stats).toHaveProperty('totalLag');
   }, 90_000);
 
@@ -204,7 +203,6 @@ describe.runIf(RUN_LIVE)('search consumer over a real broker (live)', () => {
     return row;
   }
 
-  /** Same as `waitForRow`, but a miss is an answer rather than a failure. */
   async function findRow(
     sql: string,
     value: string,

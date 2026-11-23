@@ -150,7 +150,6 @@ describe('SearchRepository (e2e)', () => {
         expect(price).toBeLessThanOrEqual(200);
       }
 
-      // Verify ascending order
       for (let i = 1; i < result.rows.length; i++) {
         const prev = parseFloat(result.rows[i - 1].price!);
         const curr = parseFloat(result.rows[i].price!);
@@ -175,7 +174,6 @@ describe('SearchRepository (e2e)', () => {
 
       const lastItem = page1.rows[1]; // second item on page 1
 
-      // Page 2 using keyset cursor from last item
       const page2Query: ValidatedSearchQuery = {
         ...baseQuery,
         cursor: {

@@ -92,7 +92,6 @@ export class IndexerService {
         await this.repository.forceUpsert(doc, client);
       }
 
-      // Group IDs by documentType to prune absent rows
       const idsByType = new Map<string, string[]>();
       for (const doc of documents) {
         const list = idsByType.get(doc.documentType) ?? [];

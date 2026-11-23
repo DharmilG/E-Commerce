@@ -46,13 +46,8 @@ export interface DlqMessageLike {
   value?: Buffer | string | null;
 }
 
-/** The reason a dead letter was not replayable, as reported to the operator. */
 export type ReplaySkipReason = 'unparsable' | 'no-source-topic' | 'no-payload';
 
-/**
- * What one dead-letter record boils down to: either a record to re-publish to
- * its source topic, or a reason this record is left where it is.
- */
 export type ReplayPlan =
   | {
       kind: 'replay';
@@ -60,7 +55,6 @@ export type ReplayPlan =
       key: string | null;
       value: string;
       eventId?: string;
-      /** The reason the record was dead-lettered — logging only. */
       deadLetterReason?: string;
     }
   | { kind: 'skip'; reason: ReplaySkipReason; detail: string };
@@ -77,7 +71,6 @@ export interface ReplayProducerPort {
   }): Promise<unknown>;
 }
 
-/** Minimal logging seam so the orchestrator stays usable from a CLI and a test. */
 export interface ReplayLogger {
   warn(message: string): void;
   debug(message: string): void;

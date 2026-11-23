@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { interpret } from '../src/events/event-interpreter.js';
 
-/**
- * Envelope builder. `partial` overrides land last so a test can drop or
- * corrupt exactly one field.
- */
 function envelope(
   overrides: Record<string, unknown> = {},
 ): Record<string, unknown> {
@@ -60,7 +56,6 @@ describe('interpret', () => {
   });
 
   it('ignores a registered topic this service does not consume', () => {
-    // cms-svc publishes `cms.updated` on the `cms.events` transport topic.
     const result = interpret({
       id: '0190a8b0-0000-7000-8000-00000000e003',
       topic: 'cms.events',
@@ -95,7 +90,6 @@ describe('interpret', () => {
 
   it('rejects a payload that drifts from the contract', () => {
     const drifted = envelope();
-    // `price` is required by productUpdatedPayloadSchema.
     delete (drifted.payload as Record<string, unknown>).price;
 
     const result = interpret(drifted);

@@ -66,7 +66,6 @@ export function decodeCursor(
   let jsonStr: string;
   try {
     const buf = Buffer.from(raw, 'base64url');
-    // Ensure the decoded buffer re-encodes to raw (valid base64url check)
     if (buf.length === 0) {
       throw new Error('Empty decoded buffer');
     }

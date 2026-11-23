@@ -275,7 +275,6 @@ describe('SearchConsumerController', () => {
       context('200', 1, 'b-1'),
     );
 
-    // 1 attempt + 2 retries.
     expect(indexer.handleEvent).toHaveBeenCalledTimes(3);
     expect(sentTopic()).toBe('blog.updated.dlq');
     expect(sentRecord().reason).toBe('transient-exhausted');

@@ -50,7 +50,6 @@ describe('Search API (e2e)', () => {
       expect(body.totalHits).toBeGreaterThan(0);
       expect(body.data.length).toBeGreaterThan(0);
 
-      // Verify active seed item
       expect(
         body.data.some((d: { title: string }) => d.title === 'Velocity Road Runner'),
       ).toBe(true);
@@ -129,7 +128,6 @@ describe('Search API (e2e)', () => {
     });
 
     it('supports keyset cursor pagination with stable totalHits and no duplicate items', async () => {
-      // Page 1 with limit=2
       const page1Res = await request(app.getHttpServer())
         .get('/api/v1/search?q=shoe&limit=2')
         .expect(200);
@@ -149,7 +147,6 @@ describe('Search API (e2e)', () => {
       expect(page2.totalHits).toBe(totalHits);
       expect(page2.data.length).toBeGreaterThan(0);
 
-      // Check no duplicates between pages
       const page1Ids = new Set(page1.data.map((d: { id: string }) => d.id));
       for (const item of page2.data) {
         expect(page1Ids.has(item.id)).toBe(false);
@@ -278,7 +275,6 @@ describe('Search API (e2e)', () => {
         expect.objectContaining({ code: 'CURSOR_INVALID' }),
       );
 
-      // Cursor for shirts passed to shoes
       const fpShirts = computeQueryFingerprint({ q: 'shirts', sort: 'relevance' });
       const mismatched = encodeCursor({
         v: 1,

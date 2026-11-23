@@ -254,7 +254,6 @@ describe('SearchService', () => {
     });
 
     it('slices rows to limit and generates encoded nextCursor when rows.length > limit', async () => {
-      // 3 rows returned for limit=2 indicates there is a next page
       repository.search.mockResolvedValue({
         rows: [mockRow('1'), mockRow('2'), mockRow('3')],
         totalHits: 15,
@@ -274,7 +273,6 @@ describe('SearchService', () => {
       expect(result.totalHits).toBe(15);
       expect(result.nextCursor).not.toBeNull();
 
-      // Verify the cursor decodes with fingerprint and last item
       const decoded = decodeCursor(result.nextCursor!, 'test-fingerprint');
       expect(decoded.id).toBe('2');
       expect(decoded.sort).toBe('relevance');

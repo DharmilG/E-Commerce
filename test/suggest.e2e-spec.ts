@@ -66,7 +66,6 @@ describe('Search Suggest API (e2e)', () => {
       expect(body.products.length).toBeGreaterThan(0);
       expect(body.blogs.length).toBeGreaterThan(0);
 
-      // Seed assertions
       expect(
         body.categories.some((c: { name: string }) => c.name === 'Road Running'),
       ).toBe(true);
@@ -239,7 +238,6 @@ describe('Search Suggest API (e2e)', () => {
     it('populates and serves from Redis cache on repeated default limit queries', async () => {
       await redisService.del('search:suggest:trail');
 
-      // First call: cache miss, writes to Redis
       const res1 = await request(app.getHttpServer())
         .get('/api/v1/search/suggest?q=trail')
         .expect(200);
@@ -247,7 +245,6 @@ describe('Search Suggest API (e2e)', () => {
       const cached = await redisService.get('search:suggest:trail');
       expect(cached).not.toBeNull();
 
-      // Second call: served from Redis cache
       const res2 = await request(app.getHttpServer())
         .get('/api/v1/search/suggest?q=trail')
         .expect(200);

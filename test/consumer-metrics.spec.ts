@@ -129,8 +129,6 @@ describe('buildConsumerStats', () => {
 
     expect(stats.accepted).toBe(1);
     expect(stats.commit).toBe(1);
-    // "Behind by three" and "stopped at offset 43" are different answers, and
-    // the endpoint has to give both.
     expect(stats.totalLag).toBe(3);
     expect(stats.lastCommit).toMatchObject({
       topic: 'product.updated',

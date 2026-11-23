@@ -163,7 +163,6 @@ describe('planReplay', () => {
 });
 
 describe('replayMessages', () => {
-  /** A producer port that records every send instead of talking to a broker. */
   function recordingProducer(): ReplayProducerPort & {
     sent: { topic: string; key: string | null; value: string }[];
   } {
@@ -195,7 +194,6 @@ describe('replayMessages', () => {
     expect(summary.skipReasons.unparsable).toBe(1);
     expect(summary.skipReasons['no-source-topic']).toBe(0);
 
-    // Only the replayable records were sent, in order, to the source topic.
     expect(producer.sent).toEqual([
       { topic: 'product.updated', key: 'k-a', value: JSON.stringify({ id: 'evt-a' }) },
       { topic: 'product.updated', key: 'k-d', value: '{"id":"evt-d"}' },

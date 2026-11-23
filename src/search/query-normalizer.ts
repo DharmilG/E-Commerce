@@ -10,15 +10,6 @@ export class QueryValidationError extends Error {
   }
 }
 
-/**
- * Normalizes a raw query string for prefix/full-text search.
- * - Trims whitespace
- * - Enforces bounds: trimmed raw length >= 2 and <= 100
- * - Converts to lowercase
- * - Replaces punctuation and symbols with spaces
- * - Collapses consecutive whitespace to a single space
- * - Enforces post-sanitization bounds
- */
 export function normalizeQuery(raw: unknown): string {
   if (typeof raw !== 'string') {
     if (raw === undefined || raw === null || raw === '') {
@@ -35,7 +26,6 @@ export function normalizeQuery(raw: unknown): string {
     throw new QueryValidationError('QUERY_INVALID', 'Query cannot exceed 100 characters');
   }
 
-  // Replace punctuation and symbols with space (preserve Unicode letters \p{L}, digits \p{N}, whitespace \s)
   const lower = rawTrimmed.toLowerCase();
   const sanitized = lower
     .replace(/[^\p{L}\p{N}\s]/gu, ' ')
@@ -52,10 +42,6 @@ export function normalizeQuery(raw: unknown): string {
   return sanitized;
 }
 
-/**
- * Converts a normalized query string into a PostgreSQL prefix tsquery string.
- * Example: "run shoe" -> "run:* & shoe:*"
- */
 export function toPrefixTsQuery(normalized: string): string {
   const tokens = normalized.split(' ').filter(Boolean);
   if (tokens.length === 0) {

@@ -26,7 +26,6 @@ export class SearchQueryPipe
     if (!parsed.success) {
       const issues = parsed.error.issues;
 
-      // 1. Unrecognized keys (unknown query parameters)
       const unrecognizedIssue = issues.find(
         (issue) => issue.code === 'unrecognized_keys',
       );
@@ -37,7 +36,6 @@ export class SearchQueryPipe
         });
       }
 
-      // 2. 'q' validation errors
       const qIssue = issues.find((issue) => issue.path[0] === 'q');
       if (qIssue) {
         if (
@@ -57,7 +55,6 @@ export class SearchQueryPipe
         }
       }
 
-      // 3. 'limit' validation errors
       const limitIssue = issues.find((issue) => issue.path[0] === 'limit');
       if (limitIssue) {
         throw new BadRequestException({
@@ -66,7 +63,6 @@ export class SearchQueryPipe
         });
       }
 
-      // 4. Any other schema error (e.g. invalid type, invalid sort, non-numeric price)
       const firstIssue = issues[0];
       const field = firstIssue?.path.join('.') || 'parameter';
       throw new BadRequestException({
@@ -75,7 +71,6 @@ export class SearchQueryPipe
       });
     }
 
-    // Normalization of q
     let normalizedQ: string;
     try {
       normalizedQ = normalizeQuery(parsed.data.q);
@@ -89,7 +84,6 @@ export class SearchQueryPipe
       throw err;
     }
 
-    // Check minPrice <= maxPrice
     if (
       parsed.data.minPrice !== undefined &&
       parsed.data.maxPrice !== undefined &&
@@ -101,7 +95,6 @@ export class SearchQueryPipe
       });
     }
 
-    // Check conflicting filters for category / blog searches
     if (parsed.data.type === 'category' || parsed.data.type === 'blog') {
       if (
         parsed.data.minPrice !== undefined ||
@@ -124,7 +117,6 @@ export class SearchQueryPipe
       }
     }
 
-    // Fingerprint calculation
     const fingerprint = computeQueryFingerprint({
       q: normalizedQ,
       type: parsed.data.type,
@@ -134,7 +126,6 @@ export class SearchQueryPipe
       sort: parsed.data.sort as SearchSortOption,
     });
 
-    // Cursor verification
     let cursor: CursorPayload | undefined;
     if (parsed.data.cursor) {
       try {

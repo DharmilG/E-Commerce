@@ -70,7 +70,6 @@ export class SearchRepository {
       'd.search_vector @@ q.query',
     ];
 
-    // Filter: type
     if (query.type) {
       params.push(query.type);
       whereClauses.push(`d.document_type = $${params.length}`);
@@ -83,7 +82,6 @@ export class SearchRepository {
       whereClauses.push("d.document_type = 'product'");
     }
 
-    // Filter: category slug
     if (query.category) {
       params.push(query.category);
       whereClauses.push(
@@ -91,19 +89,16 @@ export class SearchRepository {
       );
     }
 
-    // Filter: minPrice
     if (query.minPrice !== undefined) {
       params.push(query.minPrice);
       whereClauses.push(`d.price >= $${params.length}`);
     }
 
-    // Filter: maxPrice
     if (query.maxPrice !== undefined) {
       params.push(query.maxPrice);
       whereClauses.push(`d.price <= $${params.length}`);
     }
 
-    // Sort order & Keyset predicate
     let orderByClause = 'rank DESC, popularity DESC, id DESC';
     let cursorPredicate = '';
 
@@ -156,7 +151,6 @@ export class SearchRepository {
       }
     }
 
-    // Limit plus one
     params.push(query.limit + 1);
     const limitIndex = params.length;
 

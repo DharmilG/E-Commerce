@@ -94,14 +94,12 @@ describe('Security & Chaos (e2e)', () => {
         expect.objectContaining({ code: 'INVALID_FILTER' }),
       );
 
-      // Verify global Object is not polluted
       expect(({} as Record<string, unknown>).admin).toBeUndefined();
     });
   });
 
   describe('Payload Limits (413)', () => {
     it('rejects request bodies exceeding 1MB with PAYLOAD_TOO_LARGE', async () => {
-      // 1.1 MB payload of dummy characters
       const largePayload = {
         documents: [
           {
