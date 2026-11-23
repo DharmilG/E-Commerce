@@ -21,7 +21,6 @@ if (!process.env.DATABASE_URL && typeof process.loadEnvFile === 'function') {
 const SESSION_ID = `guest-catalog-down-${randomUUID()}`;
 const RUN_ID = randomUUID().slice(0, 8);
 
-/** Exactly what `HttpCatalogClient` throws when catalog cannot be reached. */
 const unavailableCatalog: CatalogClient = {
   getProduct: async () => {
     throw new ServiceUnavailableException({

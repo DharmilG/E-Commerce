@@ -50,7 +50,6 @@ describe('Cart CRUD (e2e)', () => {
 
   const userIds = [randomUUID(), randomUUID()];
   const guestSessions = [`guest-${randomUUID()}`, `guest-${randomUUID()}`];
-  /** Every cart this suite touches; the outbox assertions count these only. */
   const trackedCartIds: string[] = [];
 
   /** The old in-process spy, replaced by the rows `cart.outbox` holds. */

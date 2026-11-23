@@ -26,7 +26,6 @@ const OUTBOX_COLUMNS = `id, event_id, aggregate_type, aggregate_id, event_type,
        envelope, status, attempts, last_error, locked_until, created_at,
        published_at`;
 
-/** All rows written for one cart, in publish order. */
 export async function cartOutboxRows(
   pool: Pool,
   cartId: string,
@@ -34,7 +33,6 @@ export async function cartOutboxRows(
   return cartOutboxRowsFor(pool, [cartId]);
 }
 
-/** How many `cart.updated` rows one cart owns. */
 export async function countCartOutbox(
   pool: Pool,
   cartId: string,

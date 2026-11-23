@@ -24,7 +24,6 @@ if (RUN_LIVE) {
 
 const RUN_ID = randomUUID().slice(0, 8);
 const ORDER_TOPIC = 'order.created';
-/** Time for the new group to join and settle on its start offset. */
 const GROUP_SETTLE_MS = 3000;
 const EVENT_ID = randomUUID();
 

@@ -8,7 +8,6 @@ import type { GuestMergeStrategy } from '../settings/settings.registry.js';
 import { CartOutbox } from '../outbox/cart-outbox.js';
 import type { CatalogProductSnapshot } from './catalog.client.js';
 
-/** The one payload field the database constrains; kept in the contract's terms. */
 export type CartStatus = CartUpdatedPayload['status'];
 
 export interface CartRow {
@@ -101,14 +100,7 @@ export class CartRepository {
     }
   }
 
-  /**
-   * `client` is optional so the read-only paths keep using the pool, while a
-   * mutation passes its transaction client to read the same snapshot the
-   * outbox payload will describe.
-   *
-   * The structural `Queryable` port deliberately erases row types, so the
-   * result is asserted here rather than widening the port for `pg`.
-   */
+  // ADR-db: transaction reads same snapshot (see Documentation/ARCHITECTURE_DECISIONS.md)
   async findItems(
     cartId: string,
     client: Queryable = getPool(),

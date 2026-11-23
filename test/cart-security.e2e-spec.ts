@@ -33,7 +33,6 @@ describe('Cart Security & Audit (e2e)', () => {
   const adminId = randomUUID();
   const customerId = randomUUID();
   const victimId = randomUUID();
-  /** Carts this suite touches; the outbox assertions count these only. */
   const trackedCartIds: string[] = [];
 
   beforeAll(async () => {

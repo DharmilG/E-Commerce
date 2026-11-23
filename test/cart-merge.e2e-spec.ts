@@ -54,10 +54,8 @@ describe('Cart merge (e2e)', () => {
 
   const userIds: string[] = [];
   const guestSessions: string[] = [];
-  /** Union of every shopper's carts; teardown deletes their rows. */
   const trackedCartIds: string[] = [];
 
-  /** The rows `cart.outbox` holds for one shopper's carts. */
   async function eventCount(shopper: Shopper): Promise<number> {
     return countCartOutboxFor(pool, shopper.cartIds);
   }

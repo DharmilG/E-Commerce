@@ -8,7 +8,6 @@ import {
 import { KafkaEventHandler } from '@ecom/messaging/nest';
 import { OrderCreatedHandler } from './order-created.handler.js';
 
-/** The topic this consumer subscribes to, in one place for the DLQ name. */
 const ORDER_CREATED = 'order.created';
 
 /**

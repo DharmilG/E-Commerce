@@ -41,10 +41,6 @@ export interface SettingDefinitionDto {
   visibility: SettingVisibility;
 }
 
-/**
- * The registry is the single source of truth for setting keys, defaults,
- * validation, and admin metadata. The database stores overrides only.
- */
 export const SETTINGS_REGISTRY = {
   guestMergeStrategy: {
     key: 'guestMergeStrategy',

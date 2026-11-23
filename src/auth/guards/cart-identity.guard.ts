@@ -15,7 +15,6 @@ export type CartIdentity =
 
 export interface CartRequest extends AuthenticatedRequest {
   cartIdentity?: CartIdentity;
-  /** Present when a guest session accompanies a verified user (merge). */
   guestSessionId?: string;
 }
 

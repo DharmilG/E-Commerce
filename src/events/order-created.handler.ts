@@ -9,10 +9,8 @@ import { ProcessedEventsStore } from '@ecom/messaging/nest';
 import { ZodError } from 'zod';
 import { CartRepository } from '../cart/cart.repository.js';
 
-/** The only event this consumer interprets. */
 const ORDER_CREATED = 'order.created';
 
-/** Longest error summary kept on a DLQ record; a Zod error can be huge. */
 const MAX_ERROR_LENGTH = 300;
 const MAX_ISSUES = 3;
 

@@ -38,9 +38,6 @@ export class IdempotencyService {
     return `idem:${scope.type}:${scope.id}:${method}:${path}:${key}`;
   }
 
-  /**
-   * Fail closed: any Redis read failure becomes 503 before the mutation runs.
-   */
   async begin(
     key: string,
     bodyHash: string,

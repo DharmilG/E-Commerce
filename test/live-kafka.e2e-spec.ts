@@ -218,7 +218,6 @@ describe.runIf(RUN_LIVE)('cart.updated over a real broker (live)', () => {
   }
 });
 
-/** Narrow the store to one aggregate id, for a shared test database. */
 function onlyCart(
   store: OutboxStorePort,
   cartId: string,

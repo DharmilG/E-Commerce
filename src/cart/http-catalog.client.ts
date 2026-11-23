@@ -30,13 +30,7 @@ export type CatalogFetch = (
   init?: RequestInit,
 ) => Promise<Response>;
 
-/**
- * Catalog's `CatalogProductSnapshot` carries `sku` and `stock` as well; the
- * rows are parsed, not trusted, because a wire change must surface as a 503
- * here rather than as `undefined` inside a cart line. Unknown keys are
- * stripped rather than rejected, so catalog can add fields without a cart
- * release.
- */
+// ADR-contracts: parse wire payloads, strip unknown (see Documentation/ARCHITECTURE_DECISIONS.md)
 const catalogSnapshotSchema = z.object({
   productId: z.string().min(1),
   variantId: z.string().min(1).nullish(),

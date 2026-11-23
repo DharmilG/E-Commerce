@@ -96,7 +96,6 @@ describe('Cart outbox (e2e)', () => {
 
   const userIds: string[] = [];
   const guestSessions: string[] = [];
-  /** Every cart this suite touches; teardown and assertions scope to these. */
   const trackedCartIds: string[] = [];
 
   function guestSession(): string {

@@ -17,9 +17,6 @@ export class HealthService {
     return { status: 'ok' };
   }
 
-  /**
-   * Readiness: probes PostgreSQL to verify database connectivity.
-   */
   async checkReadiness(): Promise<{
     status: 'ready';
     checks: { db: 'up' };
