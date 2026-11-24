@@ -37,9 +37,10 @@ describe('cursor.codec', () => {
   it('encodes and decodes a relevance cursor payload roundtrip', () => {
     const fp = computeQueryFingerprint(baseCanonical);
     const payload: CursorPayload = {
-      v: 1,
+      v: 2,
       q: fp,
       sort: 'relevance',
+      type: 'product',
       id: '0190a8b0-0000-7000-8000-000000000201',
       rank: 0.423,
       popularity: 95,
@@ -60,9 +61,10 @@ describe('cursor.codec', () => {
     const fp = computeQueryFingerprint(baseCanonical);
 
     const priceCursor: CursorPayload = {
-      v: 1,
+      v: 2,
       q: fp,
       sort: 'price.asc',
+      type: 'product',
       id: 'prod-123',
       price: 129.99,
       total: 10,
@@ -70,9 +72,10 @@ describe('cursor.codec', () => {
     expect(decodeCursor(encodeCursor(priceCursor), fp)).toEqual(priceCursor);
 
     const newestCursor: CursorPayload = {
-      v: 1,
+      v: 2,
       q: fp,
       sort: 'newest',
+      type: 'product',
       id: 'prod-456',
       updatedAt: '2026-01-11T12:00:00.000Z',
       total: 10,
@@ -80,9 +83,10 @@ describe('cursor.codec', () => {
     expect(decodeCursor(encodeCursor(newestCursor), fp)).toEqual(newestCursor);
 
     const popCursor: CursorPayload = {
-      v: 1,
+      v: 2,
       q: fp,
       sort: 'popular',
+      type: 'product',
       id: 'prod-789',
       popularity: 88,
       total: 10,
@@ -95,9 +99,10 @@ describe('cursor.codec', () => {
     const fp2 = computeQueryFingerprint({ q: 'shirts', sort: 'relevance' });
 
     const payload: CursorPayload = {
-      v: 1,
+      v: 2,
       q: fp1,
       sort: 'relevance',
+      type: 'product',
       id: 'prod-1',
       rank: 0.5,
       popularity: 10,
@@ -126,9 +131,34 @@ describe('cursor.codec', () => {
     );
 
     const badVersion = Buffer.from(
-      JSON.stringify({ v: 2, q: fp, id: '1', sort: 'relevance' }),
+      JSON.stringify({ v: 3, q: fp, type: 'product', id: '1', sort: 'relevance' }),
     ).toString('base64url');
     expect(() => decodeCursor(badVersion, fp)).toThrow(
+      expect.objectContaining({ code: 'CURSOR_INVALID' }),
+    );
+  });
+
+  it('rejects a v1 cursor instead of decoding it with a missing document type', () => {
+    const fp = computeQueryFingerprint(baseCanonical);
+    const legacy = Buffer.from(
+      JSON.stringify({ v: 1, q: fp, id: 'prod-1', sort: 'popular', popularity: 10 }),
+    ).toString('base64url');
+
+    expect(() => decodeCursor(legacy, fp)).toThrow(
+      expect.objectContaining({
+        code: 'CURSOR_INVALID',
+        message: expect.stringContaining('version'),
+      }),
+    );
+  });
+
+  it('rejects a v2 cursor with no document type', () => {
+    const fp = computeQueryFingerprint(baseCanonical);
+    const noType = Buffer.from(
+      JSON.stringify({ v: 2, q: fp, id: 'prod-1', sort: 'popular', popularity: 10 }),
+    ).toString('base64url');
+
+    expect(() => decodeCursor(noType, fp)).toThrow(
       expect.objectContaining({ code: 'CURSOR_INVALID' }),
     );
   });
@@ -137,21 +167,21 @@ describe('cursor.codec', () => {
     const fp = computeQueryFingerprint(baseCanonical);
 
     const missingRank = Buffer.from(
-      JSON.stringify({ v: 1, q: fp, id: '1', sort: 'relevance', popularity: 10 }),
+      JSON.stringify({ v: 2, q: fp, type: 'product', id: '1', sort: 'relevance', popularity: 10 }),
     ).toString('base64url');
     expect(() => decodeCursor(missingRank, fp)).toThrow(
       expect.objectContaining({ code: 'CURSOR_INVALID' }),
     );
 
     const badDate = Buffer.from(
-      JSON.stringify({ v: 1, q: fp, id: '1', sort: 'newest', updatedAt: 'not-a-date' }),
+      JSON.stringify({ v: 2, q: fp, type: 'product', id: '1', sort: 'newest', updatedAt: 'not-a-date' }),
     ).toString('base64url');
     expect(() => decodeCursor(badDate, fp)).toThrow(
       expect.objectContaining({ code: 'CURSOR_INVALID' }),
     );
 
     const missingPrice = Buffer.from(
-      JSON.stringify({ v: 1, q: fp, id: '1', sort: 'price.asc' }),
+      JSON.stringify({ v: 2, q: fp, type: 'product', id: '1', sort: 'price.asc' }),
     ).toString('base64url');
     expect(() => decodeCursor(missingPrice, fp)).toThrow(
       expect.objectContaining({ code: 'CURSOR_INVALID' }),

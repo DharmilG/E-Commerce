@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import type { SearchDocumentType } from '@ecom/contracts';
 
 export type SearchSortOption =
   | 'relevance'
@@ -17,10 +18,13 @@ export interface CanonicalQueryParams {
 }
 
 export interface CursorPayload {
-  v: 1;
+  // v2 adds `type`: the primary key is (document_type, id), so an id alone is
+  // not a total order when a product and a category share one.
+  v: 2;
   q: string; // sha256 query and filter fingerprint
   sort: SearchSortOption;
-  id: string; // primary tie-breaker
+  type: SearchDocumentType; // first tie-breaker after the sort fields
+  id: string; // second tie-breaker
   rank?: number;
   popularity?: number;
   updatedAt?: string; // ISO string
@@ -87,8 +91,14 @@ export function decodeCursor(
 
   const p = parsed as Record<string, unknown>;
 
-  if (p.v !== 1) {
+  // v1 carried only `id`; decoding one would silently skip or repeat rows at
+  // equal sort keys. Reject it so the client restarts pagination visibly.
+  if (p.v !== 2) {
     throw new CursorValidationError('CURSOR_INVALID', 'Unsupported cursor version');
+  }
+
+  if (p.type !== 'product' && p.type !== 'category' && p.type !== 'blog') {
+    throw new CursorValidationError('CURSOR_INVALID', 'Cursor missing a valid document type');
   }
 
   if (typeof p.id !== 'string' || p.id.trim().length === 0) {

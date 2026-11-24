@@ -274,6 +274,8 @@ describe('SearchService', () => {
       expect(result.nextCursor).not.toBeNull();
 
       const decoded = decodeCursor(result.nextCursor!, 'test-fingerprint');
+      expect(decoded.v).toBe(2);
+      expect(decoded.type).toBe('product');
       expect(decoded.id).toBe('2');
       expect(decoded.sort).toBe('relevance');
       expect(decoded.total).toBe(15);

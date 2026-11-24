@@ -130,9 +130,10 @@ export class SearchService {
     if (hasMore && pageRows.length > 0) {
       const last = pageRows[pageRows.length - 1];
       nextCursor = encodeCursor({
-        v: 1,
+        v: 2,
         q: query.fingerprint,
         sort: query.sort,
+        type: last.document_type,
         id: last.id,
         rank: last.rank,
         popularity: last.popularity,

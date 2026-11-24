@@ -177,9 +177,10 @@ describe('SearchRepository (e2e)', () => {
       const page2Query: ValidatedSearchQuery = {
         ...baseQuery,
         cursor: {
-          v: 1,
+          v: 2,
           q: 'dummy',
           sort: 'relevance',
+          type: 'product',
           id: lastItem.id,
           rank: lastItem.rank,
           popularity: lastItem.popularity,
@@ -201,9 +202,10 @@ describe('SearchRepository (e2e)', () => {
         sort: 'relevance',
         limit: 10,
         cursor: {
-          v: 1,
+          v: 2,
           q: 'dummy',
           sort: 'relevance',
+          type: 'product',
           id: '00000000-0000-0000-0000-000000000000',
           rank: -1,
           popularity: -1,

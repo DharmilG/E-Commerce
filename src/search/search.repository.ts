@@ -99,55 +99,67 @@ export class SearchRepository {
       whereClauses.push(`d.price <= $${params.length}`);
     }
 
-    let orderByClause = 'rank DESC, popularity DESC, id DESC';
+    // The primary key is (document_type, id), so id alone is not a total
+    // order. document_type joins the sort and every keyset predicate.
+    let orderByClause = 'rank DESC, popularity DESC, document_type DESC, id DESC';
     let cursorPredicate = '';
 
     if (query.sort === 'relevance') {
-      orderByClause = 'rank DESC, popularity DESC, id DESC';
+      orderByClause = 'rank DESC, popularity DESC, document_type DESC, id DESC';
       if (query.cursor) {
         params.push(query.cursor.rank ?? 0);
         const pRank = params.length;
         params.push(query.cursor.popularity ?? 0);
         const pPop = params.length;
+        params.push(query.cursor.type);
+        const pType = params.length;
         params.push(query.cursor.id);
         const pId = params.length;
-        cursorPredicate = `((rank < $${pRank}) OR (rank = $${pRank} AND popularity < $${pPop}) OR (rank = $${pRank} AND popularity = $${pPop} AND id < $${pId}))`;
+        cursorPredicate = `((rank < $${pRank}) OR (rank = $${pRank} AND popularity < $${pPop}) OR (rank = $${pRank} AND popularity = $${pPop} AND (document_type < $${pType} OR (document_type = $${pType} AND id < $${pId}))))`;
       }
     } else if (query.sort === 'popular') {
-      orderByClause = 'popularity DESC, id DESC';
+      orderByClause = 'popularity DESC, document_type DESC, id DESC';
       if (query.cursor) {
         params.push(query.cursor.popularity ?? 0);
         const pPop = params.length;
+        params.push(query.cursor.type);
+        const pType = params.length;
         params.push(query.cursor.id);
         const pId = params.length;
-        cursorPredicate = `((popularity < $${pPop}) OR (popularity = $${pPop} AND id < $${pId}))`;
+        cursorPredicate = `((popularity < $${pPop}) OR (popularity = $${pPop} AND (document_type < $${pType} OR (document_type = $${pType} AND id < $${pId}))))`;
       }
     } else if (query.sort === 'newest') {
-      orderByClause = 'source_updated_at DESC, id DESC';
+      orderByClause = 'source_updated_at DESC, document_type DESC, id DESC';
       if (query.cursor && query.cursor.updatedAt) {
         params.push(query.cursor.updatedAt);
         const pTime = params.length;
+        params.push(query.cursor.type);
+        const pType = params.length;
         params.push(query.cursor.id);
         const pId = params.length;
-        cursorPredicate = `((source_updated_at < $${pTime}::timestamptz) OR (source_updated_at = $${pTime}::timestamptz AND id < $${pId}))`;
+        cursorPredicate = `((source_updated_at < $${pTime}::timestamptz) OR (source_updated_at = $${pTime}::timestamptz AND (document_type < $${pType} OR (document_type = $${pType} AND id < $${pId}))))`;
       }
     } else if (query.sort === 'price.desc') {
-      orderByClause = 'price DESC, id DESC';
+      orderByClause = 'price DESC, document_type DESC, id DESC';
       if (query.cursor) {
         params.push(query.cursor.price ?? 0);
         const pPrice = params.length;
+        params.push(query.cursor.type);
+        const pType = params.length;
         params.push(query.cursor.id);
         const pId = params.length;
-        cursorPredicate = `((price < $${pPrice}) OR (price = $${pPrice} AND id < $${pId}))`;
+        cursorPredicate = `((price < $${pPrice}) OR (price = $${pPrice} AND (document_type < $${pType} OR (document_type = $${pType} AND id < $${pId}))))`;
       }
     } else if (query.sort === 'price.asc') {
-      orderByClause = 'price ASC, id ASC';
+      orderByClause = 'price ASC, document_type ASC, id ASC';
       if (query.cursor) {
         params.push(query.cursor.price ?? 0);
         const pPrice = params.length;
+        params.push(query.cursor.type);
+        const pType = params.length;
         params.push(query.cursor.id);
         const pId = params.length;
-        cursorPredicate = `((price > $${pPrice}) OR (price = $${pPrice} AND id > $${pId}))`;
+        cursorPredicate = `((price > $${pPrice}) OR (price = $${pPrice} AND (document_type > $${pType} OR (document_type = $${pType} AND id > $${pId}))))`;
       }
     }
 

@@ -148,9 +148,10 @@ describe('SearchQueryPipe', () => {
     const sort = 'relevance';
     const fp = computeQueryFingerprint({ q, sort });
     const cursorStr = encodeCursor({
-      v: 1,
+      v: 2,
       q: fp,
       sort,
+      type: 'product',
       id: 'doc-1',
       rank: 0.8,
       popularity: 90,
@@ -166,9 +167,10 @@ describe('SearchQueryPipe', () => {
   it('throws CURSOR_INVALID when cursor does not match query parameters', () => {
     const fp = computeQueryFingerprint({ q: 'shirts', sort: 'relevance' });
     const cursorStr = encodeCursor({
-      v: 1,
+      v: 2,
       q: fp,
       sort: 'relevance',
+      type: 'product',
       id: 'doc-1',
       rank: 0.8,
       popularity: 90,

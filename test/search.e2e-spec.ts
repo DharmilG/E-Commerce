@@ -158,9 +158,10 @@ describe('Search API (e2e)', () => {
       const sort = 'relevance';
       const fp = computeQueryFingerprint({ q, sort });
       const terminalCursor = encodeCursor({
-        v: 1,
+        v: 2,
         q: fp,
         sort,
+        type: 'product',
         id: '00000000-0000-0000-0000-000000000000',
         rank: -1,
         popularity: -1,
@@ -277,9 +278,10 @@ describe('Search API (e2e)', () => {
 
       const fpShirts = computeQueryFingerprint({ q: 'shirts', sort: 'relevance' });
       const mismatched = encodeCursor({
-        v: 1,
+        v: 2,
         q: fpShirts,
         sort: 'relevance',
+        type: 'product',
         id: '1',
         rank: 0.5,
         popularity: 10,
