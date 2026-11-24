@@ -20,6 +20,12 @@ import Joi from 'joi';
         JWT_SECRET: Joi.string().min(32).required(),
         KAFKA_BROKERS: Joi.string().default('localhost:9092'),
         DISABLE_OUTBOX_RELAY: Joi.boolean().default(false),
+        // au-005: the internal email lookup is service-to-service only. There
+        // is no development fallback, so a missing key fails boot.
+        INTERNAL_SERVICE_KEY: Joi.string().min(16).required().messages({
+          'any.required': 'INTERNAL_SERVICE_KEY is required',
+          'string.min': 'INTERNAL_SERVICE_KEY must be at least 16 characters',
+        }),
       }),
     }),
   ],

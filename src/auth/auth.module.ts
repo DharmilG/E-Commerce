@@ -11,6 +11,7 @@ import {
 } from './auth.constants.js';
 import { getPool } from '../db/pool.js';
 import { AuthOutbox } from '../outbox/auth-outbox.js';
+import { ServiceKeyGuard } from './guards/service-key.guard.js';
 
 @Module({
   imports: [
@@ -37,7 +38,7 @@ import { AuthOutbox } from '../outbox/auth-outbox.js';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, AuthOutbox],
-  exports: [JwtModule],
+  providers: [AuthService, AuthOutbox, ServiceKeyGuard],
+  exports: [JwtModule, ServiceKeyGuard],
 })
 export class AuthModule {}
