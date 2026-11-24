@@ -80,7 +80,7 @@ All four are idempotent, so re-running any of them is a no-op.
   - Ranked full search with facet filtering and keyset cursor pagination.
   - Headers: `Cache-Control: public, max-age=30, stale-while-revalidate=30`.
   - Sort options: `relevance` (default), `price.asc`, `price.desc`, `newest`, `popular`.
-  - Keyset cursor: Base64url JSON envelope bound to the canonical query fingerprint (`q`, `type`, `category`, `minPrice`, `maxPrice`, `sort`).
+  - Keyset cursor: Base64url JSON envelope bound to the canonical query fingerprint (`q`, `type`, `category`, `minPrice`, `maxPrice`, `sort`). Version 2 carries `type` as the first tie-breaker because document identity is `(document_type, id)`; version 1 cursors are rejected with `400 CURSOR_INVALID`.
   - Error codes:
     - `400 QUERY_TOO_SHORT`: `q` missing or < 2 characters.
     - `400 QUERY_INVALID`: `q` > 100 characters or punctuation-only.
