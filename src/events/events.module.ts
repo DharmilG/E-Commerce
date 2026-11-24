@@ -1,7 +1,10 @@
 import { Global, Logger, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { KafkaDlqPublisher, KafkaLagSampler } from '@ecom/messaging';
-import { KafkaEventHandler } from '@ecom/messaging/nest';
+import {
+  KafkaEventHandler,
+  type KafkaEventHandlerOptions,
+} from '@ecom/messaging/nest/consumer';
 import { StockModule } from '../stock/stock.module.js';
 import {
   ReservationClosedError,
@@ -22,6 +25,34 @@ import { OrderStatusUpdatedHandler } from './order-status-updated/order-status-u
 import { ProductImportRejectedError } from './product-imported/import.errors.js';
 import { ProductImportRepository } from './product-imported/product-import.repository.js';
 import { ProductImportedHandler } from './product-imported/product-imported.handler.js';
+
+/**
+ * The default ladder sleeps 31s, longer than the 45s broker session once the
+ * handler's work is counted. An evicted member can neither dead-letter nor
+ * commit, so the record replays forever. At 20s the ladder truncates to 1/2/4/8s:
+ * five attempts over 15s of sleeps, leaving room for the work and the commit.
+ */
+export const RETRY_BUDGET_MS = 20_000;
+
+/** Shared by the Nest provider and the ladder regression test. */
+export function createKafkaEventHandler(
+  dlq: KafkaDlqPublisher,
+  metrics: ConsumerMetrics,
+  overrides: Partial<KafkaEventHandlerOptions> = {},
+): KafkaEventHandler {
+  return new KafkaEventHandler({
+    dlq,
+    metrics,
+    logger: new NestRelayLogger(new Logger('KafkaConsumer')),
+    // Both of these are answers redelivery cannot change: a hold that is
+    // closed or belongs to another order, and an import whose reference
+    // or sku is already taken. Dead-lettered on the first attempt, so an
+    // operator sees the reason immediately instead of walking the ladder.
+    translateError: dlqReason,
+    retryBudgetMs: RETRY_BUDGET_MS,
+    ...overrides,
+  });
+}
 
 /**
  * The consume side of catalog-svc.
@@ -60,16 +91,7 @@ import { ProductImportedHandler } from './product-imported/product-imported.hand
     {
       provide: KafkaEventHandler,
       useFactory: (dlq: KafkaDlqPublisher, metrics: ConsumerMetrics) =>
-        new KafkaEventHandler({
-          dlq,
-          metrics,
-          logger: new NestRelayLogger(new Logger('KafkaConsumer')),
-          // Both of these are answers redelivery cannot change: a hold that is
-          // closed or belongs to another order, and an import whose reference
-          // or sku is already taken. Dead-lettered on the first attempt, so an
-          // operator sees the reason immediately instead of 31 seconds later.
-          translateError: dlqReason,
-        }),
+        createKafkaEventHandler(dlq, metrics),
       inject: [KafkaDlqPublisher, ConsumerMetrics],
     },
     {

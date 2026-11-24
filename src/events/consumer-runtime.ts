@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { KafkaDlqPublisher, KafkaLagSampler, type RelayLogger } from '@ecom/messaging';
-import { createKafkaConsumerStrategy } from '@ecom/messaging/nest';
+import { createKafkaConsumerStrategy } from '@ecom/messaging/nest/consumer';
 import { CATALOG_CONSUMER_TOPICS } from './catalog-topics.js';
 
 /**

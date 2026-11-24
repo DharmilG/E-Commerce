@@ -1,5 +1,5 @@
 import { Global, Module } from '@nestjs/common';
-import { createOutboxModule } from '@ecom/messaging/nest';
+import { createOutboxModule } from '@ecom/messaging/nest/outbox';
 import { getPool } from '../db/pool.js';
 import { CatalogOutbox } from './catalog-outbox.js';
 

@@ -8,7 +8,7 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { eventEnvelopeSchema, parseEventEnvelope } from '@ecom/contracts';
 import { OutboxRelay, RecordingPublisher } from '@ecom/messaging';
-import { OUTBOX_PUBLISHER, OUTBOX_RELAY } from '@ecom/messaging/nest';
+import { OUTBOX_PUBLISHER, OUTBOX_RELAY } from '@ecom/messaging/nest/outbox';
 import {
   JWT_ALGORITHM,
   JWT_AUDIENCE,

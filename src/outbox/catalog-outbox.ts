@@ -4,7 +4,7 @@ import type {
   ProductUpdatedPayload,
 } from '@ecom/contracts';
 import type { OutboxStorePort, Queryable } from '@ecom/messaging';
-import { OUTBOX_STORE } from '@ecom/messaging/nest';
+import { OUTBOX_STORE } from '@ecom/messaging/nest/outbox';
 import { v7 as uuidv7 } from 'uuid';
 import type { Category } from '../categories/categories.types.js';
 import type { ProductDetail, ProductRow } from '../products/products.types.js';

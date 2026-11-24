@@ -5,7 +5,7 @@ import {
   Payload,
   type KafkaContext,
 } from '@nestjs/microservices';
-import { KafkaEventHandler } from '@ecom/messaging/nest';
+import { KafkaEventHandler } from '@ecom/messaging/nest/consumer';
 import type { KafkaHandlerOutcome } from '@ecom/messaging';
 import type { CatalogTopic } from './catalog-topics.js';
 import {

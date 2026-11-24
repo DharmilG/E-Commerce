@@ -10,14 +10,14 @@ import {
 import {
   KafkaConsumerStalledError,
   KafkaEventHandler,
-} from '@ecom/messaging/nest';
+} from '@ecom/messaging/nest/consumer';
 import {
   ReservationClosedError,
   ReservationMismatchError,
 } from '../stock/stock-reservations.errors.js';
 import { CatalogConsumerController } from './catalog-consumer.controller.js';
 import { CATALOG_CONSUMER_TOPICS } from './catalog-topics.js';
-import { dlqReason } from './events.module.js';
+import { createKafkaEventHandler, dlqReason } from './events.module.js';
 import { ProductImportRejectedError } from './product-imported/import.errors.js';
 import type { OrderCreatedHandler } from './order-created/order-created.handler.js';
 import type { OrderStatusUpdatedHandler } from './order-status-updated/order-status-updated.handler.js';
@@ -546,5 +546,100 @@ describe('CatalogConsumerController', () => {
 
     expect(producer.send).not.toHaveBeenCalled();
     expect(metrics.snapshot()).toMatchObject({ duplicate: 1, dlq: 0 });
+  });
+});
+
+/**
+ * The production module's ladder, not the short one the controller specs set up.
+ * A ladder that outlives the broker session gets the member evicted mid-sleep,
+ * and UNKNOWN_MEMBER_ID then blocks both the dead letter and the commit.
+ */
+describe('event retry budget', () => {
+  const setup = () => {
+    const sleeps: number[] = [];
+    const order: string[] = [];
+    const metrics = new ConsumerMetrics();
+    const commitOffsets = vi.fn().mockImplementation(() => {
+      order.push('commit');
+      return Promise.resolve();
+    });
+    const producer = {
+      connect: vi.fn().mockResolvedValue(undefined),
+      disconnect: vi.fn().mockResolvedValue(undefined),
+      send: vi.fn().mockImplementation(() => {
+        order.push('dlq');
+        return Promise.resolve({});
+      }),
+    };
+    const dlq = new KafkaDlqPublisher({
+      brokers: ['localhost:9092'],
+      clientId: 'catalog-svc-budget-test',
+      producer: producer as KafkaProducerLike,
+      clock: () => new Date('2026-10-30T12:00:00.000Z'),
+    });
+    const handler = createKafkaEventHandler(dlq, metrics, {
+      sleep: async (ms: number) => {
+        sleeps.push(ms);
+        order.push('sleep');
+      },
+    });
+    const orders = { handle: vi.fn() };
+    const imports = { handle: vi.fn() };
+    const statuses = { handle: vi.fn() };
+    const controller = new CatalogConsumerController(
+      handler,
+      orders as unknown as OrderCreatedHandler,
+      imports as unknown as ProductImportedHandler,
+      statuses as unknown as OrderStatusUpdatedHandler,
+    );
+    const context = (offset: string) =>
+      ({
+        getMessage: () => ({ offset, key: null }),
+        getPartition: () => 0,
+        getConsumer: () => ({ commitOffsets }),
+      }) as unknown as KafkaContext;
+    return { controller, orders, metrics, producer, sleeps, order, commitOffsets, context };
+  };
+
+  it('bounds the ladder to four sleeps inside the 45s session', async () => {
+    const b = setup();
+    b.orders.handle.mockRejectedValue(new Error('connection reset'));
+
+    await b.controller.onOrderCreated(
+      JSON.stringify(orderEnvelope()),
+      b.context('400'),
+    );
+
+    expect(b.sleeps).toEqual([1000, 2000, 4000, 8000]);
+    expect(b.sleeps.reduce((a, c) => a + c, 0)).toBe(15_000);
+    expect(b.orders.handle).toHaveBeenCalledTimes(5);
+    expect(b.order).toEqual(['sleep', 'sleep', 'sleep', 'sleep', 'dlq', 'commit']);
+    expect(b.commitOffsets).toHaveBeenCalledWith([
+      { topic: 'order.created', partition: 0, offset: '401' },
+    ]);
+    expect(b.metrics.snapshot()).toMatchObject({ dlq: 1, stalled: 0 });
+  });
+
+  it('still dead-letters a closed reservation on the first attempt', async () => {
+    const b = setup();
+    b.orders.handle.mockRejectedValue(
+      new ReservationClosedError(RESERVATION_ID, 'released'),
+    );
+
+    await b.controller.onOrderCreated(
+      JSON.stringify(orderEnvelope()),
+      b.context('410'),
+    );
+
+    expect(b.orders.handle).toHaveBeenCalledTimes(1);
+    expect(b.sleeps).toEqual([]);
+    expect(b.order).toEqual(['dlq', 'commit']);
+
+    const [request] = b.producer.send.mock.calls[0] as [
+      { topic: string; messages: { value: string }[] },
+    ];
+    expect(request.topic).toBe('order.created.dlq');
+    expect(JSON.parse(request.messages[0]!.value).reason).toBe('reservation-closed');
+    expect(b.metrics.snapshot()).toMatchObject({ dlq: 1, stalled: 0 });
   });
 });
