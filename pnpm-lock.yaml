@@ -12,8 +12,8 @@ importers:
         specifier: file:..\ecom-contracts\ecom-contracts-1.8.0.tgz
         version: file:../ecom-contracts/ecom-contracts-1.8.0.tgz(zod@4.6.7)
       '@ecom/messaging':
-        specifier: file:..\ecom-messaging\ecom-messaging-0.3.0.tgz
-        version: file:../ecom-messaging/ecom-messaging-0.3.0.tgz(@ecom/contracts@file:../ecom-contracts/ecom-contracts-1.8.0.tgz(zod@4.6.7))(@nestjs/common@12.3.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/microservices@12.3.2)(kafkajs@2.2.4)
+        specifier: file:..\ecom-messaging\ecom-messaging-0.5.0.tgz
+        version: file:../ecom-messaging/ecom-messaging-0.5.0.tgz(@ecom/contracts@file:../ecom-contracts/ecom-contracts-1.8.0.tgz(zod@4.6.7))(@nestjs/common@12.3.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/microservices@12.3.2)(kafkajs@2.2.4)
       '@nestjs/common':
         specifier: ^12.3.2
         version: 12.3.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -143,16 +143,19 @@ packages:
     peerDependencies:
       zod: '>=4 <5'
 
-  '@ecom/messaging@file:../ecom-messaging/ecom-messaging-0.3.0.tgz':
-    resolution: {integrity: sha512-T1BwHxHKwInElYFysGYd/1cClInrwEmRSV8n+foFcHGzmDzF3/FtPXFWVAxB8+zCnKjX/3GP5mVDzn1tY3MqBg==, tarball: file:../ecom-messaging/ecom-messaging-0.3.0.tgz}
-    version: 0.3.0
+  '@ecom/messaging@file:../ecom-messaging/ecom-messaging-0.5.0.tgz':
+    resolution: {integrity: sha512-B4qFTPB4zXfE80d9rlQ/gctlYe3iFVFuY+PxDiXiaRkVbm+NrnARHsbQzK0O71jQwTXiibLnwfQS8R/NH90FSw==, tarball: file:../ecom-messaging/ecom-messaging-0.5.0.tgz}
+    version: 0.5.0
     engines: {node: '>=22'}
     peerDependencies:
+      '@aws-sdk/client-sqs': ^3.1100.0
       '@ecom/contracts': '>=1.9.0 <2'
       '@nestjs/common': ^12.0.1
       '@nestjs/microservices': ^12.0.1
       kafkajs: ^2.2.4
     peerDependenciesMeta:
+      '@aws-sdk/client-sqs':
+        optional: true
       '@nestjs/common':
         optional: true
       '@nestjs/microservices':
@@ -1956,7 +1959,7 @@ snapshots:
     dependencies:
       zod: 4.6.7
 
-  '@ecom/messaging@file:../ecom-messaging/ecom-messaging-0.3.0.tgz(@ecom/contracts@file:../ecom-contracts/ecom-contracts-1.8.0.tgz(zod@4.6.7))(@nestjs/common@12.3.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/microservices@12.3.2)(kafkajs@2.2.4)':
+  '@ecom/messaging@file:../ecom-messaging/ecom-messaging-0.5.0.tgz(@ecom/contracts@file:../ecom-contracts/ecom-contracts-1.8.0.tgz(zod@4.6.7))(@nestjs/common@12.3.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/microservices@12.3.2)(kafkajs@2.2.4)':
     dependencies:
       '@ecom/contracts': file:../ecom-contracts/ecom-contracts-1.8.0.tgz(zod@4.6.7)
     optionalDependencies:

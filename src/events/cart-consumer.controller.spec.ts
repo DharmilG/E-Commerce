@@ -6,8 +6,9 @@ import {
   RecordingLogger,
   type KafkaProducerLike,
 } from '@ecom/messaging';
-import { KafkaConsumerStalledError, KafkaEventHandler } from '@ecom/messaging/nest';
+import { KafkaConsumerStalledError, KafkaEventHandler } from '@ecom/messaging/nest/consumer';
 import { CartConsumerController } from './cart-consumer.controller.js';
+import { createOrderCreatedHandler } from './events.module.js';
 import type { OrderCreatedHandler } from './order-created.handler.js';
 
 const EVENT_ID = '0190a8b0-0000-7000-8000-00000000ca01';
@@ -259,5 +260,63 @@ describe('CartConsumerController', () => {
     expect(commitOffsets).not.toHaveBeenCalled();
     // The counter follows the write, so a failed write is not counted as DLQed.
     expect(metrics.snapshot()).toMatchObject({ invalid: 0, dlq: 0 });
+  });
+});
+
+/**
+ * The production module's ladder, not the short one the controller specs use.
+ * A ladder that outlives the broker session gets the member evicted mid-sleep,
+ * and UNKNOWN_MEMBER_ID then blocks both the dead letter and the commit.
+ */
+describe('order.created retry budget', () => {
+  it('bounds the ladder to four sleeps inside the 45s session', async () => {
+    const sleeps: number[] = [];
+    const order: string[] = [];
+    const metrics = new ConsumerMetrics();
+    const commitOffsets = vi.fn().mockImplementation(() => {
+      order.push('commit');
+      return Promise.resolve();
+    });
+    const producer = {
+      connect: vi.fn().mockResolvedValue(undefined),
+      disconnect: vi.fn().mockResolvedValue(undefined),
+      send: vi.fn().mockImplementation(() => {
+        order.push('dlq');
+        return Promise.resolve({});
+      }),
+    };
+    const dlq = new KafkaDlqPublisher({
+      brokers: ['localhost:9092'],
+      clientId: 'cart-svc-budget-test',
+      producer: producer as KafkaProducerLike,
+      clock: () => new Date('2026-10-31T12:00:00.000Z'),
+    });
+    const handler = createOrderCreatedHandler(dlq, {
+      metrics,
+      sleep: async (ms: number) => {
+        sleeps.push(ms);
+        order.push('sleep');
+      },
+    });
+    const handle = vi.fn().mockRejectedValue(new Error('connection reset'));
+    const controller = new CartConsumerController(handler, {
+      handle,
+    } as unknown as OrderCreatedHandler);
+    const ctx = {
+      getMessage: () => ({ offset: '300', key: null }),
+      getPartition: () => 0,
+      getConsumer: () => ({ commitOffsets }),
+    } as unknown as KafkaContext;
+
+    await controller.onOrderCreated(JSON.stringify(envelope()), ctx);
+
+    expect(sleeps).toEqual([1000, 2000, 4000, 8000]);
+    expect(sleeps.reduce((a, b) => a + b, 0)).toBe(15_000);
+    expect(handle).toHaveBeenCalledTimes(5);
+    expect(order).toEqual(['sleep', 'sleep', 'sleep', 'sleep', 'dlq', 'commit']);
+    expect(commitOffsets).toHaveBeenCalledWith([
+      { topic: 'order.created', partition: 0, offset: '301' },
+    ]);
+    expect(metrics.snapshot()).toMatchObject({ dlq: 1, stalled: 0 });
   });
 });

@@ -19,7 +19,7 @@ import {
   OUTBOX_PUBLISHER,
   OUTBOX_RELAY,
   OUTBOX_STORE,
-} from '@ecom/messaging/nest';
+} from '@ecom/messaging/nest/outbox';
 import {
   JWT_ALGORITHM,
   JWT_AUDIENCE,

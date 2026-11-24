@@ -5,7 +5,7 @@ import {
   type OnModuleDestroy,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createKafkaConsumerStrategy } from '@ecom/messaging/nest';
+import { createKafkaConsumerStrategy } from '@ecom/messaging/nest/consumer';
 import { KafkaDlqPublisher, type RelayLogger } from '@ecom/messaging';
 
 /**

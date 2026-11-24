@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ProcessedEventsStore } from '@ecom/messaging/nest';
+import { ProcessedEventsStore } from '@ecom/messaging/nest/consumer';
 import type { PoolClient } from 'pg';
 import type { CartRepository, CartRow } from '../cart/cart.repository.js';
 import { OrderCreatedHandler } from './order-created.handler.js';

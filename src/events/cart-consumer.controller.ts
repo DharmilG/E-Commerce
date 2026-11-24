@@ -5,7 +5,7 @@ import {
   Payload,
   type KafkaContext,
 } from '@nestjs/microservices';
-import { KafkaEventHandler } from '@ecom/messaging/nest';
+import { KafkaEventHandler } from '@ecom/messaging/nest/consumer';
 import { OrderCreatedHandler } from './order-created.handler.js';
 
 const ORDER_CREATED = 'order.created';

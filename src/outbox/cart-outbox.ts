@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { v7 as uuidv7 } from 'uuid';
 import type { OutboxStorePort, Queryable } from '@ecom/messaging';
-import { OUTBOX_STORE } from '@ecom/messaging/nest';
+import { OUTBOX_STORE } from '@ecom/messaging/nest/outbox';
 import { buildCartUpdatedEvent, computeTotals } from '../cart/cart.mapper.js';
 import type { CartItemRow, CartRow } from '../cart/cart.repository.js';
 

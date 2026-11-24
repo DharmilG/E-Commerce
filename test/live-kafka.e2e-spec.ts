@@ -22,7 +22,7 @@ import {
   OUTBOX_PUBLISHER,
   OUTBOX_RELAY,
   OUTBOX_STORE,
-} from '@ecom/messaging/nest';
+} from '@ecom/messaging/nest/outbox';
 import { AppModule } from './../src/app.module.js';
 import { CATALOG_CLIENT } from './../src/cart/catalog.client.js';
 import {

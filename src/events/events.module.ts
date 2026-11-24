@@ -4,7 +4,8 @@ import { KafkaDlqPublisher } from '@ecom/messaging';
 import {
   KafkaEventHandler,
   ProcessedEventsStore,
-} from '@ecom/messaging/nest';
+  type KafkaEventHandlerOptions,
+} from '@ecom/messaging/nest/consumer';
 import { CartModule } from '../cart/cart.module.js';
 import { CartConsumerController } from './cart-consumer.controller.js';
 import {
@@ -14,6 +15,27 @@ import {
   kafkaBrokers,
 } from './consumer-runtime.js';
 import { OrderCreatedHandler } from './order-created.handler.js';
+
+/**
+ * The default 1/2/4/8/16s ladder sleeps 31s — longer than the 45s broker session
+ * once handler work is counted, so an evicted member can neither dead-letter nor
+ * commit and replays the record forever. At 20s the ladder truncates to 1/2/4/8s:
+ * five attempts over 15s of sleeps, leaving the rest of the session for the work.
+ */
+export const RETRY_BUDGET_MS = 20_000;
+
+/** Shared by the Nest provider and the ladder regression test. */
+export function createOrderCreatedHandler(
+  dlq: KafkaDlqPublisher,
+  overrides: Partial<KafkaEventHandlerOptions> = {},
+): KafkaEventHandler {
+  return new KafkaEventHandler({
+    dlq,
+    logger: new NestRelayLogger(new Logger('KafkaConsumer')),
+    retryBudgetMs: RETRY_BUDGET_MS,
+    ...overrides,
+  });
+}
 
 /**
  * The `order.created` pipeline: one controller (the Kafka route), one protocol
@@ -43,11 +65,7 @@ import { OrderCreatedHandler } from './order-created.handler.js';
     },
     {
       provide: KafkaEventHandler,
-      useFactory: (dlq: KafkaDlqPublisher) =>
-        new KafkaEventHandler({
-          dlq,
-          logger: new NestRelayLogger(new Logger('KafkaConsumer')),
-        }),
+      useFactory: (dlq: KafkaDlqPublisher) => createOrderCreatedHandler(dlq),
       inject: [KafkaDlqPublisher],
     },
     OrderCreatedHandler,

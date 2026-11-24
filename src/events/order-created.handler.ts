@@ -4,8 +4,8 @@ import {
   readEventEnvelope,
   type OrderCreatedPayload,
 } from '@ecom/contracts';
-import type { KafkaHandlerOutcome } from '@ecom/messaging/nest';
-import { ProcessedEventsStore } from '@ecom/messaging/nest';
+import type { KafkaHandlerOutcome } from '@ecom/messaging/nest/consumer';
+import { ProcessedEventsStore } from '@ecom/messaging/nest/consumer';
 import { ZodError } from 'zod';
 import { CartRepository } from '../cart/cart.repository.js';
 

@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
-import { createOutboxModule } from '@ecom/messaging/nest';
+import { createOutboxModule } from '@ecom/messaging/nest/outbox';
 import { AuthModule } from '../auth/auth.module.js';
 import { HttpExceptionFilter } from '../common/filters/http-exception.filter.js';
 import { getPool } from '../db/pool.js';
