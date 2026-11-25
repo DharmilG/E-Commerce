@@ -79,6 +79,6 @@ export function createNotifyEventHandler(
     },
     ConsumerRuntime,
   ],
-  exports: [KafkaEventHandler, NotifyEventHandler],
+  exports: [KafkaEventHandler, NotifyEventHandler, NotifyTaskPublisher],
 })
 export class EventsModule {}

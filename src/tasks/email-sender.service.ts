@@ -3,12 +3,7 @@ import type { SendEmailJob } from '@ecom/contracts';
 import { getPool } from '../db/pool.js';
 import { AuthEmailClient } from './auth-email.client.js';
 import { MAILER, type Mailer } from './mailer.js';
-
-const SUBJECTS: Record<SendEmailJob['template'], string> = {
-  'order-confirmation': 'Your order is confirmed',
-  'cart-abandoned': 'You left something behind',
-  welcome: 'Welcome to the shop',
-};
+import { renderTemplate } from '../templates/index.js';
 
 /**
  * The SQS job handler. A unique email_logs.idempotency_key makes a redelivery
@@ -57,11 +52,17 @@ export class EmailSenderService {
       return;
     }
 
+    const rendered = renderTemplate(job.template, {
+      userId: job.userId,
+      orderId: job.orderId,
+      cartId: job.cartId,
+    });
+
     try {
       const sent = await this.mailer.send({
         to: email,
-        subject: SUBJECTS[job.template],
-        body: `${SUBJECTS[job.template]}. Reference: ${idempotencyKey}.`,
+        subject: rendered.subject,
+        body: rendered.body,
       });
       await getPool().query(
         `UPDATE notify.email_logs

@@ -12,6 +12,7 @@ import {
 import type { KafkaHandlerOutcome } from '@ecom/messaging/nest/consumer';
 import { getPool } from '../db/pool.js';
 import { ProcessedEventsStore } from '../db/processed-events.store.js';
+import { subjectFor } from '../templates/index.js';
 import { NotifyTaskPublisher } from './task-publisher.js';
 
 const TOPICS = [
@@ -23,14 +24,6 @@ const TOPICS = [
 
 type Topic = (typeof TOPICS)[number];
 
-const SUBJECTS: Record<Topic, string> = {
-  'order.created': 'Your order is confirmed',
-  'cart.abandoned': 'You left something behind',
-  'user.registered': 'Welcome to the shop',
-  // The contract has no dedicated status template yet; see the note below.
-  'order.status.updated': 'An update on your order',
-};
-
 /**
  * Maps four domain events to one SQS email job each.
  *
@@ -39,10 +32,8 @@ const SUBJECTS: Record<Topic, string> = {
  * can try again. If commit fails after an enqueue, the worker's unique
  * idempotency key drops the second send.
  *
- * `order.status.updated` reuses the `order-confirmation` template: the contract
- * defines only three templates, and the idempotency key includes the event id,
- * so a status notice is one distinct job. A dedicated template is a contracts
- * change, not a change here.
+ * `order.status.updated` uses its own `status-update` template (contracts
+ * 1.17.0). The job carries no status field, so the rendered notice is generic.
  */
 @Injectable()
 export class NotifyEventHandler {
@@ -85,7 +76,7 @@ export class NotifyEventHandler {
         `INSERT INTO notify.email_logs
            (id, user_id, aggregate_id, subject, template, idempotency_key)
          VALUES ($1, $2, $3, $4, $5, $6)`,
-        [randomUUID(), userId, aggregateId, SUBJECTS[topic], job.template, job.idempotencyKey],
+        [randomUUID(), userId, aggregateId, subjectFor(job.template), job.template, job.idempotencyKey],
       );
       await client.query('COMMIT');
     } catch (error) {
@@ -166,7 +157,7 @@ export class NotifyEventHandler {
           userId: null,
           aggregateId: p.orderId,
           job: {
-            template: 'order-confirmation',
+            template: 'status-update',
             orderId: p.orderId,
             idempotencyKey,
           },

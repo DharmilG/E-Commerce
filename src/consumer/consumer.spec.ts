@@ -80,7 +80,7 @@ describe('notify event-to-job mapping', () => {
     ['order.created', 'order-confirmation', ORDER],
     ['cart.abandoned', 'cart-abandoned', CART],
     ['user.registered', 'welcome', USER],
-    ['order.status.updated', 'order-confirmation', ORDER],
+    ['order.status.updated', 'status-update', ORDER],
   ] as const)('maps %s to one %s job', async (topic, template, aggregateId) => {
     const s = setup();
     expect(await s.handler.handle(envelope(topic, payloads[topic]))).toEqual({
