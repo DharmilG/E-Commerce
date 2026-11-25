@@ -199,8 +199,10 @@ describe('order.created consumer (e2e)', () => {
     return {
       id,
       type: ORDER_TOPIC,
+      version: 1,
       producer: 'order-svc',
       timestamp: new Date().toISOString(),
+      idempotencyKey: id,
       payload: {
         orderId: randomUUID(),
         orderNumber: `ORD-2026-${id.slice(0, 8)}`,

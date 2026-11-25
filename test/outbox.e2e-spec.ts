@@ -247,12 +247,14 @@ describe('Cart outbox (e2e)', () => {
     expect(row!.envelope).toMatchObject({
       id: row!.event_id,
       type: 'cart.updated',
-      topic: 'cart.updated',
-      eventType: 'cart.updated',
       version: 1,
       producer: 'cart-svc',
       idempotencyKey: row!.event_id,
     });
+    // 2.0.0 is strict and canonical-only: a legacy alias on the wire would
+    // make every consumer reject the record.
+    expect(row!.envelope).not.toHaveProperty('topic');
+    expect(row!.envelope).not.toHaveProperty('eventType');
 
     const payload = parseEventEnvelope('cart.updated', row!.envelope);
     expect(payload).toMatchObject({

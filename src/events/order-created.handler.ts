@@ -53,7 +53,9 @@ export class OrderCreatedHandler {
   async handle(raw: unknown): Promise<KafkaHandlerOutcome> {
     let envelope: ReturnType<typeof readEventEnvelope>;
     try {
-      // Normalizes the legacy `topic`/`eventType` dual-write against `type`.
+      // 2.0.0 reads only the canonical shape: a raw record must already carry
+      // type, version and idempotencyKey. A missing field is invalid, not
+      // something to infer from `topic`/`eventType` or from `id`.
       envelope = readEventEnvelope(raw);
     } catch (error) {
       return { kind: 'invalid', stage: 'envelope', error: describe(error) };

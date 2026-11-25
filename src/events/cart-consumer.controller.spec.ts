@@ -26,8 +26,10 @@ const payload = {
 const envelope = (overrides: Record<string, unknown> = {}) => ({
   id: EVENT_ID,
   type: 'order.created',
+  version: 1,
   producer: 'order-svc',
   timestamp: '2026-10-31T10:00:01.000Z',
+  idempotencyKey: EVENT_ID,
   payload,
   ...overrides,
 });

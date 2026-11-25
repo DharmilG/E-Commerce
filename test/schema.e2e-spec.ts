@@ -320,8 +320,6 @@ describe('Cart Schema (e2e)', () => {
       JSON.stringify({
         id,
         type,
-        topic: type,
-        eventType: type,
         version: 1,
         timestamp: new Date().toISOString(),
         producer: 'cart-svc',

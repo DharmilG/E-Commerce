@@ -151,8 +151,10 @@ describe.runIf(RUN_LIVE)('cart consumer over a real broker (live)', () => {
           value: JSON.stringify({
             id: EVENT_ID,
             type: ORDER_TOPIC,
+            version: 1,
             producer: 'order-svc',
             timestamp: new Date().toISOString(),
+            idempotencyKey: EVENT_ID,
             payload,
           }),
           headers: { 'x-event-id': EVENT_ID, 'x-event-type': ORDER_TOPIC },
