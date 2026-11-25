@@ -31,6 +31,6 @@
     "test:local": "node --test scripts/*.test.mjs scripts/observability/*.test.mjs"
   },
   "dependencies": {
-    "@ecom/contracts": "file:..\\ecom-contracts\\ecom-contracts-1.8.0.tgz"
+    "@ecom/contracts": "file:..\\ecom-contracts\\ecom-contracts-2.0.0.tgz"
   }
 }

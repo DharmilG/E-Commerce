@@ -9,14 +9,14 @@ importers:
   .:
     dependencies:
       '@ecom/contracts':
-        specifier: file:../ecom-contracts/ecom-contracts-1.8.0.tgz
-        version: file:../ecom-contracts/ecom-contracts-1.8.0.tgz(zod@4.6.7)
+        specifier: file:..\ecom-contracts\ecom-contracts-2.0.0.tgz
+        version: file:../ecom-contracts/ecom-contracts-2.0.0.tgz(zod@4.6.7)
 
 packages:
 
-  '@ecom/contracts@file:../ecom-contracts/ecom-contracts-1.8.0.tgz':
-    resolution: {integrity: sha512-cBWQ45Npl1bsTmHts2rI1nWyAwu24mnj8rcAVNUWZHvSm71kBXUFdyD6pUFRI2/mbeATydtz9zeh+4USEFegfg==, tarball: file:../ecom-contracts/ecom-contracts-1.8.0.tgz}
-    version: 1.8.0
+  '@ecom/contracts@file:../ecom-contracts/ecom-contracts-2.0.0.tgz':
+    resolution: {integrity: sha512-UGmOJa0pn8Ra0Lbuvm+SBrrS68Dw+OIkHZoz1BvEpgmGPRd2EYdykGLsBSlP/d+qv4ZQ8CO297w2DuDX+czlzA==, tarball: file:../ecom-contracts/ecom-contracts-2.0.0.tgz}
+    version: 2.0.0
     engines: {node: '>=22'}
     peerDependencies:
       zod: '>=4 <5'
@@ -26,7 +26,7 @@ packages:
 
 snapshots:
 
-  '@ecom/contracts@file:../ecom-contracts/ecom-contracts-1.8.0.tgz(zod@4.6.7)':
+  '@ecom/contracts@file:../ecom-contracts/ecom-contracts-2.0.0.tgz(zod@4.6.7)':
     dependencies:
       zod: 4.6.7
 

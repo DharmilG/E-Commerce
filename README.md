@@ -114,11 +114,13 @@ can never collide with the dev queues.
 
 ## 5. Contract pinning
 
-`package.json` pins an exact tarball (`file:../ecom-contracts/ecom-contracts-1.8.0.tgz`),
+`package.json` pins an exact tarball (`file:../ecom-contracts/ecom-contracts-2.0.0.tgz`),
 never a `^` range. Bumping the contracts means: copy the new tarball into
-`ecom-contracts/`, update the pin here, then `pnpm install --ignore-workspace`.
-The root `pnpm-workspace.yaml` excludes `ecom-infra/**` so this install stays
-independent of the services.
+`ecom-contracts/`, update the pin here, update `CONTRACTS_VERSION` in
+`VERSIONS.env`, then `pnpm install --ignore-workspace`. The root
+`pnpm-workspace.yaml` excludes `ecom-infra/**` so this install stays independent
+of the services. `VERSIONS.env` also records `MESSAGING_VERSION`; both library
+lines are exact versions checked by `pnpm check:deploy-config`, not image tags.
 
 ## 6. Notes that cost time to learn
 

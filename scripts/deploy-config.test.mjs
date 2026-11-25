@@ -40,6 +40,15 @@ test('version validator rejects floating and non-hex pins', () => {
   assert.ok(errors.some((e) => e.includes('missing')));
 });
 
+test('version validator requires exact library versions', () => {
+  const good = read('VERSIONS.env');
+  assert.deepEqual(validateVersions(good), []);
+  const dropped = good.replace('CONTRACTS_VERSION=2.0.0\n', '');
+  assert.ok(validateVersions(dropped).some((e) => e.includes('missing CONTRACTS_VERSION')));
+  const ranged = good.replace('MESSAGING_VERSION=0.6.0', 'MESSAGING_VERSION=^0.6.0');
+  assert.ok(validateVersions(ranged).some((e) => e.includes('MESSAGING_VERSION')));
+});
+
 test('nginx validator catches a dropped service prefix', () => {
   assert.deepEqual(validateNginx(read('nginx/nginx.conf')), []);
   const broken = read('nginx/nginx.conf').replace('location = /api/search/health/ready', 'location = /api/search/gone');

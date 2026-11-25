@@ -18,6 +18,9 @@ const SERVICES = [
 const IMAGE_KEYS = [
   'STOREFRONT_IMAGE', 'ADMIN_IMAGE', ...SERVICES.map((name) => `${name.toUpperCase()}_IMAGE`),
 ];
+// Libraries ride with the services, but the pin sheet still records their exact
+// versions so the cutover is one-line auditable. They are not image tags.
+const LIBRARY_KEYS = ['CONTRACTS_VERSION', 'MESSAGING_VERSION'];
 const CI_REPOS = [
   'storefront-ui', 'admin-app', ...SERVICES.map((name) => name === 'cms' ? 'cms-svc' : `${name}-svc`),
 ];
@@ -43,11 +46,16 @@ export function validateVersions(text) {
     const allowed = key === 'ADMIN_IMAGE' ? /^0\.0\.0-unscaffolded$/ : /^0\.\d+\.\d+-[0-9a-f]{40}$/;
     if (!allowed.test(tail)) errors.push(`${key} is not an immutable pin: ${value}`);
   }
-  for (const key of Object.keys(values)) {
-    if (!IMAGE_KEYS.includes(key)) errors.push(`unexpected pin ${key}`);
+  for (const key of LIBRARY_KEYS) {
+    if (!values[key]) { errors.push(`missing ${key}`); continue; }
+    // Exact release, never a range: the tarballs they describe are immutable.
+    if (!/^\d+\.\d+\.\d+$/.test(values[key])) errors.push(`${key} is not an exact version: ${values[key]}`);
   }
-  const pins = Object.values(values);
-  if (new Set(pins).size !== pins.length) errors.push('duplicate image pin');
+  for (const key of Object.keys(values)) {
+    if (!IMAGE_KEYS.includes(key) && !LIBRARY_KEYS.includes(key)) errors.push(`unexpected pin ${key}`);
+  }
+  const imagePins = IMAGE_KEYS.map((key) => values[key]).filter(Boolean);
+  if (new Set(imagePins).size !== imagePins.length) errors.push('duplicate image pin');
   return errors;
 }
 
