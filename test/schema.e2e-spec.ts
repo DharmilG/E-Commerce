@@ -22,7 +22,7 @@ describe('Schema (e2e)', () => {
     await closePool();
   });
 
-  it('1. 8 base tables exist in auth schema', async () => {
+  it('1. 9 base tables exist in auth schema', async () => {
     const { rows } = await client.query<{ table_name: string }>(
       `SELECT table_name 
        FROM information_schema.tables 
@@ -34,6 +34,7 @@ describe('Schema (e2e)', () => {
     expect(tableNames).toEqual([
       'addresses',
       'outbox',
+      'password_reset_tokens',
       'permissions',
       'refresh_tokens',
       'role_permissions',
@@ -61,6 +62,8 @@ describe('Schema (e2e)', () => {
       'idx_role_permissions_permission_id',
       'idx_user_roles_role_id',
       'idx_outbox_pending',
+      'idx_password_reset_tokens_user_id',
+      'idx_password_reset_tokens_expires_at',
       'users_email_key',
       'refresh_tokens_token_hash_key',
     ];
@@ -190,7 +193,7 @@ describe('Schema (e2e)', () => {
     }
   });
 
-  it('8. deleting a user removes addresses, refresh tokens, user_roles', async () => {
+  it('8. deleting a user removes addresses, refresh tokens, reset tokens, user_roles', async () => {
     const email = `test-${randomUUID()}@example.com`;
     const userRes = await client.query<{ id: string }>(
       `INSERT INTO auth.users (email, password_hash, first_name, last_name)
@@ -210,6 +213,12 @@ describe('Schema (e2e)', () => {
       `INSERT INTO auth.refresh_tokens (user_id, family_id, token_hash, expires_at)
        VALUES ($1, $2, $3, now() + interval '30 days');`,
       [userId, randomUUID(), `hash-${randomUUID()}`],
+    );
+
+    await client.query(
+      `INSERT INTO auth.password_reset_tokens (user_id, token_hash, expires_at)
+       VALUES ($1, $2, now() + interval '15 minutes');`,
+      [userId, `reset-hash-${randomUUID()}`],
     );
 
     const roleRes = await client.query<{ id: string }>(
@@ -232,6 +241,10 @@ describe('Schema (e2e)', () => {
       `SELECT count(*) FROM auth.refresh_tokens WHERE user_id = $1;`,
       [userId],
     );
+    const resetCount = await client.query(
+      `SELECT count(*) FROM auth.password_reset_tokens WHERE user_id = $1;`,
+      [userId],
+    );
     const roleCount = await client.query(
       `SELECT count(*) FROM auth.user_roles WHERE user_id = $1;`,
       [userId],
@@ -239,6 +252,7 @@ describe('Schema (e2e)', () => {
 
     expect(Number(addrCount.rows[0].count)).toBe(0);
     expect(Number(tokenCount.rows[0].count)).toBe(0);
+    expect(Number(resetCount.rows[0].count)).toBe(0);
     expect(Number(roleCount.rows[0].count)).toBe(0);
   });
 

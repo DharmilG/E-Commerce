@@ -11,6 +11,8 @@ import { randomBytes, createHash } from 'node:crypto';
 import { RegisterDTO } from './dto/register.dto.js';
 import { LoginDTO } from './dto/login.dto.js';
 import { RefreshDTO } from './dto/refresh.dto.js';
+import { ForgotPasswordDTO } from './dto/forgot-password.dto.js';
+import { ResetPasswordDTO } from './dto/reset-password.dto.js';
 import { UpdateProfileDTO } from './dto/update-profile.dto.js';
 import { ChangePasswordDTO } from './dto/change-password.dto.js';
 import { CreateAddressDTO } from './dto/create-address.dto.js';
@@ -41,6 +43,10 @@ import {
   revokeTokenFamily,
   findActiveFamilyToken,
   revokeAllUserTokens,
+  createPasswordResetToken,
+  revokeUnusedPasswordResetTokens,
+  findPasswordResetTokenByHash,
+  consumePasswordResetToken,
 } from '../db/queries/tokens.sql.js';
 import {
   getUserAddresses,
@@ -52,6 +58,8 @@ import {
 } from '../db/queries/addresses.sql.js';
 import { JwtService } from '@nestjs/jwt';
 import { AuthOutbox } from '../outbox/auth-outbox.js';
+import { PASSWORD_RESET_TOKEN_TTL_MS } from './auth.constants.js';
+import { PasswordResetTokenRow } from '../db/rows.js';
 
 @Injectable()
 export class AuthService {
@@ -368,6 +376,88 @@ export class AuthService {
       await updateUserPassword(client, { id: userId, passwordHash: newPasswordHash });
 
       await revokeAllUserTokens(client, { userId });
+    } finally {
+      client.release();
+    }
+  }
+
+  async forgotPassword(dto: ForgotPasswordDTO) {
+    const client = await getPool().connect();
+    try {
+      const user = await findUserByEmail(client, { email: dto.email });
+      if (user && user.status === 'active') {
+        const rawToken = randomBytes(32).toString('hex');
+        const tokenHash = createHash('sha256').update(rawToken).digest('hex');
+
+        await client.query('BEGIN');
+        try {
+          await revokeUnusedPasswordResetTokens(client, { userId: user.id });
+          await createPasswordResetToken(client, {
+            id: uuidv7(),
+            userId: user.id,
+            tokenHash,
+            expiresAt: new Date(Date.now() + PASSWORD_RESET_TOKEN_TTL_MS),
+          });
+          await client.query('COMMIT');
+        } catch (error) {
+          await client.query('ROLLBACK');
+          throw error;
+        }
+      }
+    } finally {
+      client.release();
+    }
+
+    // The raw token is the emailed link's secret: auth-svc keeps only its
+    // fingerprint. Delivery belongs to the mail path, not to this response.
+    // Same body for every address — never echo the address, the token, or
+    // whether an account exists.
+    return {
+      message: 'If an account exists for that email, a password reset link has been sent.',
+    };
+  }
+
+  async resetPassword(dto: ResetPasswordDTO): Promise<void> {
+    const tokenHash = createHash('sha256').update(dto.token).digest('hex');
+    const client = await getPool().connect();
+
+    try {
+      await client.query('BEGIN');
+      let consumed: PasswordResetTokenRow | null;
+      try {
+        consumed = await consumePasswordResetToken(client, { tokenHash });
+        if (consumed) {
+          const user = await findUserById(client, { id: consumed.user_id });
+          if (!user || user.status !== 'active') {
+            throw new UnauthorizedException({
+              code: 'ACCOUNT_DISABLED',
+              message: 'Account is disabled',
+            });
+          }
+          // Only a usable link pays for the KDF, so anonymous guesses with
+          // random tokens cannot burn CPU.
+          const passwordHash = await argon2.hash(dto.newPassword);
+          await updateUserPassword(client, { id: user.id, passwordHash });
+          await revokeAllUserTokens(client, { userId: user.id });
+        }
+        await client.query('COMMIT');
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      }
+
+      if (!consumed) {
+        // Expired and already-used links both fail the guarded UPDATE above.
+        // The follow-up read only classifies the failure for the client; it
+        // says nothing about any account's existence.
+        const stale = await findPasswordResetTokenByHash(client, { tokenHash });
+        const expired = stale !== null && new Date(stale.expires_at).getTime() <= Date.now();
+        throw new UnauthorizedException(
+          expired
+            ? { code: 'RESET_TOKEN_EXPIRED', message: 'Reset link has expired' }
+            : { code: 'RESET_TOKEN_INVALID', message: 'Invalid reset link' },
+        );
+      }
     } finally {
       client.release();
     }

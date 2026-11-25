@@ -14,6 +14,8 @@ import {
 import { AuthService } from './auth.service.js';
 import { RegisterDTO } from './dto/register.dto.js';
 import { LoginDTO } from './dto/login.dto.js';
+import { ForgotPasswordDTO } from './dto/forgot-password.dto.js';
+import { ResetPasswordDTO } from './dto/reset-password.dto.js';
 import { RefreshDTO } from './dto/refresh.dto.js';
 import { LogoutDTO } from './dto/logout.dto.js';
 import { UpdateProfileDTO } from './dto/update-profile.dto.js';
@@ -43,6 +45,18 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async login(@Body() dto: LoginDTO) {
     return this.authService.login(dto);
+  }
+
+  @Post('password/forgot')
+  @HttpCode(HttpStatus.ACCEPTED)
+  async forgotPassword(@Body() dto: ForgotPasswordDTO) {
+    return this.authService.forgotPassword(dto);
+  }
+
+  @Post('password/reset')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async resetPassword(@Body() dto: ResetPasswordDTO) {
+    await this.authService.resetPassword(dto);
   }
 
   @Post('refresh')

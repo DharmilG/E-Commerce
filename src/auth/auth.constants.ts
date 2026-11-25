@@ -9,3 +9,6 @@ export const JWT_ISSUER = 'ecom-auth';
 export const JWT_AUDIENCE = 'ecom-api';
 export const JWT_ALGORITHM = 'HS256' as const;
 export const JWT_CLOCK_TOLERANCE_SECONDS = 30;
+
+/** A forwarded or stolen reset link stops working after this many ms. */
+export const PASSWORD_RESET_TOKEN_TTL_MS = 15 * 60 * 1000;
