@@ -20,6 +20,8 @@
     "pdp:backfill": "node scripts/backfill-pdp-sections.mjs",
     "smoke": "node scripts/smoke-deploy.mjs",
     "check:deploy-config": "node scripts/check-deploy-config.mjs",
+    "check:observability": "node scripts/check-observability.mjs",
+    "observe": "node scripts/observability/collect.mjs",
     "test:local": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
