@@ -1,0 +1,18 @@
+# CI caller for admin-app (inf-004). Copy to .github/workflows/ci.yml.
+# adm-001 has not scaffolded the repo yet; this reserves the gate so the first
+# commit is born with lint -> test -> build -> push, not retrofitted later.
+name: CI admin-app
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  gate:
+    uses: ./.github/workflows/reusable-build.yml
+    with:
+      image-name: admin-app
+      lint-command: pnpm lint
+      test-command: pnpm test
+      build-command: pnpm build

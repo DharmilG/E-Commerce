@@ -17,7 +17,10 @@
     "topics:smoke": "node scripts/smoke-topics.mjs",
     "search:reindex": "node scripts/search/reindex.mjs",
     "seed:demo": "node scripts/demo-seed/seed-demo.mjs",
-    "pdp:backfill": "node scripts/backfill-pdp-sections.mjs"
+    "pdp:backfill": "node scripts/backfill-pdp-sections.mjs",
+    "smoke": "node scripts/smoke-deploy.mjs",
+    "check:deploy-config": "node scripts/check-deploy-config.mjs",
+    "test:local": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
     "@ecom/contracts": "file:..\\ecom-contracts\\ecom-contracts-1.8.0.tgz"
