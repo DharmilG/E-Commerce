@@ -16,11 +16,15 @@ const USER = '0190a8b0-0000-7000-8000-000000000c02';
 const ORDER = '0190a8b0-0000-7000-8000-000000000c03';
 const CART = '0190a8b0-0000-7000-8000-000000000c04';
 
+// Contracts 2.0.0 accepts only the canonical envelope: version and
+// idempotencyKey are mandatory and topic/eventType no longer exist.
 const envelope = (type: string, payload: Record<string, unknown>) => ({
   id: ID,
   type,
+  version: 1,
   producer: 'test',
   timestamp: NOW,
+  idempotencyKey: `event:${ID}`,
   payload,
 });
 
@@ -133,6 +137,19 @@ describe('notify event-to-job mapping', () => {
       expect.objectContaining({ kind: 'ignored' }),
     );
     expect(s.enqueue).not.toHaveBeenCalled();
+  });
+
+  it('rejects a 1.x envelope rather than defaulting its missing fields', async () => {
+    const s = setup();
+    const legacy = envelope('order.created', payloads['order.created']) as Record<string, unknown>;
+    delete legacy.version;
+    delete legacy.idempotencyKey;
+    legacy.topic = legacy.type;
+    expect(await s.handler.handle(legacy)).toEqual(
+      expect.objectContaining({ kind: 'invalid', stage: 'envelope' }),
+    );
+    expect(s.enqueue).not.toHaveBeenCalled();
+    expect(s.query).not.toHaveBeenCalled();
   });
 
   it('compensates the claim when SQS refuses the job', async () => {
