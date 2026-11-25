@@ -127,10 +127,11 @@ describe('Auth Refresh & Logout (e2e)', () => {
       client.release();
     }
 
-    await request(app.getHttpServer())
+    const reused = await request(app.getHttpServer())
       .post('/api/v1/auth/refresh')
       .send({ refreshToken: firstToken })
       .expect(401);
+    expect(reused.body.error.code).toBe('TOKEN_REUSED');
 
     await request(app.getHttpServer())
       .post('/api/v1/auth/refresh')

@@ -132,7 +132,10 @@ export class AuthService {
       }
 
       if (user.status !== 'active') {
-        throw new UnauthorizedException('Account is disabled');
+        throw new UnauthorizedException({
+          code: 'ACCOUNT_DISABLED',
+          message: 'Account is disabled',
+        });
       }
 
       const validPassword = await argon2.verify(user.password_hash, dto.password);
@@ -206,7 +209,10 @@ export class AuthService {
         if (activeFamilyToken && diff < 10000) {
           const user = await findUserById(client, { id: token.user_id });
           if (!user || user.status !== 'active') {
-            throw new UnauthorizedException('Account is disabled');
+            throw new UnauthorizedException({
+          code: 'ACCOUNT_DISABLED',
+          message: 'Account is disabled',
+        });
           }
           const roles = await getUserRoleSlugs(client, { userId: user.id });
           const accessToken = await this.jwtService.signAsync({
@@ -222,12 +228,18 @@ export class AuthService {
         }
 
         await revokeTokenFamily(client, { familyId: token.family_id });
-        throw new UnauthorizedException('Session terminated due to security violation');
+        throw new UnauthorizedException({
+          code: 'TOKEN_REUSED',
+          message: 'Session terminated due to security violation',
+        });
       }
 
       const user = await findUserById(client, { id: token.user_id });
       if (!user || user.status !== 'active') {
-        throw new UnauthorizedException('Account is disabled');
+        throw new UnauthorizedException({
+          code: 'ACCOUNT_DISABLED',
+          message: 'Account is disabled',
+        });
       }
 
       await revokeRefreshToken(client, { tokenId: token.id });
