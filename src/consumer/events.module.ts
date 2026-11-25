@@ -20,6 +20,10 @@ import {
 import { NotifyConsumerController } from './notify-consumer.controller.js';
 import { NotifyEventHandler } from './handlers.js';
 import { NotifyTaskPublisher } from './task-publisher.js';
+import {
+  NOTIFY_SEND_EMAIL_HANDLER,
+  NotifyWorkerModule,
+} from '../tasks/notify-worker.module.js';
 
 export const RETRY_BUDGET_MS = 20_000;
 
@@ -39,16 +43,18 @@ export function createNotifyEventHandler(
 }
 
 /**
- * Four events in, one task queue out. The SQS module is producer-only until
- * ntf-003 adds the send-email worker: an enabled poller with no handler is a
- * declaration-time error.
+ * Four events in, one task queue out. The poller is off by default so a local
+ * run without LocalStack stays quiet; the producer is always available.
+ * SQS_TASKS_ENABLED=true opts into the worker explicitly.
  */
 @Module({
   imports: [
     createSqsTaskModule<SendEmailJob>({
       queue: TASK_QUEUES.notifySendEmail,
       payloadSchema: sendEmailJobSchema,
-      enabled: () => false,
+      handlerToken: NOTIFY_SEND_EMAIL_HANDLER,
+      imports: [NotifyWorkerModule],
+      enabled: () => process.env.SQS_TASKS_ENABLED === 'true',
     }),
   ],
   controllers: [NotifyConsumerController],

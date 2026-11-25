@@ -25,4 +25,7 @@ export const envValidationSchema = Joi.object({
   KAFKA_CONSUMER_ENABLED: Joi.string().valid('true', 'false').default('true'),
   // ntf-002 is producer-only: no poller until the send-email worker exists.
   SQS_TASKS_ENABLED: Joi.string().valid('true', 'false').default('false'),
+  SMTP_HOST: Joi.string().default('localhost'),
+  SMTP_PORT: Joi.number().port().default(1025),
+  SMTP_FROM: Joi.string().email().default('no-reply@example.com'),
 });

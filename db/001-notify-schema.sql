@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS notify.email_logs (
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'sent', 'failed')),
   attempts integer NOT NULL DEFAULT 0,
   last_error text,
+  -- SMTP provider id, recorded once the message is accepted.
+  provider_message_id text,
   created_at timestamptz NOT NULL DEFAULT now(),
   sent_at timestamptz
 );

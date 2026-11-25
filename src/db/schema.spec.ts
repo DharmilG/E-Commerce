@@ -31,6 +31,7 @@ describe('notify schema declaration', () => {
       'status',
       'attempts',
       'last_error',
+      'provider_message_id',
       'created_at',
       'sent_at',
     ]);
