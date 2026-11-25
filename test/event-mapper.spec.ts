@@ -4,8 +4,7 @@ import { EventMapper } from '../src/indexer/event-mapper.js';
 describe('EventMapper', () => {
   it('maps product.updated with full attributes', () => {
     const envelope = {
-      topic: 'product.updated',
-      eventType: 'product.updated',
+      type: 'product.updated',
       producer: 'catalog-svc',
       timestamp: '2026-10-28T12:00:00.000Z',
       payload: {
@@ -45,8 +44,7 @@ describe('EventMapper', () => {
 
   it('keeps active product findable even when stock is 0', () => {
     const envelope = {
-      topic: 'product.imported',
-      eventType: 'product.imported',
+      type: 'product.imported',
       payload: {
         productId: '0190a8b0-0000-7000-8000-000000000002',
         name: 'Out of Stock Shoe',
@@ -64,7 +62,7 @@ describe('EventMapper', () => {
 
   it('falls back to images[0] when imageUrl is missing for product', () => {
     const envelope = {
-      topic: 'product.updated',
+      type: 'product.updated',
       payload: {
         productId: '0190a8b0-0000-7000-8000-000000000003',
         name: 'Gallery Shoe',
@@ -81,7 +79,7 @@ describe('EventMapper', () => {
 
   it('maps category.updated with isActive mapping', () => {
     const envelope = {
-      topic: 'category.updated',
+      type: 'category.updated',
       payload: {
         categoryId: '0190a8b0-0000-7000-8000-000000000101',
         name: 'Trail Running',
@@ -105,7 +103,7 @@ describe('EventMapper', () => {
 
   it('maps blog.updated with MongoDB ObjectId and published status', () => {
     const envelope = {
-      topic: 'blog.updated',
+      type: 'blog.updated',
       payload: {
         blogId: '507f1f77bcf86cd799439021',
         slug: 'top-trail-shoes-2026',
@@ -134,7 +132,7 @@ describe('EventMapper', () => {
 
   it('maps draft blog to inactive status', () => {
     const envelope = {
-      topic: 'blog.updated',
+      type: 'blog.updated',
       payload: {
         blogId: '507f1f77bcf86cd799439021',
         slug: 'draft-post',
@@ -149,7 +147,7 @@ describe('EventMapper', () => {
 
   it('falls back to slug when blog title is missing', () => {
     const envelope = {
-      topic: 'blog.updated',
+      type: 'blog.updated',
       payload: {
         blogId: '507f1f77bcf86cd799439021',
         slug: 'no-title-slug',
@@ -161,9 +159,9 @@ describe('EventMapper', () => {
     expect(doc?.title).toBe('no-title-slug');
   });
 
-  it('returns null on unknown topic or malformed envelope', () => {
+  it('returns null on unknown type or malformed envelope', () => {
     expect(
-      EventMapper.mapToSearchDocument({ topic: 'unknown.topic', payload: {} }),
+      EventMapper.mapToSearchDocument({ type: 'unknown.topic', payload: {} }),
     ).toBeNull();
     expect(EventMapper.mapToSearchDocument(null)).toBeNull();
     expect(EventMapper.mapToSearchDocument('invalid')).toBeNull();

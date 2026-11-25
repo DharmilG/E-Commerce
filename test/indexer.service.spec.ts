@@ -7,6 +7,8 @@ import type { IndexerRepository } from '../src/indexer/indexer.repository.js';
 const PRODUCT_EVENT = {
   id: '0190a8b0-0000-7000-8000-00000000e101',
   type: 'product.updated',
+  version: 1,
+  idempotencyKey: '0190a8b0-0000-7000-8000-00000000e101',
   producer: 'catalog-svc',
   timestamp: '2026-10-30T10:00:00.000Z',
   payload: {

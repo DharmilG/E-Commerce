@@ -440,8 +440,9 @@ describe('Indexer & Internal API (e2e)', () => {
 
       const unpublishEvent = {
         id: '0190a8b0-0000-7000-8000-000000000901',
-        topic: 'blog.updated',
-        eventType: 'blog.updated',
+        type: 'blog.updated',
+        version: 1,
+        idempotencyKey: '0190a8b0-0000-7000-8000-000000000901',
         producer: 'cms-svc',
         timestamp: '2026-10-28T11:00:00.000Z',
         payload: {
@@ -490,8 +491,9 @@ describe('Indexer & Internal API (e2e)', () => {
 
       const deactivateEvent = {
         id: '0190a8b0-0000-7000-8000-000000000902',
-        topic: 'category.updated',
-        eventType: 'category.updated',
+        type: 'category.updated',
+        version: 1,
+        idempotencyKey: '0190a8b0-0000-7000-8000-000000000902',
         producer: 'catalog-svc',
         timestamp: '2026-10-28T12:00:00.000Z',
         payload: {

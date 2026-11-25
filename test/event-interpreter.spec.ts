@@ -7,6 +7,8 @@ function envelope(
   return {
     id: '0190a8b0-0000-7000-8000-00000000e001',
     type: 'product.updated',
+    version: 1,
+    idempotencyKey: '0190a8b0-0000-7000-8000-00000000e001',
     producer: 'catalog-svc',
     timestamp: '2026-10-30T10:00:00.000Z',
     payload: {
@@ -22,11 +24,12 @@ function envelope(
 }
 
 describe('interpret', () => {
-  it('maps a catalog-svc legacy envelope that dual-writes topic and eventType', () => {
-    const legacy = {
+  it('maps a canonical catalog-svc envelope', () => {
+    const canonical = {
       id: '0190a8b0-0000-7000-8000-00000000e002',
-      topic: 'product.updated',
-      eventType: 'product.updated',
+      type: 'product.updated',
+      version: 1,
+      idempotencyKey: '0190a8b0-0000-7000-8000-00000000e002',
       producer: 'catalog-svc',
       timestamp: '2026-10-30T10:00:00.000Z',
       payload: {
@@ -39,7 +42,7 @@ describe('interpret', () => {
       },
     };
 
-    const result = interpret(legacy);
+    const result = interpret(canonical);
 
     expect(result.kind).toBe('mapped');
     if (result.kind !== 'mapped') {
@@ -58,8 +61,9 @@ describe('interpret', () => {
   it('ignores a registered topic this service does not consume', () => {
     const result = interpret({
       id: '0190a8b0-0000-7000-8000-00000000e003',
-      topic: 'cms.events',
-      eventType: 'cms.updated',
+      type: 'cms.updated',
+      version: 1,
+      idempotencyKey: '0190a8b0-0000-7000-8000-00000000e003',
       producer: 'cms-svc',
       timestamp: '2026-10-30T10:00:00.000Z',
       payload: { scope: 'section', version: 3 },
@@ -76,6 +80,8 @@ describe('interpret', () => {
     const result = interpret({
       id: '0190a8b0-0000-7000-8000-00000000e004',
       type: 'order.placed',
+      version: 1,
+      idempotencyKey: '0190a8b0-0000-7000-8000-00000000e004',
       producer: 'order-svc',
       timestamp: '2026-10-30T10:00:00.000Z',
       payload: {},

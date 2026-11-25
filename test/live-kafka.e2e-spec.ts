@@ -55,6 +55,8 @@ describe.runIf(RUN_LIVE)('search consumer over a real broker (live)', () => {
   const envelope = {
     id: EVENT_ID,
     type: 'product.updated',
+    version: 1,
+    idempotencyKey: EVENT_ID,
     producer: 'catalog-svc',
     timestamp: '2026-10-31T10:00:00.000Z',
     payload: {

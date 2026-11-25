@@ -33,6 +33,8 @@ const INDEXED: HandleEventOutcome = {
 const envelope = (type = 'product.updated') => ({
   id: EVENT_ID,
   type,
+  version: 1,
+  idempotencyKey: EVENT_ID,
   producer: 'catalog-svc',
   timestamp: '2026-10-30T10:00:00.000Z',
   payload: { productId: '0190a8b0-0000-7000-8000-000000000001' },

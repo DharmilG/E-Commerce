@@ -42,7 +42,6 @@ const MAX_ISSUES = 3;
 export function interpret(input: unknown): InterpretResult {
   let envelope: CanonicalEventEnvelope;
   try {
-    // Normalizes `type` against the legacy `eventType`/`topic` dual-write.
     envelope = readEventEnvelope(input);
   } catch (error) {
     return { kind: 'invalid', stage: 'envelope', error: describe(error) };
@@ -73,7 +72,7 @@ export function interpret(input: unknown): InterpretResult {
   }
 
   const doc = EventMapper.mapToSearchDocument({
-    topic: type,
+    type,
     payload: envelope.payload,
     timestamp: envelope.timestamp,
   });

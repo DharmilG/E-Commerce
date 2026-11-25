@@ -1,8 +1,7 @@
 import type { SearchDocument } from '@ecom/contracts';
 
 interface GenericEventEnvelope {
-  topic?: string;
-  eventType?: string;
+  type?: string;
   timestamp?: string;
   payload?: Record<string, unknown>;
 }
@@ -14,7 +13,7 @@ export class EventMapper {
     }
 
     const env = envelope as GenericEventEnvelope;
-    const topic = env.topic ?? '';
+    const type = env.type ?? '';
     const payload = env.payload;
 
     if (!payload || typeof payload !== 'object') {
@@ -26,7 +25,7 @@ export class EventMapper {
         ? env.timestamp
         : new Date().toISOString();
 
-    switch (topic) {
+    switch (type) {
       case 'product.imported':
       case 'product.updated': {
         const productId =
