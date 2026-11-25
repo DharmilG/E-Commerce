@@ -40,7 +40,28 @@ service; consumers cannot see work they were never told about.
    row** — it is the only record of a committed side effect.
 
 Recovery is confirmed when the oldest pending age returns to zero and the
-failed-row count stops growing (inf-009 adds that series and its alert).
+`ecom_outbox_failed_rows` gauge stops growing.
+
+## Relay lock and failed rows
+
+**Symptom.** `ecom_outbox_failed_rows{store="..."}` above zero for 5 minutes,
+or `ecom_outbox_relay_lock_held{store="..."}` still 1 after one batch should
+have completed. A failed row is a lost event until someone republishes it; a
+lease held too long usually means a relay died mid-claim.
+
+- The failed-row gauge is emitted per producer: `auth`, `cart`, `catalog`,
+  `order`, `import` and Mongo `cms`. It counts `status = 'failed'` rows, which
+  are parked after five attempts and intentionally never swept by inf-008.
+- Postgres advisory locks cannot be inspected without acquiring one, so the
+  observable is the newest active per-row `locked_until` lease;
+  `ecom_outbox_relay_lease_seconds` is its remaining time. Mongo reads the
+  `cms_outbox_locks` lease document directly. Both use the same dashboard.
+- A `lock_held` alert that clears on its own after the lease expires still
+  warrants a look: the relay that held it may have crashed. Check container
+  restarts and the relay's last published offset before dismissing it.
+- To recover a parked row, fix the producer/contract cause, republish through
+  the producer's own outbox, and confirm the gauge returns to zero. Do not
+  flip `status` by hand — the envelope is validated at write time.
 
 ## DLQ replay
 

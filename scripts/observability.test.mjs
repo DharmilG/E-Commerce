@@ -63,9 +63,9 @@ test('every alarm and dashboard panel resolves to an emitted series', () => {
   const runbook = read('observability/RUNBOOK.md');
   const source = read('scripts/observability/collect.mjs');
   assert.deepEqual(checkAlarms(json('observability/alarms.json'), runbook), []);
-  const files = ['kafka.json', 'sqs.json', 'outbox.json'];
+  const files = ['kafka.json', 'sqs.json', 'outbox.json', 'relay.json'];
   assert.deepEqual(checkDashboards(files, json), []);
-  assert.deepEqual(checkSourceEmits(source), []);
+  assert.deepEqual(checkSourceEmits({ collect: source, relay: read('scripts/observability/relay.mjs') }), []);
   assert.deepEqual(checkTopics(json('observability/topics.json')), []);
   assert.ok(Object.keys(SERIES).length >= 7);
 });

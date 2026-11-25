@@ -23,7 +23,8 @@
     "check:observability": "node scripts/check-observability.mjs",
     "retention:sweep": "node scripts/retention/sweep.mjs",
     "observe": "node scripts/observability/collect.mjs",
-    "test:local": "node --test scripts/*.test.mjs"
+    "observe:relay": "node scripts/observability/relay.mjs",
+    "test:local": "node --test scripts/*.test.mjs scripts/observability/*.test.mjs"
   },
   "dependencies": {
     "@ecom/contracts": "file:..\\ecom-contracts\\ecom-contracts-1.8.0.tgz"
