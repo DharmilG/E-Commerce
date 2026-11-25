@@ -25,6 +25,9 @@
     "retention:sweep": "node scripts/retention/sweep.mjs",
     "observe": "node scripts/observability/collect.mjs",
     "observe:relay": "node scripts/observability/relay.mjs",
+    "test:k6": "k6 run tests/k6/cart-mutation.js && k6 run tests/k6/pdp-400-variants.js && k6 run tests/k6/suggest-burst.js && k6 run tests/k6/checkout-ratelimit.js",
+    "test:e2e": "npx playwright test --config tests/playwright/playwright.config.js",
+    "check:test-suites": "node scripts/check-test-suites.mjs",
     "test:local": "node --test scripts/*.test.mjs scripts/observability/*.test.mjs"
   },
   "dependencies": {
