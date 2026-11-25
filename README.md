@@ -98,6 +98,17 @@ All four are idempotent, so re-running any of them is a no-op.
 - **`GET /api/v1/search/internal/consumer-stats`**
   - Per-outcome event counters: `accepted`, `skipped`, `duplicate`, `ignored`,
     `invalid`, `dlq`. Process-local, reset on boot.
+- **`GET /api/v1/search/internal/trending?limit=<1..20>`**
+  - Read-only trending/curated source for the search palette. `limit` defaults
+    to 8 and is strict (unknown parameters are rejected). Reads active
+    documents from `search.search_documents`, ordered by `popularity DESC,
+    document_type DESC, id DESC`; no ranking table or write is involved.
+  - Returns `{ terms: string[], items: SearchResultItem[], generatedAt: string }`.
+    `terms` are the item titles (the palette's trending-terms port); `items`
+    reuse the public search item shape so the palette can render curated cards.
+    `Cache-Control: no-store`.
+  - Error codes: `401 SERVICE_KEY_INVALID`, `400 VALIDATION_FAILED` (bad
+    `limit` or unknown parameter), `503 SEARCH_UNAVAILABLE` on DB failure.
 
 ## Event Consumption
 

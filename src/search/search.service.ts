@@ -13,6 +13,10 @@ import { SearchRepository } from './search.repository.js';
 import { normalizeQuery, toPrefixTsQuery } from './query-normalizer.js';
 import { encodeCursor } from './cursor.codec.js';
 import type { ValidatedSearchQuery } from './search.types.js';
+import {
+  DEFAULT_TRENDING_LIMIT,
+  type TrendingResponse,
+} from './trending.types.js';
 
 const SUGGEST_CACHE_TTL_SECONDS = 600;
 const DEFAULT_SUGGEST_LIMIT = 5;
@@ -118,6 +122,30 @@ export class SearchService {
     }
 
     return response;
+  }
+
+  async trending(
+    limit: number = DEFAULT_TRENDING_LIMIT,
+  ): Promise<TrendingResponse> {
+    const rows = await this.repository.trending(limit);
+
+    const items: SearchResultItem[] = rows.map((row) => ({
+      id: row.id,
+      type: row.document_type,
+      title: row.title,
+      slug: row.slug,
+      image: row.image_url ?? undefined,
+      price: this.parseNumeric(row.price),
+      effectivePrice: this.parseNumeric(row.effective_price),
+      popularity: row.popularity,
+      updatedAt: row.source_updated_at.toISOString(),
+    }));
+
+    return {
+      terms: items.map((item) => item.title),
+      items,
+      generatedAt: new Date().toISOString(),
+    };
   }
 
   async search(query: ValidatedSearchQuery): Promise<SearchResponse> {

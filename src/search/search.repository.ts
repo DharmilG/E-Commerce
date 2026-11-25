@@ -7,6 +7,7 @@ import type {
   SearchDocumentRow,
   SearchQueryResult,
   SuggestRow,
+  TrendingRow,
   ValidatedSearchQuery,
 } from './search.types.js';
 
@@ -55,6 +56,29 @@ export class SearchRepository {
     `;
 
     const result = await this.pool.query<SuggestRow>(query, [tsQuery, limit]);
+    return result.rows;
+  }
+
+  /**
+   * Trending is a read of the same denormalized read model, never a separate
+   * ranking table. The ORDER BY reuses the composite tiebreaker from the v2
+   * cursor so equal popularity still resolves to one stable position.
+   */
+  async trending(limit: number): Promise<TrendingRow[]> {
+    if (limit <= 0) {
+      return [];
+    }
+
+    const sql = `
+      SELECT id, document_type, title, slug, image_url, price,
+             effective_price, popularity, source_updated_at
+      FROM search.search_documents
+      WHERE status = 'active'
+      ORDER BY popularity DESC, document_type DESC, id DESC
+      LIMIT $1
+    `;
+
+    const result = await this.pool.query<TrendingRow>(sql, [limit]);
     return result.rows;
   }
 

@@ -11,6 +11,18 @@ export interface SuggestRow {
   popularity: number;
 }
 
+export interface TrendingRow {
+  id: string;
+  document_type: 'product' | 'category' | 'blog';
+  title: string;
+  slug: string;
+  image_url: string | null;
+  price: string | null;
+  effective_price: string | null;
+  popularity: number;
+  source_updated_at: Date;
+}
+
 export interface ValidatedSearchQuery {
   q: string; // normalized search query
   rawQ: string; // raw query string
