@@ -229,12 +229,13 @@ describe('Catalog outbox (e2e)', () => {
     expect(row!.envelope).toMatchObject({
       id: row!.event_id,
       type: 'product.updated',
-      topic: 'product.updated',
-      eventType: 'product.updated',
       version: 1,
       producer: 'catalog-svc',
       idempotencyKey: row!.event_id,
     });
+    // The 2.0.0 schema is strict: a leftover 1.x alias is a reject, not a read.
+    expect(row!.envelope).not.toHaveProperty('topic');
+    expect(row!.envelope).not.toHaveProperty('eventType');
 
     // The row's own timestamp, not the moment the relay happens to run.
     expect(row!.envelope.timestamp).toBe(product.updatedAt);

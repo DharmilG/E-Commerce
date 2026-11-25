@@ -53,6 +53,8 @@ const payload = (overrides: Record<string, unknown> = {}) => ({
 const envelope = (overrides: Record<string, unknown> = {}) => ({
   id: EVENT_ID,
   type: 'product.imported',
+  version: 1,
+  idempotencyKey: EVENT_ID,
   producer: 'import-svc',
   timestamp: '2026-10-30T10:00:01.000Z',
   payload: payload(),

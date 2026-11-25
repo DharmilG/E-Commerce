@@ -243,11 +243,13 @@ describe.runIf(RUN_LIVE)('catalog consumer over a real broker (live)', () => {
           value: JSON.stringify({
             id: eventId,
             type: topic,
+            version: 1,
+            idempotencyKey: eventId,
             producer: topic === ORDER_TOPIC ? 'order-svc' : 'import-svc',
             timestamp: new Date().toISOString(),
             payload: parsed,
           }),
-          headers: { 'x-event-id': eventId, 'x-event-type': topic },
+          headers: { 'x-event-id': eventId },
         },
       ],
     });

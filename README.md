@@ -52,6 +52,10 @@ psql -h localhost -p 5433 -U ecom -d ecom -f db/006-order-created-consumer.sql
 every `order.created` event fails with
 `relation "catalog.processed_events" does not exist` and lands in the DLQ.
 
+`db/README.md` is the current migration ledger. It includes
+`011-backfill-canonical-envelopes.sql`, which must be applied before the outbox
+relay runs against `@ecom/contracts` 2.0.0.
+
 #### Fixture catalogue (development only)
 
 `db/002-seed-catalog.sql` writes demo products (a tee, a mug). It is applied by a

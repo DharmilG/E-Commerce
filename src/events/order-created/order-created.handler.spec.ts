@@ -26,6 +26,8 @@ const payload = (overrides: Record<string, unknown> = {}) => ({
 const envelope = (overrides: Record<string, unknown> = {}) => ({
   id: EVENT_ID,
   type: 'order.created',
+  version: 1,
+  idempotencyKey: EVENT_ID,
   producer: 'order-svc',
   timestamp: '2026-10-30T10:00:01.000Z',
   payload: payload(),
@@ -126,9 +128,10 @@ describe('OrderCreatedHandler', () => {
     expect(reservations.withTransaction).not.toHaveBeenCalled();
   });
 
-  it('accepts the legacy topic/eventType dual-write', async () => {
+  it('refuses a 1.x envelope with no version or idempotency key', async () => {
     const legacy = {
       id: EVENT_ID,
+      type: 'order.created',
       topic: 'order.created',
       eventType: 'order.created',
       producer: 'order-svc',
@@ -138,7 +141,17 @@ describe('OrderCreatedHandler', () => {
 
     const outcome = await handler.handle(legacy);
 
-    expect(outcome).toMatchObject({ kind: 'committed' });
+    expect(outcome).toMatchObject({ kind: 'invalid', stage: 'envelope' });
+    expect(reservations.withTransaction).not.toHaveBeenCalled();
+  });
+
+  it('refuses a canonical envelope that still carries 1.x aliases', async () => {
+    const outcome = await handler.handle(
+      envelope({ topic: 'order.created', eventType: 'order.created' }),
+    );
+
+    expect(outcome).toMatchObject({ kind: 'invalid', stage: 'envelope' });
+    expect(reservations.withTransaction).not.toHaveBeenCalled();
   });
 
   it('reports an unreadable envelope as invalid without opening a transaction', async () => {

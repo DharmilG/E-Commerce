@@ -59,7 +59,9 @@ export class OrderCreatedHandler {
   async handle(raw: unknown): Promise<OrderCreatedOutcome> {
     let envelope: ReturnType<typeof readEventEnvelope>;
     try {
-      // Normalizes the legacy `topic`/`eventType` dual-write against `type`.
+      // Canonical-only since contracts 2.0.0: a 1.x alias is rejected here, not
+      // normalised. Do not reintroduce a fallback — the backfill migration owns
+      // old envelopes before they ever reach a consumer.
       envelope = readEventEnvelope(raw);
     } catch (error) {
       return { kind: 'invalid', stage: 'envelope', error: describe(error) };

@@ -31,6 +31,8 @@ const PRODUCT_ID = '0190a8b0-0000-7000-8000-00000000d001';
 const orderEnvelope = (overrides: Record<string, unknown> = {}) => ({
   id: EVENT_ID,
   type: 'order.created',
+  version: 1,
+  idempotencyKey: EVENT_ID,
   producer: 'order-svc',
   timestamp: '2026-10-30T10:00:01.000Z',
   payload: {
@@ -48,6 +50,8 @@ const orderEnvelope = (overrides: Record<string, unknown> = {}) => ({
 const importEnvelope = (overrides: Record<string, unknown> = {}) => ({
   id: '0190a8b0-0000-7000-8000-00000000e202',
   type: 'product.imported',
+  version: 1,
+  idempotencyKey: '0190a8b0-0000-7000-8000-00000000e202',
   producer: 'import-svc',
   timestamp: '2026-10-30T10:00:01.000Z',
   payload: {
@@ -66,6 +70,8 @@ const importEnvelope = (overrides: Record<string, unknown> = {}) => ({
 const statusEnvelope = (to = 'cancelled', overrides: Record<string, unknown> = {}) => ({
   id: '0190a8b0-0000-7000-8000-00000000e203',
   type: 'order.status.updated',
+  version: 1,
+  idempotencyKey: '0190a8b0-0000-7000-8000-00000000e203',
   producer: 'order-svc',
   timestamp: '2026-10-30T10:00:02.000Z',
   payload: {

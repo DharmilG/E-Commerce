@@ -531,6 +531,8 @@ describe('Catalog Schema (e2e)', () => {
       JSON.stringify({
         id: overrides.id ?? eventId,
         type: overrides.type ?? 'product.updated',
+        version: 1,
+        idempotencyKey: overrides.id ?? eventId,
         payload: {
           productId: overrides.productId ?? productId,
           name: 'Outbox Fixture',
