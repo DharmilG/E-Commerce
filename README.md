@@ -91,14 +91,21 @@ underscores; a dot is legal only as a trailing `.fifo`.
 In AWS the same objects come from Terraform:
 
 ```powershell
-docker run --rm -v "${PWD}/aws:/tf" -w /tf hashicorp/terraform:1.9 init
+docker run --rm -v "${PWD}/aws:/tf" -w /tf hashicorp/terraform:1.9 `
+  init -backend-config=backend.hcl
 docker run --rm -v "${PWD}/aws:/tf" -w /tf hashicorp/terraform:1.9 validate
 
-# exercise a real apply against LocalStack without touching the dev queues
+# exercise a real apply against LocalStack from a SEPARATE copy of aws/ so the
+# shared remote state is never touched: init that copy with -backend=false
 docker run --rm -v "${PWD}/aws:/tf" -w /tf `
   -e AWS_ACCESS_KEY_ID=test -e AWS_SECRET_ACCESS_KEY=test hashicorp/terraform:1.9 `
   apply -auto-approve -var endpoint=http://host.docker.internal:4566 -var queue_prefix=tfcheck-
 ```
+
+Since inf-010 the main stack uses an S3 backend with DynamoDB locking: plain
+`init` targets an empty workspace, so always pass `-backend-config=backend.hcl`.
+`aws/bootstrap/` creates the bucket and lock table once; `aws/STATE-MIGRATION.md`
+documents moving the existing local state into S3 without recreating the queues.
 
 `aws/` holds three queues + three DLQs and one least-privilege role per queue
 (send/consume on its own ARN, read-only on its DLQ). Leaving `endpoint` empty
