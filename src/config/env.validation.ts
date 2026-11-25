@@ -13,6 +13,9 @@ export const envValidationSchema = Joi.object({
       'any.required': 'DATABASE_URL is required',
       'string.uri': 'DATABASE_URL must be a postgres:// or postgresql:// URI',
     }),
+  JWT_SECRET: Joi.string().min(32).required().messages({
+    'any.required': 'JWT_SECRET is required to verify admin tokens',
+  }),
   KAFKA_BROKERS: Joi.string().default('localhost:9092'),
   SQS_ENDPOINT: Joi.string().uri().allow('').default('http://localhost:4566'),
 });

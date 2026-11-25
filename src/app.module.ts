@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { envValidationSchema } from './config/env.validation.js';
 import { HealthModule } from './health/health.module.js';
+import { ImportModule } from './import/import.module.js';
 
 @Module({
   imports: [
@@ -12,9 +13,10 @@ import { HealthModule } from './health/health.module.js';
         libraryOptions: { abortEarly: false, allowUnknown: true },
       },
     }),
-    // imp-002 adds the upload API and SQS producer; imp-003 adds the worker and
-    // the product.imported publisher. The scaffold owns schema and health only.
+    // imp-002 adds the upload API and SQS row producer; imp-003 adds the worker
+    // and the product.imported publisher.
     HealthModule,
+    ImportModule,
   ],
 })
 export class AppModule {}
