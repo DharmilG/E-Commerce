@@ -23,9 +23,11 @@ describe('notify schema declaration', () => {
     expect(emailLogs?.columns).toEqual([
       'id',
       'user_id',
+      'aggregate_id',
       'to_address',
       'subject',
       'template',
+      'idempotency_key',
       'status',
       'attempts',
       'last_error',

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { envValidationSchema } from './config/env.validation.js';
+import { EventsModule } from './consumer/events.module.js';
 import { HealthModule } from './health/health.module.js';
 
 @Module({
@@ -12,9 +13,10 @@ import { HealthModule } from './health/health.module.js';
         libraryOptions: { abortEarly: false, allowUnknown: true },
       },
     }),
-    // ntf-002 adds the Kafka consumer and ntf-003 the SQS worker. The scaffold
-    // owns only the schema and health so it can be verified without a broker.
+    // ntf-002 adds the Kafka consumer and producer-only SQS module. ntf-003
+    // will add the worker that actually sends email.
     HealthModule,
+    EventsModule,
   ],
 })
 export class AppModule {}

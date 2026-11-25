@@ -20,4 +20,9 @@ export const envValidationSchema = Joi.object({
   KAFKA_BROKERS: Joi.string().default('localhost:9092'),
   SQS_ENDPOINT: Joi.string().uri().allow('').default('http://localhost:4566'),
   NOTIFY_INTERNAL_SERVICE_KEY: Joi.string().min(16).optional(),
+  // The worker lands in ntf-003; the consumer only needs the URL later.
+  AUTH_SVC_URL: Joi.string().uri().default('http://localhost:4010'),
+  KAFKA_CONSUMER_ENABLED: Joi.string().valid('true', 'false').default('true'),
+  // ntf-002 is producer-only: no poller until the send-email worker exists.
+  SQS_TASKS_ENABLED: Joi.string().valid('true', 'false').default('false'),
 });
