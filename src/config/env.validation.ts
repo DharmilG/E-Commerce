@@ -18,4 +18,5 @@ export const envValidationSchema = Joi.object({
   }),
   KAFKA_BROKERS: Joi.string().default('localhost:9092'),
   SQS_ENDPOINT: Joi.string().uri().allow('').default('http://localhost:4566'),
+  DISABLE_OUTBOX_RELAY: Joi.string().valid('true', 'false').optional(),
 });

@@ -16,7 +16,7 @@ importers:
         version: file:../ecom-contracts/ecom-contracts-1.17.0.tgz(zod@4.6.7)
       '@ecom/messaging':
         specifier: file:..\ecom-messaging\ecom-messaging-0.5.0.tgz
-        version: file:../ecom-messaging/ecom-messaging-0.5.0.tgz(@aws-sdk/client-sqs@3.1176.0)(@ecom/contracts@file:../ecom-contracts/ecom-contracts-1.17.0.tgz(zod@4.6.7))(@nestjs/common@12.6.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))
+        version: file:../ecom-messaging/ecom-messaging-0.5.0.tgz(@aws-sdk/client-sqs@3.1176.0)(@ecom/contracts@file:../ecom-contracts/ecom-contracts-1.17.0.tgz(zod@4.6.7))(@nestjs/common@12.6.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(kafkajs@2.2.4)
       '@nestjs/common':
         specifier: ^12.0.1
         version: 12.6.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
@@ -44,6 +44,9 @@ importers:
       joi:
         specifier: ^18.3.0
         version: 18.3.2
+      kafkajs:
+        specifier: ^2.2.4
+        version: 2.2.4
       multer:
         specifier: ^2.0.2
         version: 2.5.0
@@ -1400,6 +1403,10 @@ packages:
   jws@4.0.1:
     resolution: {integrity: sha512-EKI/M/yqPncGUUh44xz0PxSidXFr/+r0pA70+gIYhjv+et7yxM+s29Y+VGDkovRofQem0fs7Uvf4+YmAdyRduA==}
 
+  kafkajs@2.2.4:
+    resolution: {integrity: sha512-j/YeapB1vfPT2iOIUn/vxdyKEuhuY2PxMBvf5JWux6iSaukAccrMtXEY/Lb7OvavDhOWME589bpLrEdnVHjfjA==}
+    engines: {node: '>=14.0.0'}
+
   libphonenumber-js@1.13.17:
     resolution: {integrity: sha512-V92dxRHhYTsHF5B6IjR8rtKW6qL7xKuERPFFqZt7XQl8A+NikbwEzjhxGpM+R6JnWjaL7/wokWSdTG/eyYAscQ==}
 
@@ -2259,12 +2266,13 @@ snapshots:
     dependencies:
       zod: 4.6.7
 
-  '@ecom/messaging@file:../ecom-messaging/ecom-messaging-0.5.0.tgz(@aws-sdk/client-sqs@3.1176.0)(@ecom/contracts@file:../ecom-contracts/ecom-contracts-1.17.0.tgz(zod@4.6.7))(@nestjs/common@12.6.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))':
+  '@ecom/messaging@file:../ecom-messaging/ecom-messaging-0.5.0.tgz(@aws-sdk/client-sqs@3.1176.0)(@ecom/contracts@file:../ecom-contracts/ecom-contracts-1.17.0.tgz(zod@4.6.7))(@nestjs/common@12.6.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(kafkajs@2.2.4)':
     dependencies:
       '@ecom/contracts': file:../ecom-contracts/ecom-contracts-1.17.0.tgz(zod@4.6.7)
     optionalDependencies:
       '@aws-sdk/client-sqs': 3.1176.0
       '@nestjs/common': 12.6.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
+      kafkajs: 2.2.4
 
   '@emnapi/core@2.0.0-beta.2':
     dependencies:
@@ -3313,6 +3321,8 @@ snapshots:
     dependencies:
       jwa: 2.0.1
       safe-buffer: 5.2.1
+
+  kafkajs@2.2.4: {}
 
   libphonenumber-js@1.13.17: {}
 
