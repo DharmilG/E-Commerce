@@ -291,8 +291,7 @@ describe('order.created retry budget', () => {
       producer: producer as KafkaProducerLike,
       clock: () => new Date('2026-10-31T12:00:00.000Z'),
     });
-    const handler = createOrderCreatedHandler(dlq, {
-      metrics,
+    const handler = createOrderCreatedHandler(dlq, metrics, {
       sleep: async (ms: number) => {
         sleeps.push(ms);
         order.push('sleep');

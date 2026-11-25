@@ -1,13 +1,16 @@
 import { Logger, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { KafkaDlqPublisher } from '@ecom/messaging';
+import { KafkaDlqPublisher, KafkaLagSampler } from '@ecom/messaging';
 import {
   KafkaEventHandler,
   ProcessedEventsStore,
   type KafkaEventHandlerOptions,
 } from '@ecom/messaging/nest/consumer';
+import { AuthModule } from '../auth/auth.module.js';
 import { CartModule } from '../cart/cart.module.js';
 import { CartConsumerController } from './cart-consumer.controller.js';
+import { ConsumerStatsController } from './consumer-stats.controller.js';
+import { ConsumerMetrics } from './consumer-metrics.js';
 import {
   CONSUMER_GROUP_ID,
   ConsumerRuntime,
@@ -27,10 +30,12 @@ export const RETRY_BUDGET_MS = 20_000;
 /** Shared by the Nest provider and the ladder regression test. */
 export function createOrderCreatedHandler(
   dlq: KafkaDlqPublisher,
+  metrics: ConsumerMetrics,
   overrides: Partial<KafkaEventHandlerOptions> = {},
 ): KafkaEventHandler {
   return new KafkaEventHandler({
     dlq,
+    metrics,
     logger: new NestRelayLogger(new Logger('KafkaConsumer')),
     retryBudgetMs: RETRY_BUDGET_MS,
     ...overrides,
@@ -46,9 +51,10 @@ export function createOrderCreatedHandler(
  * building this module in a test touches no broker.
  */
 @Module({
-  imports: [CartModule],
-  controllers: [CartConsumerController],
+  imports: [CartModule, AuthModule],
+  controllers: [CartConsumerController, ConsumerStatsController],
   providers: [
+    ConsumerMetrics,
     {
       provide: ProcessedEventsStore,
       // Only the DDL is cart-svc's (db/004); the claim itself is shared.
@@ -65,12 +71,33 @@ export function createOrderCreatedHandler(
     },
     {
       provide: KafkaEventHandler,
-      useFactory: (dlq: KafkaDlqPublisher) => createOrderCreatedHandler(dlq),
-      inject: [KafkaDlqPublisher],
+      useFactory: (dlq: KafkaDlqPublisher, metrics: ConsumerMetrics) =>
+        createOrderCreatedHandler(dlq, metrics),
+      inject: [KafkaDlqPublisher, ConsumerMetrics],
+    },
+    {
+      provide: KafkaLagSampler,
+      // Measured as the group itself so the endpoint matches
+      // `kafka-consumer-groups --describe`; an unreachable broker is a missing
+      // sample, not a stalled commit.
+      useFactory: (config: ConfigService) =>
+        new KafkaLagSampler({
+          brokers: kafkaBrokers(config),
+          clientId: `${CONSUMER_GROUP_ID}-lag`,
+          groupId: CONSUMER_GROUP_ID,
+          topics: ['order.created'],
+          logger: new NestRelayLogger(new Logger('ConsumerLag')),
+        }),
+      inject: [ConfigService],
     },
     OrderCreatedHandler,
     ConsumerRuntime,
   ],
-  exports: [KafkaEventHandler, OrderCreatedHandler],
+  exports: [
+    ConsumerMetrics,
+    KafkaEventHandler,
+    KafkaLagSampler,
+    OrderCreatedHandler,
+  ],
 })
 export class EventsModule {}
