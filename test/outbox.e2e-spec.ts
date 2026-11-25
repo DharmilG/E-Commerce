@@ -16,7 +16,7 @@ import {
   type OutboxWriteInput,
   type Queryable,
 } from '@ecom/messaging';
-import { OUTBOX_PUBLISHER, OUTBOX_RELAY, OUTBOX_STORE } from '@ecom/messaging/nest';
+import { OUTBOX_PUBLISHER, OUTBOX_RELAY, OUTBOX_STORE } from '@ecom/messaging/nest/outbox';
 import { AppModule } from '../src/app.module.js';
 import { closePool, getPool } from '../src/db/pool.js';
 
@@ -170,12 +170,15 @@ describe('Auth outbox (e2e)', () => {
     expect(row!.envelope).toMatchObject({
       id: row!.event_id,
       type: 'user.registered',
-      topic: 'user.registered',
-      eventType: 'user.registered',
       version: 1,
       producer: 'auth-svc',
       idempotencyKey: row!.event_id,
     });
+
+    // Contracts 2.0.0's schema is strict: the 1.x `topic`/`eventType` aliases
+    // must be gone, or the relay's published envelope fails validation.
+    expect(row!.envelope).not.toHaveProperty('topic');
+    expect(row!.envelope).not.toHaveProperty('eventType');
 
     const payload = parseEventEnvelope('user.registered', row!.envelope);
     expect(payload).toMatchObject({

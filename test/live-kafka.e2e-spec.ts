@@ -18,7 +18,7 @@ import {
   type OutboxWriteInput,
   type Queryable,
 } from '@ecom/messaging';
-import { OUTBOX_PUBLISHER, OUTBOX_RELAY, OUTBOX_STORE } from '@ecom/messaging/nest';
+import { OUTBOX_PUBLISHER, OUTBOX_RELAY, OUTBOX_STORE } from '@ecom/messaging/nest/outbox';
 import { AppModule } from '../src/app.module.js';
 import { closePool, getPool } from '../src/db/pool.js';
 
