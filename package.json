@@ -21,6 +21,7 @@
     "smoke": "node scripts/smoke-deploy.mjs",
     "check:deploy-config": "node scripts/check-deploy-config.mjs",
     "check:observability": "node scripts/check-observability.mjs",
+    "retention:sweep": "node scripts/retention/sweep.mjs",
     "observe": "node scripts/observability/collect.mjs",
     "test:local": "node --test scripts/*.test.mjs"
   },
