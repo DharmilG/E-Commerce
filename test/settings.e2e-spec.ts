@@ -2,6 +2,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
+import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
@@ -35,7 +36,9 @@ interface AuditRow {
 
 const ADMIN_ID = '0190a8b0-0000-7000-8000-000000000001';
 const CUSTOMER_ID = '0190a8b0-0000-7000-8000-000000000002';
-const REQUEST_ID_PREFIX = 'settings-e2e-';
+// Unique per run: audit rows are append-only and are never cleaned up, so the
+// assertions below can only ever see this run's rows.
+const REQUEST_ID_PREFIX = `settings-e2e-${randomUUID()}-`;
 
 describe('Cart Settings (e2e)', () => {
   let app: INestApplication<App>;
@@ -79,7 +82,6 @@ describe('Cart Settings (e2e)', () => {
     originalSettings = snapshot.rows[0] ?? null;
 
     await resetSettings();
-    await deleteTestAuditRows();
   });
 
   afterAll(async () => {
@@ -99,8 +101,6 @@ describe('Cart Settings (e2e)', () => {
           ],
         );
       }
-
-      await deleteTestAuditRows();
     }
 
     if (app) {
@@ -307,13 +307,6 @@ describe('Cart Settings (e2e)', () => {
               version = 0,
               updated_by = NULL
         WHERE scope = 'global'`,
-    );
-  }
-
-  async function deleteTestAuditRows(): Promise<void> {
-    await pool.query(
-      `DELETE FROM cart.settings_audit WHERE request_id LIKE $1`,
-      [`${REQUEST_ID_PREFIX}%`],
     );
   }
 });

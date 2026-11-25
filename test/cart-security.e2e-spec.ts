@@ -73,11 +73,8 @@ describe('Cart Security & Audit (e2e)', () => {
           WHERE user_id = ANY($1::uuid[])`,
         [[adminId, customerId, victimId]],
       );
-      await pool.query(
-        `DELETE FROM cart.settings_audit
-          WHERE changed_by = $1`,
-        [adminId],
-      );
+      // audit rows are append-only; adminId is random per run, so leftover
+      // rows cannot collide with a later run's assertions.
     }
 
     if (app) {
