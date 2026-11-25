@@ -1,5 +1,6 @@
 import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
+import { CatalogMetrics } from './catalog-metrics.js';
 import type { CatalogFetch } from './http-catalog.client.js';
 import {
   CATALOG_TIMEOUT_MS,
@@ -38,9 +39,11 @@ function response(body: unknown, status = 200): Response {
 describe('HttpCatalogClient', () => {
   let fetchMock: ReturnType<typeof vi.fn>;
   let warn: ReturnType<typeof vi.spyOn>;
+  let metrics: CatalogMetrics;
   let client: Client;
 
   beforeEach(() => {
+    metrics = new CatalogMetrics();
     fetchMock = vi.fn();
     warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
     client = new Client(
@@ -51,6 +54,7 @@ describe('HttpCatalogClient', () => {
             INTERNAL_SERVICE_KEY: SERVICE_KEY,
           })[key],
       } as unknown as ConfigService,
+      metrics,
       fetchMock as unknown as CatalogFetch,
     );
   });
@@ -179,6 +183,19 @@ describe('HttpCatalogClient', () => {
     const error = await client.getProduct(PRODUCT_ID, VARIANT_ID).catch((e) => e);
 
     expectUnavailable(error);
+    expect(metrics.snapshot()).toEqual({ catalogUnavailable: 1 });
+  });
+
+  it('counts each failed add exactly once and ignores successful reads', async () => {
+    fetchMock.mockRejectedValueOnce(
+      new DOMException('The operation was aborted', 'AbortError'),
+    );
+    await client.getProduct(PRODUCT_ID, VARIANT_ID).catch(() => undefined);
+    expect(metrics.snapshot()).toEqual({ catalogUnavailable: 1 });
+
+    fetchMock.mockResolvedValueOnce(response({ data: [catalogRow()] }));
+    await client.getProduct(PRODUCT_ID, VARIANT_ID);
+    expect(metrics.snapshot()).toEqual({ catalogUnavailable: 1 });
   });
 
   it('answers 503 CATALOG_UNAVAILABLE when the body is not JSON', async () => {

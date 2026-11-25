@@ -9,6 +9,8 @@ import { SettingsModule } from '../settings/settings.module.js';
 import { CartOutbox } from '../outbox/cart-outbox.js';
 import { CartMergeService } from './cart-merge.service.js';
 import { CartController } from './cart.controller.js';
+import { CatalogMetrics } from './catalog-metrics.js';
+import { CatalogMetricsController } from './catalog-metrics.controller.js';
 import { CartRepository } from './cart.repository.js';
 import { CartService } from './cart.service.js';
 import { CATALOG_CLIENT } from './catalog.client.js';
@@ -30,12 +32,13 @@ import { IdempotencyService } from './idempotency.service.js';
       pool: getPool,
     }),
   ],
-  controllers: [CartController],
+  controllers: [CartController, CatalogMetricsController],
   // `CartRepository` goes out too: the `order.created` consumer has to convert
   // a cart inside the transaction its own idempotency claim opened.
   exports: [CartService, CartRepository],
   providers: [
     CartService,
+    CatalogMetrics,
     CartMergeService,
     CartRepository,
     CartOutbox,

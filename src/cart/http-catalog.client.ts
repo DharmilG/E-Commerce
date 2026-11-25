@@ -11,6 +11,7 @@ import type {
   CatalogClient,
   CatalogProductSnapshot,
 } from './catalog.client.js';
+import { CatalogMetrics } from './catalog-metrics.js';
 
 /**
  * Add-to-cart is an interactive request: one attempt, fail fast. A retry would
@@ -56,6 +57,7 @@ export class HttpCatalogClient implements CatalogClient {
 
   constructor(
     configService: ConfigService,
+    private readonly metrics: CatalogMetrics,
     @Optional() @Inject(CATALOG_FETCH) fetchFn?: CatalogFetch,
   ) {
     this.baseUrl = (
@@ -137,6 +139,7 @@ export class HttpCatalogClient implements CatalogClient {
    * code, so a catalog outage never leaks its URL or status to the browser.
    */
   private fail(detail: string): never {
+    this.metrics.recordUnavailable();
     this.logger.warn(`CatalogClient getProduct failed: ${detail}`);
     throw new ServiceUnavailableException({
       code: 'CATALOG_UNAVAILABLE',
