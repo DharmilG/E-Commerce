@@ -20,7 +20,9 @@ const docker = (args, options = {}) =>
   execFileSync('docker', args, { encoding: 'utf8', ...options }).trim();
 const psql = (sql) => docker(['exec', 'ecom-pg', 'psql', '-U', process.env.POSTGRES_USER ?? 'ecom', '-d', 'ecom', '-tAc', sql]);
 const mongosh = (script) => docker(['exec', 'ecom-mongo', 'mongosh', '--quiet', '--eval', script]);
-const kafka = (script) => docker(['exec', 'ecom-kafka', script]);
+// The callers pass a shell command line; execFileSync cannot split it. Run it
+// through the container's own shell so one argument is one program + flags.
+const kafka = (script) => docker(['exec', 'ecom-kafka', '/bin/sh', '-c', script]);
 
 /** Series this collector owns. Alarms and dashboards must reference only these. */
 export const SERIES = {
@@ -37,7 +39,11 @@ export const SERIES = {
 export function parseConsumerGroups(text) {
   const lines = text.split(/\r?\n/).filter((line) => line.trim());
   if (!lines.length) return [];
-  const header = lines[0].trim().split(/\s+/);
+  // The CLI prints "Consumer group ... has no active members." before the
+  // first table, so the header is not necessarily the first line.
+  const headerLine = lines.find((line) => /\bGROUP\b/.test(line) && /\bTOPIC\b/.test(line));
+  if (!headerLine) return [];
+  const header = headerLine.trim().split(/\s+/);
   const column = (name) => {
     const index = header.indexOf(name);
     if (index < 0) throw new Error(`consumer-groups output has no ${name} column`);
@@ -49,7 +55,7 @@ export function parseConsumerGroups(text) {
   const current = column('CURRENT-OFFSET');
   const end = column('LOG-END-OFFSET');
 
-  return lines.slice(1).map((line) => {
+  return lines.filter((line) => line !== headerLine).map((line) => {
     const cols = line.trim().split(/\s+/);
     const raw = cols[current];
     return {
@@ -61,7 +67,8 @@ export function parseConsumerGroups(text) {
       currentOffset: raw === '-' || raw === undefined ? null : Number(raw),
       logEndOffset: Number(cols[end]),
     };
-  });
+  }).filter((row) =>
+    Number.isInteger(row.partition) && Number.isFinite(row.logEndOffset));
 }
 
 /** Lag is undefined for a never-committed partition; emit the flag instead. */

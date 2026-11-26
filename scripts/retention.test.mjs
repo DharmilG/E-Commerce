@@ -58,6 +58,8 @@ test('postgres statements are index-backed, bounded and published-only', () => {
   assert.match(statements[1], /LIMIT 500/);
   assert.match(statements[2], /CREATE INDEX IF NOT EXISTS idx_cart_processed_events_processed_at/);
   assert.match(statements[3], /processed_at < \(now\(\) - interval '30 days'\)/);
+  assert.match(statements[3], /DELETE FROM "cart"\."processed_events" WHERE event_id IN \(SELECT event_id FROM/);
+  assert.doesNotMatch(statements[3], /WHERE id IN/);
   assert.doesNotMatch(statements[3], /status =/);
   assert.deepEqual(postgresStatements(cart, 500), statements);
 });

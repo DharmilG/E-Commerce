@@ -131,12 +131,14 @@ export function postgresStatements(store, batchSize = 1000) {
   for (const table of store.tables) {
     const relation = `${quote(store.schema)}.${quote(table.table)}`;
     const indexWhere = table.terminalOnly ? ` WHERE status = 'published'` : '';
+    // Outbox rows have a surrogate `id`; processed_events is keyed by event_id.
+    const key = table.table === 'processed_events' ? 'event_id' : 'id';
     statements.push(
       `CREATE INDEX IF NOT EXISTS ${table.indexName} ON ${relation} (${table.column})${indexWhere};`,
     );
     statements.push(
-      `DELETE FROM ${relation} WHERE id IN (` +
-      `SELECT id FROM ${relation} WHERE ${table.column} < (now() - interval '${table.retentionDays} days')` +
+      `DELETE FROM ${relation} WHERE ${key} IN (` +
+      `SELECT ${key} FROM ${relation} WHERE ${table.column} < (now() - interval '${table.retentionDays} days')` +
       (table.terminalOnly ? ` AND status = 'published'` : '') +
       ` ORDER BY ${table.column} LIMIT ${batchSize}` +
       `);`,

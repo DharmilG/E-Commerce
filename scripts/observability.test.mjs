@@ -28,6 +28,13 @@ test('consumer groups parse by header name, not by column position', () => {
   });
 });
 
+test('repeated CLI headers and empty-group notices are not exported as samples', () => {
+  const noisy = `Consumer group 'analytics-svc' has no active members.\n${GROUPS}\nGROUP TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG CONSUMER-ID HOST CLIENT-ID\ncart-svc order.created 0 3 3 0 - - -\n`;
+  const rows = parseConsumerGroups(noisy);
+  assert.equal(rows.length, 4);
+  assert.ok(rows.every((row) => Number.isInteger(row.partition) && Number.isFinite(row.logEndOffset)));
+});
+
 test('never-committed is distinct from zero lag', () => {
   const rows = parseConsumerGroups(GROUPS);
   assert.equal(lagFor(rows[0]), 10);
