@@ -29,8 +29,10 @@
     "test:e2e": "npx playwright test --config tests/playwright/playwright.config.js",
     "e2e:flow": "node scripts/e2e/flow.mjs",
     "e2e:faults": "node scripts/e2e/regression.mjs",
+    "dlq:replay:dry": "node scripts/dlq/replay.mjs --dry-run",
+    "dlq:replay": "node scripts/dlq/replay.mjs",
     "check:test-suites": "node scripts/check-test-suites.mjs",
-    "test:local": "node --test scripts/*.test.mjs scripts/observability/*.test.mjs scripts/e2e/*.test.mjs"
+    "test:local": "node --test scripts/*.test.mjs scripts/observability/*.test.mjs scripts/e2e/*.test.mjs scripts/dlq/*.test.mjs"
   },
   "dependencies": {
     "@ecom/contracts": "file:..\\ecom-contracts\\ecom-contracts-2.0.0.tgz"

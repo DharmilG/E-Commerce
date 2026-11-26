@@ -134,7 +134,10 @@ and asserts `order.created` plus cart conversion, catalog commit, notify job,
 analytics fact and search document — each by id, with an explicit duplicate
 replay and a DLQ-depth guard. It stops the service processes it started when it
 finishes. Full ledger and failure semantics:
-[tests/E2E-HARNESS.md](tests/E2E-HARNESS.md).
+[tests/E2E-HARNESS.md](tests/E2E-HARNESS.md). The failure-injection gate is
+`pnpm e2e:faults`; the bounded DLQ replay tool defaults to dry run
+(`pnpm dlq:replay:dry`) and never drains without explicit approval — see
+[tests/DLQ-REPLAY.md](tests/DLQ-REPLAY.md).
 
 ## 7. Notes that cost time to learn
 
