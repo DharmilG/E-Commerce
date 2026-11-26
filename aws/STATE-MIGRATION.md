@@ -38,12 +38,13 @@ cd E:\E-Commerce\ecom-infra\aws
 terraform init -backend-config=backend.hcl -migrate-state
 ```
 
-On Terraform 1.9 the flags must be ordered `init -migrate-state
--backend-config=backend.hcl`; the reverse order errors with "Too many command
-line arguments". An empty state object was pushed to the S3 key afterwards so
-`terraform state list` genuinely reads the remote backend (exit 0, no
-resources). `terraform plan` then reported 15 resources to add. No apply has
-been run.
+For a non-empty local state, Terraform asks whether to copy it — answer **yes**,
+as in the original procedure below. On Terraform 1.9 the flags must be ordered
+`init -migrate-state -backend-config=backend.hcl`; the reverse order errors with
+"Too many command line arguments". An empty state object was pushed to the S3
+key afterwards so `terraform state list` genuinely reads the remote backend
+(exit 0, no resources). `terraform plan` then reported 15 resources to add. No
+apply has been run.
 
 ## 3. Acceptance checks
 
