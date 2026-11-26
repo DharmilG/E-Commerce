@@ -14,6 +14,7 @@ import { EventsModule } from './events/events.module.js';
 import { CatalogOutboxModule } from './outbox/catalog-outbox.module.js';
 import { StockModule } from './stock/stock.module.js';
 import { BadgesModule } from './badges/badges.module.js';
+import { ReviewsModule } from './reviews/reviews.module.js';
 import Joi from 'joi';
 
 @Module({
@@ -51,6 +52,7 @@ import Joi from 'joi';
     InternalModule,
     StockModule,
     BadgesModule,
+    ReviewsModule,
   ],
 })
 export class AppModule {}

@@ -16,6 +16,7 @@ unless noted. `002` is a development fixture, not a migration — it is applied 
 | `009-refund-restock-status.sql` | Refund restock state |
 | `010-product-popularity.sql` | Derived popularity counters |
 | `011-backfill-canonical-envelopes.sql` | 1.x → 2.0.0 envelope rewrite (details below) |
+| `012-product-reviews.sql` | Moderated product reviews and their product/status indexes |
 
 ## The 2.0.0 envelope cutover (`011`)
 
