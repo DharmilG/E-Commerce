@@ -20,6 +20,15 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm build
 
 `pnpm build` uses `next build --webpack` to match the storefront's merge gate.
 
+### Deployment behind the Nginx edge
+
+Nginx proxies `/admin` to upstream port **4100**. Run the production admin app
+with `PORT=4100` (`PORT=4100 pnpm start` after `pnpm build`); `pnpm dev` on 3001
+is only for local development. Configure the edge to forward `X-Forwarded-Proto:
+https` — the admin BFF uses it to promote the copied HttpOnly cookies to
+`SameSite=None; Secure` for the cross-origin setup, and to reject cross-site
+writes via `Origin` / `Sec-Fetch-Site` checks.
+
 ## Architecture
 
 - `app/(admin)/*` — server pages with a role guard in the group layout;
@@ -39,10 +48,17 @@ Since the admin app is a different origin:
 
 1. `POST /api/auth/login` validates the body, forwards it to the storefront
    BFF, then copies the two auth `Set-Cookie` headers onto its own response.
+   Behind the TLS edge (detected via `X-Forwarded-Proto: https`) those copies
+   are rewritten to `SameSite=None; Secure` so the cross-origin browser sends
+   them back; any `Domain` attribute is stripped so the cookies stay host-only.
 2. Every later request forwards **only** those two cookie names upstream.
 3. `app/(admin)/layout.tsx` calls `/api/auth/session` and requires an admin
    role; `proxy.ts` only performs the cheap signed-out redirect, and every
    BFF handler re-checks the role. 403 renders `app/forbidden.tsx`.
+4. All cookie-authenticated mutations (`login`, `logout`, `/api/admin/*`)
+   require `Origin` to match this origin and `Sec-Fetch-Site` to be
+   `same-origin` or `none`; a cross-site fetch is rejected with 403 before any
+   upstream request.
 
 ## Consumed storefront contract
 

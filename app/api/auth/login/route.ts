@@ -3,13 +3,13 @@
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 import { failure } from "@/lib/http/result";
-import { copyAuthCookies, isSameOrigin, jsonFailure, jsonSuccess, readBody } from "@/lib/bff/respond";
+import { copyAuthCookies, isCsrfSafe, jsonFailure, jsonSuccess, readBody } from "@/lib/bff/respond";
 import { callStorefront } from "@/lib/storefront/client";
-import { authCookieHeader } from "@/lib/storefront/cookies";
+import { authCookieHeader, isSecureProxyRequest } from "@/lib/storefront/cookies";
 import { loginSchema, sessionSchema } from "@/lib/storefront/schemas";
 
 export async function POST(request: NextRequest) {
-  if (!isSameOrigin(request)) return jsonFailure(failure(403, "CROSS_ORIGIN", "Cross-origin write rejected"));
+  if (!isCsrfSafe(request)) return jsonFailure(failure(403, "CROSS_ORIGIN", "Cross-origin write rejected"));
   const body = await readBody(request);
   if (!body.ok) return jsonFailure(failure(400, "VALIDATION_FAILED", "Body must be JSON"));
   const parsed = loginSchema.safeParse(body.value);
@@ -24,6 +24,7 @@ export async function POST(request: NextRequest) {
     body: parsed.data,
     cookieHeader: authCookieHeader(jar.getAll()),
     schema: sessionSchema,
+    crossOrigin: isSecureProxyRequest(request),
   });
   const response = result.ok ? jsonSuccess({ user: result.data.user }) : jsonFailure(result);
   copyAuthCookies(response, setCookies);

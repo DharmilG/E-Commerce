@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@ecom/contracts':
+        specifier: file:../ecom-contracts/ecom-contracts-2.1.0.tgz
+        version: file:../ecom-contracts/ecom-contracts-2.1.0.tgz(zod@4.6.7)
       next:
         specifier: 16.3.4
         version: 16.3.4(@babel/core@7.29.13(supports-color@7.2.0))(@types/node@20.19.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -188,6 +191,13 @@ packages:
   '@csstools/css-tokenizer@4.0.3':
     resolution: {integrity: sha512-gdkFe/Z4KU1q8Y5S3GYScXGcOnO56dgWwIs5+97Ij1VIKISItOIUlCXUq4VLbdnRclF+SSQ49sLsn3KeV111AA==}
     engines: {node: '>=20.19.0'}
+
+  '@ecom/contracts@file:../ecom-contracts/ecom-contracts-2.1.0.tgz':
+    resolution: {integrity: sha512-SMHFzIhV/POjsSj5WPtj7pYBp8FEkMsgB2QfhUCOu9eJtl7sC7gRi1BPY8Bmk5D7emRCIn6G6BLtYDRAQD5llQ==, tarball: file:../ecom-contracts/ecom-contracts-2.1.0.tgz}
+    version: 2.1.0
+    engines: {node: '>=22'}
+    peerDependencies:
+      zod: '>=4 <5'
 
   '@emnapi/core@2.0.0-beta.2':
     resolution: {integrity: sha512-MzCVoWtcg4Pm2B3je5mMvYMvj3MmBKw+fU7vbsJc9/iT8ip6/eYIHo/Dsm/mr+wsHB6SEyJDuxB09Yy6r/8+4A==}
@@ -2725,6 +2735,10 @@ snapshots:
       css-tree: 3.2.1
 
   '@csstools/css-tokenizer@4.0.3': {}
+
+  '@ecom/contracts@file:../ecom-contracts/ecom-contracts-2.1.0.tgz(zod@4.6.7)':
+    dependencies:
+      zod: 4.6.7
 
   '@emnapi/core@2.0.0-beta.2':
     dependencies:

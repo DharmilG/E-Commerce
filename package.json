@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@ecom/contracts": "file:../ecom-contracts/ecom-contracts-2.1.0.tgz",
     "next": "16.3.4",
     "react": "19.2.8",
     "react-dom": "19.2.8",

@@ -19,6 +19,8 @@ export interface StorefrontCall<T> {
   schema?: ZodType<T>;
   fetchFn?: typeof fetch;
   timeoutMs?: number;
+  /** Promote copied auth cookies to SameSite=None; Secure behind the TLS edge. */
+  crossOrigin?: boolean;
 }
 
 export interface StorefrontResponse<T> {
@@ -54,7 +56,7 @@ export async function callStorefront<T>(options: StorefrontCall<T>): Promise<Sto
   }
 
   const cookies = typeof response.headers.getSetCookie === "function" ? response.headers.getSetCookie() : [];
-  const setCookies = authSetCookies(cookies);
+  const setCookies = authSetCookies(cookies, { crossOrigin: options.crossOrigin === true });
   const result = response.ok
     ? await readSuccess(response, options.schema)
     : await readFailure(response);

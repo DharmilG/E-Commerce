@@ -7,13 +7,13 @@
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 import type { ZodType } from "zod";
-import { copyAuthCookies, isRecord, isSameOrigin, jsonFailure, jsonSuccess, readBody } from "@/lib/bff/respond";
+import { copyAuthCookies, isCsrfSafe, isRecord, jsonFailure, jsonSuccess, readBody } from "@/lib/bff/respond";
 import { hasAdminRole } from "@/lib/auth/roles";
 import { currentSession } from "@/lib/auth/session";
 import { failure } from "@/lib/http/result";
 import { allowsMethod, resolveAdminRoute, type Method } from "@/lib/storefront/allowlist";
 import { callStorefront } from "@/lib/storefront/client";
-import { authCookieHeader } from "@/lib/storefront/cookies";
+import { authCookieHeader, isSecureProxyRequest } from "@/lib/storefront/cookies";
 import { schemaForKind } from "@/lib/storefront/schemas";
 
 interface RouteContext {
@@ -21,7 +21,7 @@ interface RouteContext {
 }
 
 async function handle(request: NextRequest, context: RouteContext, method: Method) {
-  if (method !== "GET" && !isSameOrigin(request)) {
+  if (method !== "GET" && !isCsrfSafe(request)) {
     return jsonFailure(failure(403, "CROSS_ORIGIN", "Cross-origin write rejected"));
   }
   const { path } = await context.params;
@@ -60,6 +60,7 @@ async function handle(request: NextRequest, context: RouteContext, method: Metho
     body,
     cookieHeader: authCookieHeader((await cookies()).getAll()),
     schema,
+    crossOrigin: isSecureProxyRequest(request),
   });
   const response = result.ok ? jsonSuccess(result.data) : jsonFailure(result);
   copyAuthCookies(response, setCookies);

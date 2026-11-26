@@ -34,6 +34,20 @@ export function isSameOrigin(request: Request): boolean {
   }
 }
 
+/**
+ * With SameSite=None cookies the browser will attach the session cross-site,
+ * so the Origin check alone is not enough on older clients that omit it.
+ * `sec-fetch-site` is the browser's own statement of the initiator; only a
+ * same-origin (or header-less/non-browser) mutation may proceed.
+ */
+export function isCsrfSafe(request: Request): boolean {
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite !== null && fetchSite !== "same-origin" && fetchSite !== "none") {
+    return false;
+  }
+  return isSameOrigin(request);
+}
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
