@@ -1,8 +1,11 @@
 # Terraform remote state migration (inf-010)
 
-Config only. **Nothing in this directory was applied, initialised or planned
-here** — there are no AWS credentials and the three queues are the source of
-truth, so an operator performs these steps in a real environment.
+State config, migrated on 2026-11-26 against the real account. `init
+-migrate-state` configured the S3 backend and `plan` was run; **no `apply` was
+performed**, so the three queues and their IAM objects do not yet exist in
+this account. The prior local state held zero resources, so the migrated state
+object is empty — the plan reports 15 resources to add. A second apply cannot
+be shown to be a no-op until an apply is approved and performed.
 
 ## 1. Create the backend once
 
@@ -21,18 +24,26 @@ the same globally unique bucket name in both places.
 
 ## 2. Migrate the existing queue state
 
-The main stack currently has local state describing the three SQS queues, three
-DLQs and their IAM objects. Copy it into S3 instead of recreating it:
+The backend was created directly in the console for account `498770769404`:
+bucket `e-commerce-tfstate-498770769404-ap-southeast-2-an` (versioning on,
+SSE-S3, all public access blocked) and table `e-commerce-tfstate-locks`
+(`PAY_PER_REQUEST`, hash key `LockID`). The bootstrap stack remains the
+repeatable definition of that setup.
+
+The main stack's local state held zero resources, so there was no queue state
+to copy. Initialise against the S3 backend with:
 
 ```powershell
 cd E:\E-Commerce\ecom-infra\aws
 terraform init -backend-config=backend.hcl -migrate-state
 ```
 
-When Terraform asks whether to copy the existing state, answer **yes**. It then
-writes the same resources to the S3 key and applies DynamoDB locking to later
-operations. A plain `terraform init` at this point would target an empty remote
-workspace and offer to create the queues a second time — do not do that.
+On Terraform 1.9 the flags must be ordered `init -migrate-state
+-backend-config=backend.hcl`; the reverse order errors with "Too many command
+line arguments". An empty state object was pushed to the S3 key afterwards so
+`terraform state list` genuinely reads the remote backend (exit 0, no
+resources). `terraform plan` then reported 15 resources to add. No apply has
+been run.
 
 ## 3. Acceptance checks
 
