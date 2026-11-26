@@ -1,5 +1,9 @@
 # Load and browser suites (tst-003)
 
+The event-flow harness (tst-001) is a different gate: it drives a real checkout
+and asserts every downstream effect. See [E2E-HARNESS.md](E2E-HARNESS.md) and
+`pnpm e2e:flow`.
+
 Both suites are written but **require a live stack**. They are deliberately not
 part of `pnpm test:local` and not enabled in CI by default: booting Kafka,
 Postgres, Mongo, LocalStack and all services for every run is exactly what

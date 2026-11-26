@@ -122,7 +122,21 @@ never a `^` range. Bumping the contracts means: copy the new tarball into
 of the services. `VERSIONS.env` also records `MESSAGING_VERSION`; both library
 lines are exact versions checked by `pnpm check:deploy-config`, not image tags.
 
-## 6. Notes that cost time to learn
+## 6. End-to-end event flow (tst-001)
+
+```powershell
+pnpm e2e:flow              # ensure compose up, start the seven services, run, tear down
+pnpm e2e:flow -- --no-up   # print a skip reason if the stack is down
+```
+
+The harness seeds one product with stock, creates a cart, checks out over HTTP,
+and asserts `order.created` plus cart conversion, catalog commit, notify job,
+analytics fact and search document — each by id, with an explicit duplicate
+replay and a DLQ-depth guard. It stops the service processes it started when it
+finishes. Full ledger and failure semantics:
+[tests/E2E-HARNESS.md](tests/E2E-HARNESS.md).
+
+## 7. Notes that cost time to learn
 
 - **Mongo needs `?directConnection=true` from the host.** The replica set
   advertises itself as `mongo:27017`, a name that only resolves inside
