@@ -29,13 +29,16 @@ export const options = {
 
 export default function () {
   const response = http.get(
-    `${BASE_URL}/api/search/v1/search/suggest?q=shoe&limit=10`,
+    `${BASE_URL}/api/search/search/suggest?q=shoe&limit=10`,
     { headers: jsonHeaders({ 'x-suggest-mode': COLD ? 'cold' : 'warm' }) },
   );
   check(response, {
     'suggest is 200': (result) => result.status === 200,
     'suggestions present': (result) => {
-      try { return Array.isArray(result.json('suggestions')); } catch { return false; }
+      try {
+        const body = result.json();
+        return Array.isArray(body.products) && body.products.length > 0;
+      } catch { return false; }
     },
   });
 }

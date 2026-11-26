@@ -5,14 +5,14 @@
 // The threshold is on an aggregate counter, not on a single request, because a
 // 200 response is the correct answer for the requests under the limit.
 //
-//   BASE_URL=http://127.0.0.1 CART_ID=<uuid> TOKEN=<bearer> \
+//   BASE_URL=<edge> PRODUCT_ID=<uuid> TOKEN=<bearer> \
 //     k6 run tests/k6/checkout-ratelimit.js
 import http from 'k6/http';
 import { check } from 'k6';
 import { Counter } from 'k6/metrics';
 import { BASE_URL, jsonHeaders, requireEnv } from './config.js';
 
-const CART_ID = requireEnv('CART_ID');
+const PRODUCT_ID = requireEnv('PRODUCT_ID');
 const TOKEN = requireEnv('TOKEN');
 const rateLimited = new Counter('rate_limited');
 
@@ -34,10 +34,22 @@ export const options = {
 };
 
 export default function () {
+  const address = {
+    line1: '1 Load Test Street', city: 'San Francisco', state: 'CA',
+    postalCode: '94103', country: 'US',
+  };
   const response = http.post(
-    `${BASE_URL}/api/order/v1/checkout`,
-    JSON.stringify({ cartId: CART_ID, idempotencyKey: `${__VU}-${__ITER}` }),
-    { headers: jsonHeaders({ Authorization: `Bearer ${TOKEN}` }) },
+    `${BASE_URL}/api/order/checkout`,
+    JSON.stringify({
+      items: [{ productId: PRODUCT_ID, qty: 1 }],
+      shippingAddress: address,
+      billingAddress: address,
+      payment: { provider: 'mock' },
+    }),
+    { headers: jsonHeaders({
+      Authorization: `Bearer ${TOKEN}`,
+      'x-idempotency-key': `k6-${__VU}-${__ITER}`,
+    }) },
   );
   if (response.status === 429) rateLimited.add(1);
   check(response, {

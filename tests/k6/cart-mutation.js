@@ -11,7 +11,12 @@ import { BASE_URL, jsonHeaders, requireEnv, thresholds } from './config.js';
 
 const CART_ID = requireEnv('CART_ID');
 const PRODUCT_ID = requireEnv('PRODUCT_ID');
-const VARIANT_ID = __ENV.VARIANT_ID ?? null;
+// Each VU gets its own seeded variant so the cart's unique (cart, product,
+// variant) index does not turn concurrency into 409s.
+const VARIANT_IDS = (__ENV.VARIANT_IDS ?? '').split(',').map((id) => id.trim()).filter(Boolean);
+const VARIANT_ID = VARIANT_IDS.length
+  ? VARIANT_IDS[(__VU - 1) % VARIANT_IDS.length]
+  : (__ENV.VARIANT_ID ?? null);
 
 export const options = {
   scenarios: {
@@ -25,13 +30,17 @@ export const options = {
   thresholds: thresholds(100),
 };
 
-const identity = () => ({ 'x-cart-id': CART_ID });
+// The guard reads a guest identity from x-session-id, not x-cart-id.
+const identity = () => ({
+  'x-session-id': CART_ID,
+  'x-idempotency-key': `k6-cart-${__VU}-${__ITER}`,
+});
 
 export default function () {
   const headers = jsonHeaders(identity());
   const body = JSON.stringify({ productId: PRODUCT_ID, variantId: VARIANT_ID, qty: 1 });
 
-  const added = http.post(`${BASE_URL}/api/cart/v1/cart/items`, body, { headers });
+  const added = http.post(`${BASE_URL}/api/cart/cart/items`, body, { headers });
   check(added, { 'add accepted': (response) => response.status === 200 || response.status === 201 });
 
   let itemId = null;

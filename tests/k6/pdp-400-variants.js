@@ -27,13 +27,13 @@ export const options = {
 
 export default function () {
   const response = http.get(
-    `${BASE_URL}/api/catalog/v1/catalog/products/${PRODUCT_ID}?with=variants,options,images`,
+    `${BASE_URL}/api/catalog/catalog/products/id/${PRODUCT_ID}?with=variants,options,images`,
     { headers: jsonHeaders() },
   );
   check(response, {
     'PDP is 200': (result) => result.status === 200,
     '400 variants returned': (result) => {
-      try { return (result.json('variants') ?? []).length === 400; } catch { return false; }
+      try { return (result.json('product.variants') ?? []).length === 400; } catch { return false; }
     },
   });
 }
