@@ -241,6 +241,20 @@ export function offsetDepth(text) {
   }, 0);
 }
 
+/**
+ * Developer mode tolerates a skipped stack; CI mode does not. A NOT RUN is as
+ * bad as a SKIP in CI because no assertion covered it. Kept pure for tests.
+ */
+export function strictExitCode(results, { requireLive = false, expected = [] } = {}) {
+  const seen = new Set(results.map((result) => result.name));
+  const failures = results.filter((result) => result.status === 'FAIL').length;
+  const skips = results.filter((result) => result.status === 'SKIP').length;
+  const notRun = expected.filter((name) => !seen.has(name)).length;
+  if (failures > 0) return 1;
+  if (requireLive && (skips > 0 || notRun > 0)) return 1;
+  return 0;
+}
+
 /** A result line is PASS, FAIL or SKIP; nothing is counted twice. */
 export function record(results, status, name, detail = '', { silent = false } = {}) {
   const entry = { status, name, detail };

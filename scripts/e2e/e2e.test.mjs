@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { missingDependencies, offsetDepth, record, sleep } from './support.mjs';
+import { missingDependencies, offsetDepth, record, sleep, strictExitCode } from './support.mjs';
 
 describe('tst-001 harness helpers', () => {
   it('treats a missing or unhealthy dependency as missing', () => {
@@ -31,5 +31,24 @@ describe('tst-001 harness helpers', () => {
 
   it('sleep resolves', async () => {
     await sleep(1);
+  });
+
+  it('default mode tolerates a skip, require-live does not', () => {
+    const skipped = [{ name: 'compose dependencies healthy', status: 'SKIP' }];
+    const expected = ['compose dependencies healthy', 'service: auth'];
+    assert.equal(strictExitCode(skipped, { expected }), 0);
+    assert.equal(strictExitCode(skipped, { requireLive: true, expected }), 1);
+  });
+
+  it('missing assertions fail require-live even without an explicit SKIP', () => {
+    const passed = [{ name: 'compose dependencies healthy', status: 'PASS' }];
+    assert.equal(strictExitCode(passed, { expected: ['compose dependencies healthy', 'service: auth'] }), 0);
+    assert.equal(strictExitCode(passed, { requireLive: true, expected: ['compose dependencies healthy', 'service: auth'] }), 1);
+  });
+
+  it('a FAIL is non-zero in both modes', () => {
+    const failed = [{ name: 'dlq', status: 'FAIL' }];
+    assert.equal(strictExitCode(failed), 1);
+    assert.equal(strictExitCode(failed, { requireLive: true }), 1);
   });
 });

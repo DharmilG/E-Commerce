@@ -28,6 +28,8 @@ import {
   offsetDepth,
   psql,
   record,
+  sleep,
+  strictExitCode,
   stopAll,
   waitFor,
 } from './support.mjs';
@@ -64,10 +66,16 @@ const ASSERTION_NAMES = [
 class FlowError extends Error {}
 
 function args() {
-  const parsed = { up: true, keepServices: false };
+  const parsed = {
+    up: true,
+    keepServices: false,
+    // CI sets this so a skipped dependency can never be mistaken for a green gate.
+    requireLive: process.env.E2E_REQUIRE_LIVE === '1',
+  };
   for (const flag of process.argv.slice(2)) {
     if (flag === '--no-up') parsed.up = false;
     else if (flag === '--keep-services') parsed.keepServices = true;
+    else if (flag === '--require-live') parsed.requireLive = true;
     else throw new Error(`unknown argument ${flag}`);
   }
   return parsed;
@@ -112,19 +120,35 @@ async function startServices(results, running) {
   }
 }
 
-function dlqDepths() {
+/**
+ * Kafka's AdminClient CLI occasionally exits non-zero with a transient
+ * "Connection to node -1" warning. These are read-only polls inside waitFor,
+ * so retry briefly instead of failing an otherwise healthy run.
+ */
+async function kafkaRead(tool, args, attempts = 5) {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const result = kafkaCapture(tool, args);
+    if (result.code === 0) return result.output;
+    await sleep(300);
+  }
+  throw new Error(`${tool} failed after ${attempts} attempts`);
+}
+
+async function dlqDepths() {
   const registry = JSON.parse(readFileSync(new URL('../../observability/topics.json', import.meta.url), 'utf8'));
-  return Object.fromEntries(registry.topics.map(({ name }) => [
-    `${name}.dlq`,
-    offsetDepth(kafka('kafka-get-offsets.sh', ['--topic', `${name}.dlq`])),
-  ]));
+  const out = {};
+  for (const { name } of registry.topics) {
+    out[`${name}.dlq`] = offsetDepth(await kafkaRead('kafka-get-offsets.sh', ['--topic', `${name}.dlq`]));
+  }
+  return out;
 }
 
 /** Sum committed offsets for every partition of one topic and group. */
-function groupOffset(group, topic) {
+async function groupOffset(group, topic) {
   // Kafka's CLI rejects `--describe --topic`; parse all groups and filter, as
   // the observability collector already does.
-  const rows = parseConsumerGroups(kafka('kafka-consumer-groups.sh', ['--describe', '--all-groups']));
+  const output = await kafkaRead('kafka-consumer-groups.sh', ['--describe', '--all-groups']);
+  const rows = parseConsumerGroups(output);
   return rows
     .filter((row) => row.group === group && row.topic === topic)
     .reduce((sum, row) => sum + (row.currentOffset ?? 0), 0);
@@ -156,13 +180,20 @@ async function main() {
 
     // Service groups are shared with earlier runs. Rebase them to the current
     // log end while every group is empty, so this run's assertions describe
-    // only events produced after this point, not a stale backlog.
+    // only events produced after this point, not a stale backlog. Each topic is
+    // named explicitly: `--all-topics` can leave a partition without a committed
+    // offset, and a fresh consumer starting at that partition misses this run's
+    // event (the analytics flake this fixes).
+    const registry = JSON.parse(readFileSync(new URL('../../observability/topics.json', import.meta.url), 'utf8'));
     for (const group of ['cart-svc', 'catalog-svc', 'notify-svc', 'analytics-svc']) {
+      const groupTopics = registry.topics.filter((topic) => topic.consumers.includes(group)).map((topic) => topic.name);
+      if (!groupTopics.length) continue;
       kafka('kafka-consumer-groups.sh', [
-        '--reset-offsets', '--to-latest', '--all-topics', '--execute', '--group', group,
+        '--reset-offsets', '--to-latest', '--execute', '--group', group,
+        ...groupTopics.flatMap((name) => ['--topic', name]),
       ], { allowFailure: true });
     }
-    const dlqBefore = dlqDepths();
+    const dlqBefore = await dlqDepths();
 
     await startServices(results, running);
 
@@ -303,16 +334,20 @@ async function main() {
       analytics: mongosh(`print(JSON.stringify(db.getSiblingDB('ecom_analytics').order_events.countDocuments({orderId: '${orderId}'})))`),
     });
     const before = sideEffectCounts();
-    const groupOffsetsBefore = Object.fromEntries(consumers.map(([group]) => [group, groupOffset(group, 'order.created')]));
+    const groupOffsetsBefore = {};
+    for (const [group] of consumers) groupOffsetsBefore[group] = await groupOffset(group, 'order.created');
     const produced = kafkaCapture('kafka-console-producer.sh', [
       '--topic', 'order.created', '--property', 'parse.key=true', '--property', 'key.separator=|',
     ], { input: `${orderId}|${JSON.stringify(envelope)}\n` });
     if (produced.code !== 0 || /ERROR|Exception|UNKNOWN_TOPIC/.test(produced.output)) {
       throw new FlowError(`duplicate produce failed: ${produced.output.slice(0, 300)}`);
     }
-    await waitFor('duplicate offsets consumed', () => consumers.every(([group]) =>
-      groupOffset(group, 'order.created') > groupOffsetsBefore[group]),
-    { timeoutMs: TIMEOUT, intervalMs: 500 });
+    await waitFor('duplicate offsets consumed', async () => {
+      for (const [group] of consumers) {
+        if (!((await groupOffset(group, 'order.created')) > groupOffsetsBefore[group])) return false;
+      }
+      return true;
+    }, { timeoutMs: TIMEOUT, intervalMs: 500 });
     const after = sideEffectCounts();
     const changed = Object.keys(before).filter((key) => before[key] !== after[key]);
     if (changed.length) {
@@ -323,7 +358,7 @@ async function main() {
     record(results, 'PASS', 'duplicate delivery: no second side effect', JSON.stringify(after));
 
     // --- dead letters --------------------------------------------------------
-    const dlqAfter = dlqDepths();
+    const dlqAfter = await dlqDepths();
     const grown = Object.keys(dlqBefore).filter((topic) => dlqAfter[topic] > dlqBefore[topic]);
     if (grown.length) {
       record(results, 'FAIL', 'dlq: no new dead letters from this run',
@@ -344,10 +379,11 @@ async function main() {
   }
 }
 
-function report(results) {
+function report(results, requireLive) {
   const seen = new Set(results.map((result) => result.name));
   const counts = { PASS: 0, FAIL: 0, SKIP: 0 };
   for (const result of results) counts[result.status] += 1;
+  const notRun = ASSERTION_NAMES.filter((name) => !seen.has(name)).length;
   console.log('\n--- assertion ledger ---');
   for (const name of ASSERTION_NAMES) {
     const result = results.find((entry) => entry.name === name);
@@ -358,16 +394,19 @@ function report(results) {
       console.log(`${result.status}  ${result.name}`);
     }
   }
-  console.log(`\n${counts.PASS} pass, ${counts.FAIL} fail, ${counts.SKIP} skip, ` +
-    `${ASSERTION_NAMES.length - ASSERTION_NAMES.filter((name) => seen.has(name)).length} not run`);
-  return counts.FAIL > 0 ? 1 : 0;
+  console.log(`\n${counts.PASS} pass, ${counts.FAIL} fail, ${counts.SKIP} skip, ${notRun} not run`);
+  const code = strictExitCode(results, { requireLive, expected: ASSERTION_NAMES });
+  console.log(requireLive
+    ? `require-live: ${code === 0 ? 'PASS — no SKIP or NOT RUN' : 'FAIL — SKIP/NOT RUN cannot pass CI'}`
+    : 'developer mode: SKIP exits 0 with a printed reason');
+  return code;
 }
 
 try {
   const { results, flags, running } = await main();
   if (flags.keepServices) console.log('services left running (--keep-services)');
   else await stopAll(running);
-  process.exitCode = report(results);
+  process.exitCode = report(results, flags.requireLive);
 } catch (error) {
   console.error(`HARNESS CRASHED: ${error.stack ?? error.message}`);
   process.exitCode = 1;

@@ -7,10 +7,30 @@ store (Postgres, Mongo, SQS/Mailpit, Kafka).
 
 ```powershell
 cd E:\E-Commerce\ecom-infra
-pnpm e2e:flow                          # ensure compose up, run, stop services
+pnpm e2e:flow                          # developer mode: skip exits 0
 pnpm e2e:flow -- --no-up               # skip instead of starting a down stack
 pnpm e2e:flow -- --keep-services       # debug: leave the seven processes up
+pnpm e2e:flow -- --require-live        # CI mode: SKIP or NOT RUN exits non-zero
+E2E_REQUIRE_LIVE=1 pnpm e2e:flow       # same mode via environment
 ```
+
+## Developer mode vs CI mode
+
+| Mode | SKIP | NOT RUN | FAIL | Exit |
+|---|---|---|---|---|
+| default (`pnpm e2e:flow`) | printed reason | printed by the ledger | printed | 0 unless a FAIL occurred |
+| `--require-live` / `E2E_REQUIRE_LIVE=1` | hard failure | hard failure | hard failure | 1 if anything was skipped, not run, or failed; 0 only when every named assertion passed |
+
+The distinction is deliberate: a developer without Docker gets a friendly skip,
+but CI must never call that a green gate. This command exercises the strict
+skip path without stopping a shared stack:
+
+```powershell
+$env:E2E_FORCE_STACK_DOWN='1'; pnpm e2e:flow -- --no-up --require-live
+```
+
+`.github/workflows/integration.yml` is the integration job that uses the strict
+mode.
 
 ## What it does
 
@@ -18,7 +38,8 @@ pnpm e2e:flow -- --keep-services       # debug: leave the seven processes up
    containers must be `running (healthy)`. By default the harness runs
    `docker compose up -d` first if one is down; `--no-up` skips instead. If the
    daemon is unreachable or a container stays unhealthy it prints
-   `SKIP <reason>` and exits **0** — no flow is attempted. Set
+   `SKIP <reason>` and exits **0** in developer mode — no flow is attempted;
+   in `--require-live` mode the same skip exits **1**. Set
    `E2E_FORCE_STACK_DOWN=1` to exercise that path without stopping a shared
    stack.
 2. **Topics.** Requires the declared `order.created`, `order.created.dlq`,
