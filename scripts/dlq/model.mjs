@@ -34,11 +34,12 @@ export function parseDlqLine(line) {
  */
 export function classify(records) {
   const ids = new Set();
-  const counters = { read: 0, canonical: 0, legacy: 0, duplicateIds: 0, replayable: 0 };
+  const counters = { read: 0, canonical: 0, legacy: 0, other: 0, duplicateIds: 0, replayable: 0 };
   for (const record of records) {
     counters.read += 1;
     if (record.legacy) counters.legacy += 1;
     else if (record.canonical) counters.canonical += 1;
+    else counters.other += 1;
     // Only replay candidates count as duplicates: legacy envelopes are skipped,
     // so counting their repeats would break the canonical reconciliation.
     const duplicate = Boolean(record.canonical && record.eventId && ids.has(record.eventId));
@@ -49,10 +50,36 @@ export function classify(records) {
   return counters;
 }
 
-export function reconcile(counters, { dryRun }) {
+/**
+ * Partition windows of offsets that are safe to commit: the contiguous prefix
+ * from the first read offset where every record was settled (replayed,
+ * duplicate, or explicitly discarded). A parked record stops its partition.
+ */
+export function commitWindows(records, settledKeys) {
+  const states = new Map();
+  for (const record of [...records].sort((a, b) => a.partition - b.partition || a.offset - b.offset)) {
+    let state = states.get(record.partition);
+    if (!state) {
+      state = { cursor: record.offset, last: -1, count: 0, blocked: false };
+      states.set(record.partition, state);
+    }
+    if (state.blocked) continue;
+    const key = `${record.partition}:${record.offset}`;
+    if (!settledKeys.has(key)) { state.blocked = true; continue; }
+    if (record.offset !== state.cursor) { state.blocked = true; continue; }
+    state.last = record.offset;
+    state.cursor += 1;
+    state.count += 1;
+  }
+  return new Map([...states]
+    .filter(([, state]) => state.count > 0)
+    .map(([partition, state]) => [partition, { lastOffset: state.last, count: state.count }]));
+}
+
+export function reconcile(counters, { dryRun, discardLegacy = false }) {
   const errors = [];
-  if (counters.read !== counters.canonical + counters.legacy) {
-    errors.push(`read ${counters.read} != canonical ${counters.canonical} + legacy ${counters.legacy}`);
+  if (counters.read !== counters.canonical + counters.legacy + (counters.other ?? 0)) {
+    errors.push(`read ${counters.read} != canonical ${counters.canonical} + legacy ${counters.legacy} + other ${counters.other ?? 0}`);
   }
   if (counters.replayable + counters.duplicateIds !== counters.canonical) {
     errors.push(`canonical ${counters.canonical} != replayable ${counters.replayable} + duplicate ids ${counters.duplicateIds}`);
@@ -64,8 +91,10 @@ export function reconcile(counters, { dryRun }) {
       (counters.replayed ?? 0) + (counters.duplicate ?? 0) + (counters.skipped ?? 0) + (counters.parked ?? 0)) {
     errors.push(`drain ${counters.read} != replayed + duplicate + skipped + parked`);
   }
-  if (!dryRun && (counters.committed ?? 0) > (counters.replayed ?? 0)) {
-    errors.push('committed exceeds replayed');
+  const replayableCount = (counters.replayed ?? 0) + (counters.duplicate ?? 0)
+    + (discardLegacy ? (counters.skipped ?? 0) : 0);
+  if (!dryRun && (counters.committed ?? 0) > replayableCount) {
+    errors.push(`committed exceeds settled records (${replayableCount})`);
   }
   return { ok: errors.length === 0, errors };
 }

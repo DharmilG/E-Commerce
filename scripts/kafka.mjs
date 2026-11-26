@@ -16,7 +16,7 @@ export function kafka(tool, args, { input, allowFailure = false } = {}) {
     return execFileSync(
       'docker',
       ['exec', '-i', CONTAINER, `${BIN}/${tool}`, '--bootstrap-server', BROKER, ...args],
-      { encoding: 'utf8', input, stdio: ['pipe', 'pipe', 'pipe'] },
+      { encoding: 'utf8', input, stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 },
     ).trim();
   } catch (error) {
     if (allowFailure) return null;
@@ -35,7 +35,7 @@ export function kafkaCapture(tool, args, { input } = {}) {
   const result = spawnSync(
     'docker',
     ['exec', '-i', CONTAINER, `${BIN}/${tool}`, '--bootstrap-server', BROKER, ...args],
-    { encoding: 'utf8', input, timeout: 60_000 },
+    { encoding: 'utf8', input, timeout: 60_000, maxBuffer: 64 * 1024 * 1024 },
   );
   return { code: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
 }
