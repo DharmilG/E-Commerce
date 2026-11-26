@@ -42,9 +42,9 @@ export function validateVersions(text) {
     const value = values[key];
     if (/latest|:master|:main$/.test(value)) errors.push(`${key} is a floating tag: ${value}`);
     const tail = value.split(':').at(-1);
-    // admin-app is reserved by adm-001 and has no buildable commit yet.
-    const allowed = key === 'ADMIN_IMAGE' ? /^0\.0\.0-unscaffolded$/ : /^0\.\d+\.\d+-[0-9a-f]{40}$/;
-    if (!allowed.test(tail)) errors.push(`${key} is not an immutable pin: ${value}`);
+    // Admin is held to the same immutable format as every other image; the
+    // reserved unscaffolded tag is no longer a valid pin.
+    if (!/^0\.\d+\.\d+-[0-9a-f]{40}$/.test(tail)) errors.push(`${key} is not an immutable pin: ${value}`);
   }
   for (const key of LIBRARY_KEYS) {
     if (!values[key]) { errors.push(`missing ${key}`); continue; }
@@ -73,6 +73,9 @@ export function validateNginx(text) {
     if (!text.includes(`location /api/${name}/`)) errors.push(`missing prefix /api/${name}/`);
   }
   if (!text.includes('location /admin/')) errors.push('missing admin route');
+  if (!/location\s*=\s*\/admin\s*\{[^}]*proxy_pass\s+http:\/\/admin\b/.test(text)) {
+    errors.push('missing bare /admin proxy to admin upstream');
+  }
   if (!/location\s+\/\s+\{/.test(text)) errors.push('missing storefront route');
   if (!text.includes('X-Request-Id')) errors.push('missing request id propagation');
   return errors;

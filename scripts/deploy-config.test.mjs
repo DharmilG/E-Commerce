@@ -40,6 +40,18 @@ test('version validator rejects floating and non-hex pins', () => {
   assert.ok(errors.some((e) => e.includes('missing')));
 });
 
+test('admin pin is held to the same immutable format as the services', () => {
+  const good = read('VERSIONS.env');
+  assert.deepEqual(validateVersions(good), []);
+  const reserved = good.replace(
+    /ADMIN_IMAGE=.*/,
+    'ADMIN_IMAGE=ghcr.io/e-commerce-bda/admin-app:0.0.0-unscaffolded',
+  );
+  assert.ok(validateVersions(reserved).some((e) => e.includes('ADMIN_IMAGE is not an immutable pin')));
+  const floating = good.replace(/ADMIN_IMAGE=.*/, 'ADMIN_IMAGE=ghcr.io/e-commerce-bda/admin-app:latest');
+  assert.ok(validateVersions(floating).some((e) => e.includes('floating')));
+});
+
 test('version validator requires exact library versions', () => {
   const good = read('VERSIONS.env');
   assert.deepEqual(validateVersions(good), []);
@@ -53,4 +65,14 @@ test('nginx validator catches a dropped service prefix', () => {
   assert.deepEqual(validateNginx(read('nginx/nginx.conf')), []);
   const broken = read('nginx/nginx.conf').replace('location = /api/search/health/ready', 'location = /api/search/gone');
   assert.ok(validateNginx(broken).some((e) => e.includes('/api/search/health/ready')));
+});
+
+test('nginx validator requires the bare /admin route to proxy to admin', () => {
+  const good = read('nginx/nginx.conf');
+  assert.deepEqual(validateNginx(good), []);
+  const redirected = good.replace(
+    /location = \/admin\s*\{ proxy_pass http:\/\/admin\/; \}/,
+    'location = /admin { return 301 /admin/; }',
+  );
+  assert.ok(validateNginx(redirected).some((e) => e.includes('bare /admin')));
 });
