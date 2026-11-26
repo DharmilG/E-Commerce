@@ -5,6 +5,10 @@
 .tmp/
 *.log
 
+# Playwright run artifacts.
+test-results/
+playwright-report/
+
 # Terraform working state. The lock file IS committed; these are machine-local.
 .terraform/
 *.tfstate
