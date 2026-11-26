@@ -1,0 +1,75 @@
+/**
+ * The admin BFF is a pass-through with an allowlist, not a general proxy: an
+ * unknown path or method is rejected before any upstream request is made.
+ * Pure: no fetch, no framework imports.
+ */
+
+export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+
+export type RouteKind =
+  | "config"
+  | "config-theme"
+  | "config-navigation"
+  | "config-footer"
+  | "sections"
+  | "sections-reorder"
+  | "sections-clone"
+  | "section"
+  | "page"
+  | "blogs"
+  | "blog"
+  | "product-card"
+  | "badges"
+  | "orders"
+  | "order";
+
+export interface AdminRoute {
+  kind: RouteKind;
+  pattern: RegExp;
+  methods: readonly Method[];
+}
+
+export const ADMIN_ROUTES: readonly AdminRoute[] = [
+  { kind: "config", pattern: /^\/api\/config\/storefront$/, methods: ["GET"] },
+  { kind: "config-theme", pattern: /^\/api\/admin\/config\/theme$/, methods: ["GET", "PUT"] },
+  { kind: "config-navigation", pattern: /^\/api\/admin\/config\/navigation$/, methods: ["GET", "PUT"] },
+  { kind: "config-footer", pattern: /^\/api\/admin\/config\/footer$/, methods: ["GET", "PUT"] },
+  { kind: "sections", pattern: /^\/api\/admin\/sections$/, methods: ["GET", "POST"] },
+  // `reorder` must be matched before the `:id` routes or it becomes an id.
+  { kind: "sections-reorder", pattern: /^\/api\/admin\/sections\/reorder$/, methods: ["POST"] },
+  { kind: "sections-clone", pattern: /^\/api\/admin\/sections\/([^/]+)\/clone$/, methods: ["POST"] },
+  { kind: "section", pattern: /^\/api\/admin\/sections\/([^/]+)$/, methods: ["PATCH", "DELETE"] },
+  { kind: "page", pattern: /^\/api\/admin\/pages\/([^/]+)$/, methods: ["GET", "PUT"] },
+  { kind: "blogs", pattern: /^\/api\/admin\/blogs$/, methods: ["GET", "POST"] },
+  { kind: "blog", pattern: /^\/api\/admin\/blogs\/([^/]+)$/, methods: ["PATCH", "DELETE"] },
+  { kind: "product-card", pattern: /^\/api\/admin\/products\/([^/]+)\/card-settings$/, methods: ["GET", "PATCH"] },
+  { kind: "badges", pattern: /^\/api\/admin\/badges$/, methods: ["GET"] },
+  { kind: "orders", pattern: /^\/api\/admin\/orders$/, methods: ["GET"] },
+  { kind: "order", pattern: /^\/api\/admin\/orders\/([^/]+)$/, methods: ["GET"] },
+];
+
+export interface ResolvedAdminRoute {
+  kind: RouteKind;
+  methods: readonly Method[];
+  params: Record<string, string>;
+}
+
+export function resolveAdminRoute(pathname: string): ResolvedAdminRoute | null {
+  for (const route of ADMIN_ROUTES) {
+    const match = route.pattern.exec(pathname);
+    if (!match) continue;
+    const params: Record<string, string> = {};
+    if (route.kind === "sections-clone") params.id = decodeURIComponent(match[1]);
+    if (route.kind === "section") params.id = decodeURIComponent(match[1]);
+    if (route.kind === "page") params.pageKey = decodeURIComponent(match[1]);
+    if (route.kind === "blog") params.id = decodeURIComponent(match[1]);
+    if (route.kind === "product-card") params.id = decodeURIComponent(match[1]);
+    if (route.kind === "order") params.id = decodeURIComponent(match[1]);
+    return { kind: route.kind, methods: route.methods, params };
+  }
+  return null;
+}
+
+export function allowsMethod(route: ResolvedAdminRoute, method: Method): boolean {
+  return route.methods.some((allowed) => allowed === method);
+}

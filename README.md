@@ -1,0 +1,93 @@
+# Admin UI (`admin-app`)
+
+Next.js 16.3 / React 19 / TypeScript strict / Tailwind v4 admin surface for the
+storefront. It owns UI and a thin BFF only: no database, no service URLs, no
+Kafka/SQS, no tokens in JavaScript.
+
+## Run
+
+```bash
+cp .env.example .env.local   # STOREFRONT_ORIGIN=http://localhost:3000
+pnpm install
+pnpm dev                     # http://localhost:3001 (set PORT if 3000 is busy)
+```
+
+Gates:
+
+```bash
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
+```
+
+`pnpm build` uses `next build --webpack` to match the storefront's merge gate.
+
+## Architecture
+
+- `app/(admin)/*` — server pages with a role guard in the group layout;
+  mutable UI lives in route-colocated `_components` islands.
+- `lib/*` — pure resolvers/zod schemas; only `lib/storefront/client.ts`,
+  `lib/auth/session.ts` and `lib/config/client.ts` touch the network or
+  framework request APIs.
+- `components/ui/*` — dumb props → JSX; paint in `.sf-*` CSS from config-driven
+  CSS custom properties, layout in Tailwind, state in `data-*` attributes.
+- Islands call this origin only (`lib/http/browser.ts`). Route handlers forward
+  to the storefront (`lib/storefront/client.ts`) with zod-validated responses.
+
+### Auth bridge
+
+The storefront owns the session in host-only HttpOnly cookies `sf_at`/`sf_rt`.
+Since the admin app is a different origin:
+
+1. `POST /api/auth/login` validates the body, forwards it to the storefront
+   BFF, then copies the two auth `Set-Cookie` headers onto its own response.
+2. Every later request forwards **only** those two cookie names upstream.
+3. `app/(admin)/layout.tsx` calls `/api/auth/session` and requires an admin
+   role; `proxy.ts` only performs the cheap signed-out redirect, and every
+   BFF handler re-checks the role. 403 renders `app/forbidden.tsx`.
+
+## Consumed storefront contract
+
+- `GET /api/config/storefront` → `{version, theme, navigation, footer, badges}`
+- `GET/PUT /api/admin/config/theme`, `/navigation`, `/footer`
+- `GET/POST/PATCH/DELETE /api/admin/sections`, plus `POST .../sections/reorder`
+  and `POST .../sections/:id/clone` when supported (404 is shown explicitly as
+  “not supported by this CMS”)
+- `GET/PUT /api/admin/pages/:pageKey`
+- `GET/POST/PATCH/DELETE /api/admin/blogs`
+- `GET/PATCH /api/admin/products/:id/card-settings`
+- `GET /api/admin/badges`
+- `GET /api/admin/orders`, `GET /api/admin/orders/:id`
+- `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/session`
+
+Response shapes are pinned with zod in `lib/storefront/schemas.ts`. Collection
+endpoints accept either a bare array or a named envelope and normalise it in
+one place; a mismatch is reported as `CONTRACT_MISMATCH`, never silently
+defaulted.
+
+## Screens (v1)
+
+Sign-in · dashboard (config version + status + links) · theme · navigation ·
+footer · sections (create/edit/reorder/clone/publish/delete + preview link) ·
+pages list · page settings · blogs · catalog (badges + product-card settings) ·
+orders list · order detail.
+
+Every screen shows loading, empty, error, 401, 403, validation failure and save
+success explicitly. Admin labels come from the config contract where available;
+route structure is admin chrome and stays local.
+
+## Deferred
+
+- **Review moderation** — no storefront moderation endpoint in the v1 contract.
+- **Theme preview / A-B experiments** — no preview or experiment endpoint yet.
+  The theme screen saves config directly; it does not claim preview support.
+
+## Assumptions to verify against the parallel storefront build
+
+- Admin role strings accepted: `admin`, `ADMIN`, `ROLE_ADMIN` (`lib/auth/roles.ts`).
+- `GET /api/auth/session` exists on the storefront (it is present in the
+  storefront repo) and returns `{ user: { id, email, roles } }`. If the admin
+  endpoints are built with a different session contract, only
+  `lib/storefront/schemas.ts` and `lib/auth/session.ts` should change.
+- Section preview URLs use `previewUrl`/`href` when supplied, otherwise
+  `${STOREFRONT_ORIGIN}/?section=<id>` (`lib/sections/model.ts`).
+- Badge settings are read-only in v1 because only `GET /api/admin/badges` is in
+  the contract.

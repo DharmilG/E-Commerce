@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+/* Theme tokens. Defaults are mirrored by the resolvers in lib/config/model.ts
+   and lib/ui/*; components never declare paint literals of their own. */
+:root {
+  --sf-color-primary: #0b5cad;
+  --sf-color-surface: #ffffff;
+  --sf-color-ink: #16263a;
+  --sf-color-muted: #5b6f86;
+  --sf-color-border: #d6e2ee;
+  --sf-color-danger: #b42318;
+  --sf-color-success: #067647;
+  --sf-radius: 10px;
+  --sf-page-bg: #f4f7fb;
+  --sf-danger-soft: #fef3f2;
+  --sf-success-soft: #ecfdf3;
+  --sf-info-soft: #eef5fd;
+  --sf-focus-ring: #0b5cad33;
+}
+
+@theme inline {
+  --color-primary: var(--sf-color-primary);
+  --color-surface: var(--sf-color-surface);
+  --color-ink: var(--sf-color-ink);
+}
+
+body {
+  background: var(--sf-page-bg);
+  color: var(--sf-color-ink);
+  font-family: system-ui, sans-serif;
+}
+
+/* Button: paint entirely through vars; disabled faces are explicit solids. */
+.sf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: var(--sf-radius);
+  border: 1px solid var(--btn-border, var(--sf-color-primary));
+  background: var(--btn-bg, var(--sf-color-primary));
+  color: var(--btn-text, var(--sf-color-surface));
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.sf-btn[data-size="sm"] { min-height: 32px; padding: 6px 12px; }
+.sf-btn[data-variant="secondary"] {
+  --btn-bg: var(--sf-color-surface);
+  --btn-text: var(--sf-color-primary);
+  --btn-border: var(--sf-color-border);
+}
+.sf-btn[data-variant="danger"] {
+  --btn-bg: var(--sf-color-danger);
+  --btn-text: var(--sf-color-surface);
+  --btn-border: var(--sf-color-danger);
+}
+.sf-btn[data-variant="ghost"] {
+  --btn-bg: transparent;
+  --btn-text: var(--sf-color-primary);
+  --btn-border: transparent;
+}
+.sf-btn:hover:not([disabled]) { filter: brightness(0.94); }
+.sf-btn:focus-visible { outline: 3px solid var(--sf-focus-ring); outline-offset: 2px; }
+.sf-btn[data-state="disabled"] {
+  background: var(--sf-color-border);
+  border-color: var(--sf-color-border);
+  color: var(--sf-color-ink);
+  cursor: not-allowed;
+}
+.sf-btn[data-state="loading"] { cursor: progress; }
+
+/* Field: label/control linkage is fixed; state reaches CSS via data-invalid. */
+.sf-field__label { color: var(--sf-color-ink); font-size: 0.875rem; font-weight: 600; }
+.sf-field__input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--sf-color-border);
+  border-radius: var(--sf-radius);
+  background: var(--sf-color-surface);
+  color: var(--sf-color-ink);
+}
+.sf-field__input:focus-visible { outline: 3px solid var(--sf-focus-ring); outline-offset: 1px; }
+.sf-field[data-invalid="true"] .sf-field__input { border-color: var(--sf-color-danger); }
+.sf-field__help { color: var(--sf-color-muted); font-size: 0.8rem; }
+.sf-field__error { color: var(--sf-color-danger); font-size: 0.8rem; }
+
+/* Notice: six states, three tones. No motion on dead/empty faces. */
+.sf-notice {
+  padding: 14px 16px;
+  border: 1px solid var(--sf-color-border);
+  border-radius: var(--sf-radius);
+  background: var(--sf-color-surface);
+  color: var(--sf-color-ink);
+}
+.sf-notice[data-tone="error"] {
+  border-color: var(--sf-color-danger);
+  background: var(--sf-danger-soft);
+  color: var(--sf-color-danger);
+}
+.sf-notice[data-tone="success"] {
+  border-color: var(--sf-color-success);
+  background: var(--sf-success-soft);
+  color: var(--sf-color-success);
+}
+.sf-notice[data-state="loading"] { background: var(--sf-info-soft); }
+.sf-notice__title { font-weight: 700; }
+.sf-notice__message { color: var(--sf-color-muted); }
+
+/* Rows: layout stays disposable; paint stays token-driven. */
+.sf-rows__head {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--sf-color-border);
+  color: var(--sf-color-muted);
+  font-size: 0.8rem;
+  text-align: left;
+}
+.sf-rows__row { border-bottom: 1px solid var(--sf-color-border); }
+.sf-rows__cell { padding: 10px 12px; color: var(--sf-color-ink); }
+.sf-rows__link { color: var(--sf-color-primary); text-decoration: underline; }
+.sf-rows__link:focus-visible { outline: 3px solid var(--sf-focus-ring); outline-offset: 2px; }
+.sf-rows__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Admin chrome: active nav state is a data attr, not a class toggle. */
+.sf-shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100dvh; }
+.sf-shell__aside {
+  padding: 24px 16px;
+  border-right: 1px solid var(--sf-color-border);
+  background: var(--sf-color-surface);
+}
+.sf-shell__brand { color: var(--sf-color-primary); font-size: 1.25rem; font-weight: 800; }
+.sf-shell__nav { display: flex; flex-direction: column; gap: 4px; margin-top: 24px; }
+.sf-shell__link {
+  display: block;
+  padding: 8px 12px;
+  border-radius: var(--sf-radius);
+  color: var(--sf-color-ink);
+  text-decoration: none;
+}
+.sf-shell__link:hover { background: var(--sf-info-soft); }
+.sf-shell__link[data-active="true"] {
+  background: var(--sf-info-soft);
+  color: var(--sf-color-primary);
+  font-weight: 700;
+}
+.sf-shell__link:focus-visible { outline: 3px solid var(--sf-focus-ring); outline-offset: 1px; }
+.sf-shell__main { min-width: 0; padding: 32px clamp(16px, 4vw, 48px); }
+.sf-shell__header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+.sf-panel {
+  padding: 20px;
+  border: 1px solid var(--sf-color-border);
+  border-radius: var(--sf-radius);
+  background: var(--sf-color-surface);
+}
+
+@media (max-width: 760px) {
+  .sf-shell { grid-template-columns: minmax(0, 1fr); }
+  .sf-shell__aside { border-right: 0; border-bottom: 1px solid var(--sf-color-border); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-btn, .sf-shell__link { transition: none; }
+  .sf-btn:hover:not([disabled]) { filter: none; }
+}
