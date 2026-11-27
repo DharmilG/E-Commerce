@@ -39,6 +39,7 @@ for the a11y/SEO gate; Chromium 1248 was already present in the runner cache.
 | axe a11y scan | `playwright/a11y-seo.spec.js` | ran via injected `axe-core`; passed after the storefront fix, with an intermittent footer-contrast finding on an earlier run |
 | screenshot comparison | `playwright/a11y-seo.spec.js` | baseline refreshed after the storefront color fix; no approved reference baseline exists yet, so no comparison ran |
 | Lighthouse SEO claims | `playwright/a11y-seo.spec.js` | static equivalents for title/canonical/OG/JSON-LD/sitemap/robots implemented; the Lighthouse binary remains absent |
+| prototype → Next visual parity | `scripts/visual-parity.mjs` | opt-in harness below; run on demand, not a default gate |
 
 The thresholds live beside each script. `cart-mutation.js` asserts `p(99)<100`;
 the cold/warm suggest scenarios have separate thresholds so a cold miss cannot
@@ -55,6 +56,59 @@ approved screenshot baseline to compare against (only the first-run capture
 exists), and per-token screenshot variants beyond the 1280px home baseline.
 Treating the ledger as "full spec coverage" would be false, so the gaps stay
 explicit.
+
+## Visual parity harness (tst-004)
+
+`pnpm test:visual-parity` compares the final prototype (`storefront.html`) with
+the rebuilt Next storefront at 1536x900 and 375x812. It is **opt-in**: it is not
+in `pnpm test:local`, `pnpm test:e2e` or `ci/reusable-build.yml`, because it
+serves a second origin and, when no Next server is already listening, spawns a
+`next dev` process. The browser harness rejects `file:` URLs, so the prototype
+is served from loopback on an ephemeral port; the route is appended as a hash
+(`#/products`, `#/product/ocean-linen-relaxed-shirt`, …) to match the SPA router.
+
+It captures both sides with the same viewport, reduced motion and bounded
+font/image settle waits, then reports a per-route changed ratio from `pixelmatch` + `pngjs`
+(`changed pixels / total pixels`). Screenshots and a readable diff image are
+written to `.tmp/visual-parity/` (gitignored) as `<route>-<viewport>-{prototype,next,diff}.png`.
+`PASS` means a literal 0% diff; `DIFF` is a report, not a gate; `FAIL` is a
+capture/diff error and sets exit code 1.
+
+| Route | Prototype hash | Next path | Needs to render meaningfully |
+|---|---|---|---|
+| home | `#/` | `/` | cms, catalog |
+| products | `#/products` | `/products` | cms, catalog |
+| pdp | `#/product/ocean-linen-relaxed-shirt` | `/products/ocean-linen-relaxed-shirt` | cms, catalog |
+| cart | `#/cart` | `/cart` | cart, catalog |
+| checkout | `#/checkout` | `/checkout` | cart, order, auth + access cookie |
+| account | `#/account` | `/account` | auth, order + access cookie |
+| wishlist | `#/wishlist` | `/wishlist` | auth, catalog |
+| compare | `#/compare` | `/compare` | nothing (empty state) |
+| signin | `#/signin` | `/signin` | nothing (CMS falls back to builtins) |
+| blog | `#/blog` | `/blog` | cms |
+| about | `#/about` | `/about` | cms |
+
+A route is `SKIP`ped with an explicit reason when a required service probe
+fails or when a guarded route has no access cookie — `proxy.ts` would redirect
+`/account` and `/checkout` to `/signin`, so a screenshot of the redirect would
+not be a parity result. `SKIP` never counts as 0% diff.
+
+```powershell
+# Fresh Next dev process on port 3137 (stopped by the harness on exit):
+pnpm test:visual-parity
+
+# Or point at an already-running storefront (must serve Next's /_next/ assets):
+$env:NEXT_BASE_URL = 'http://127.0.0.1:3000'; pnpm test:visual-parity
+
+# With live services and a real access token (unlocks guarded routes):
+$env:VISUAL_PARITY_ACCESS_COOKIE = '<sf_at value>'; pnpm test:visual-parity
+```
+
+Other overrides: `PROTOTYPE_HTML` (default `E:/E-Commerce/storefront.html`),
+`NEXT_PORT` (default 3137), `AUTH_SVC_URL`, `CMS_BASE_URL`, `CATALOG_SVC_URL`,
+`CART_SVC_URL`, `ORDER_SVC_URL`, `SEARCH_SVC_URL`, `ANALYTICS_SVC_URL`.
+The harness stops the browser, the prototype server and any Next process it
+started in a `finally` block; a server it did not start is left untouched.
 
 ## Earlier live run (no edge, 2026-11-26)
 

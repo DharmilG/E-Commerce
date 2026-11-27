@@ -28,6 +28,7 @@
     "test:k6": "k6 run tests/k6/cart-mutation.js && k6 run tests/k6/pdp-400-variants.js && k6 run tests/k6/suggest-burst.js && k6 run tests/k6/checkout-ratelimit.js",
     "test:e2e": "npx playwright test --config tests/playwright/playwright.config.js",
     "test:a11y-seo": "playwright test tests/playwright/a11y-seo.spec.js --config tests/playwright/playwright.config.js",
+    "test:visual-parity": "node scripts/visual-parity.mjs",
     "e2e:flow": "node scripts/e2e/flow.mjs",
     "e2e:faults": "node scripts/e2e/regression.mjs",
     "dlq:replay:dry": "node scripts/dlq/replay.mjs --dry-run",
@@ -39,6 +40,8 @@
     "@ecom/contracts": "file:..\\ecom-contracts\\ecom-contracts-2.2.0.tgz"
   },
   "devDependencies": {
-    "@playwright/test": "1.64.0"
+    "@playwright/test": "1.64.0",
+    "pixelmatch": "5.3.0",
+    "pngjs": "6.0.0"
   }
 }

@@ -55,7 +55,9 @@ test('admin pin is held to the same immutable format as the services', () => {
 test('version validator requires exact library versions', () => {
   const good = read('VERSIONS.env');
   assert.deepEqual(validateVersions(good), []);
-  const dropped = good.replace('CONTRACTS_VERSION=2.0.0\n', '');
+  // Version-agnostic: the pin changes with contracts releases; only the
+  // missing-key behaviour is under test here.
+  const dropped = good.replace(/^CONTRACTS_VERSION=.*$/m, '');
   assert.ok(validateVersions(dropped).some((e) => e.includes('missing CONTRACTS_VERSION')));
   const ranged = good.replace('MESSAGING_VERSION=0.6.0', 'MESSAGING_VERSION=^0.6.0');
   assert.ok(validateVersions(ranged).some((e) => e.includes('MESSAGING_VERSION')));

@@ -139,6 +139,11 @@ finishes. Full ledger and failure semantics:
 (`pnpm dlq:replay:dry`) and never drains without explicit approval — see
 [tests/DLQ-REPLAY.md](tests/DLQ-REPLAY.md).
 
+`pnpm test:visual-parity` is a separate opt-in screenshot comparison of the
+final `storefront.html` prototype against the Next storefront (two viewports,
+per-route changed ratio). It is not part of any default gate; usage and SKIP
+semantics are in [tests/README.md](tests/README.md#visual-parity-harness-tst-004).
+
 ## 7. Notes that cost time to learn
 
 - **Mongo needs `?directConnection=true` from the host.** The replica set
