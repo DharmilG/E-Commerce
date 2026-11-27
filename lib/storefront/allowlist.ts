@@ -10,6 +10,7 @@ export type RouteKind =
   | "config"
   | "config-theme"
   | "config-navigation"
+  | "preview-token"
   | "config-footer"
   | "sections"
   | "sections-reorder"
@@ -45,10 +46,18 @@ export const THEME_WRITE_PATH = "/api/v1/cms/admin/settings/global";
  */
 export const NAVIGATION_PATH = "/api/admin/config/navigation";
 
+/**
+ * Preview tokens are minted by the storefront BFF, never by this app and never
+ * by a browser call to cms-svc. The route stays in the same allowlist/guard as
+ * every other admin proxy call so an unauthenticated merchant cannot mint one.
+ */
+export const PREVIEW_TOKEN_PATH = "/api/admin/preview/token";
+
 export const EXPLICIT_UPSTREAM_PATHS: Readonly<Record<string, Method[]>> = {
   [THEME_READ_PATH]: ["GET"],
   [THEME_WRITE_PATH]: ["PUT"],
   [NAVIGATION_PATH]: ["GET", "PUT"],
+  [PREVIEW_TOKEN_PATH]: ["GET"],
 };
 
 /** Null means "forward the admin-bff path unchanged" (the other screens). */
@@ -56,6 +65,7 @@ export function upstreamPathFor(kind: RouteKind, method: Method): string | null 
   if (kind === "config" || (kind === "config-theme" && method === "GET")) return THEME_READ_PATH;
   if (kind === "config-theme" && method !== "GET") return THEME_WRITE_PATH;
   if (kind === "config-navigation") return NAVIGATION_PATH;
+  if (kind === "preview-token") return PREVIEW_TOKEN_PATH;
   return null;
 }
 
@@ -63,6 +73,7 @@ export const ADMIN_ROUTES: readonly AdminRoute[] = [
   { kind: "config", pattern: /^\/api\/config\/storefront$/, methods: ["GET"] },
   { kind: "config-theme", pattern: /^\/api\/admin\/config\/theme$/, methods: ["GET", "PUT"] },
   { kind: "config-navigation", pattern: /^\/api\/admin\/config\/navigation$/, methods: ["GET", "PUT"] },
+  { kind: "preview-token", pattern: /^\/api\/admin\/preview\/token$/, methods: ["GET"] },
   { kind: "config-footer", pattern: /^\/api\/admin\/config\/footer$/, methods: ["GET", "PUT"] },
   { kind: "sections", pattern: /^\/api\/admin\/sections$/, methods: ["GET", "POST"] },
   // `reorder` must be matched before the `:id` routes or it becomes an id.

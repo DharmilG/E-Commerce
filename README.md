@@ -41,6 +41,14 @@ writes via `Origin` / `Sec-Fetch-Site` checks.
   config never reaches admin chrome.
 - Islands call this origin only (`lib/http/browser.ts`). Route handlers forward
   to the storefront (`lib/storefront/client.ts`) with zod-validated responses.
+- Theme/navigation preview uses a storefront-rendered iframe. The island asks
+  this origin for a storefront-minted token (`GET
+  /api/admin/preview/token?expiresIn=300`), loads the storefront with
+  `?preview=<token>`, and posts a versioned config patch (semver-like
+  `configVersion`, numeric `revision`, sparse `theme`/`navigation` fields) to
+  that document with an exact target origin. Revert is local; only Save writes
+  through the guarded BFF. Admin chrome keeps `--adm-*` paint; merchant vars
+  exist only inside the storefront document.
 
 ### Auth bridge
 
@@ -63,7 +71,8 @@ Since the admin app is a different origin:
 
 ## Consumed storefront contract
 
-- `GET /api/config/storefront` → contracts 2.2.0
+- `GET /api/config/storefront` (optional `preview {tokenUrl, queryParam, headerName}` metadata) → contracts 2.2.0
+- `GET /api/admin/preview/token?expiresIn=300` → `{token, expiresAt}`; used only as `?preview=<token>` on the storefront iframe
   `{configVersion, revision, theme (resolved vars), palette?, navigation,
   footer, badges}`; the deprecated numeric `version` alias maps to `revision`.
 - `GET /api/admin/config/theme` reads that public config endpoint;
@@ -100,8 +109,9 @@ route structure is admin chrome and stays local.
 ## Deferred
 
 - **Review moderation** — no storefront moderation endpoint in the v1 contract.
-- **Theme preview / A-B experiments** — no preview or experiment endpoint yet.
-  The theme screen saves config directly; it does not claim preview support.
+- **Theme preview / A-B experiments** — preview is now wired through the
+  storefront BFF preview-token route and a storefront-rendered iframe. A-B
+  experiments remain deferred: no experiment endpoint exists in the contract.
 
 ## Assumptions to verify against the parallel storefront build
 

@@ -170,6 +170,20 @@ body {
 .sf-nav-item:focus-within { border-color: var(--adm-color-primary); }
 .sf-nav-item[data-invalid="true"] { border-color: var(--adm-color-danger); }
 
+/* Merchant preview: the frame paints only admin chrome; everything inside it
+   is a separate storefront document with its own token namespace. */
+.sf-preview__wrap {
+  border: 1px solid var(--adm-color-border);
+  border-radius: var(--adm-radius);
+  background: var(--adm-color-surface);
+}
+.sf-preview__frame { width: 100%; height: 520px; border: 0; background: var(--adm-color-surface); }
+.sf-preview__placeholder { padding: 20px; color: var(--adm-color-muted); }
+.sf-preview[data-preview-state="unavailable"] .sf-preview__wrap { border-color: var(--adm-color-danger); }
+.sf-preview__frame:focus-visible { outline: 3px solid var(--adm-focus-ring); outline-offset: 2px; }
+.sf-preview-controls__error { color: var(--adm-color-danger); font-size: 0.8rem; }
+.sf-preview-controls[data-invalid="true"] .sf-preview-controls__error { font-weight: 600; }
+
 @media (max-width: 760px) {
   .sf-shell { grid-template-columns: minmax(0, 1fr); }
   .sf-shell__aside { border-right: 0; border-bottom: 1px solid var(--adm-color-border); }

@@ -30,6 +30,65 @@ export const loginSchema = z.object({
 export const resolvedThemeSchema = z.record(z.string(), z.union([z.string(), z.number()]));
 
 /**
+ * Contracts 2.2.0 preview metadata. The admin reads the param/url names from
+ * the versioned config envelope instead of hardcoding a storefront route; a
+ * malformed metadata block is a contract mismatch, never a silent default.
+ */
+const previewTokenUrlSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(2048)
+  .refine(
+    (value) =>
+      (value.startsWith("/") && !value.startsWith("//")) ||
+      /^https?:\/\//i.test(value),
+    "tokenUrl must be an internal path or an http(s) URL",
+  );
+
+export const previewMetadataSchema = z
+  .object({
+    tokenUrl: previewTokenUrlSchema,
+    queryParam: z
+      .string()
+      .trim()
+      .min(1)
+      .max(64)
+      .regex(/^[A-Za-z][A-Za-z0-9_-]*$/, "must be a query parameter name"),
+    headerName: z
+      .string()
+      .trim()
+      .min(1)
+      .max(128)
+      .regex(/^[A-Za-z][A-Za-z0-9-]*$/, "must be an HTTP header name"),
+  })
+  .strict();
+
+export type PreviewMetadata = z.infer<typeof previewMetadataSchema>;
+
+/** Used only when a 2.1.x storefront omits the optional metadata block. */
+export const DEFAULT_PREVIEW_METADATA: PreviewMetadata = {
+  tokenUrl: "/api/admin/preview/token",
+  queryParam: "preview",
+  headerName: "x-preview-token",
+};
+
+/** Body of the storefront preview-token BFF route; the only token the UI sees. */
+export const previewTokenSchema = z
+  .object({
+    token: z
+      .string()
+      .trim()
+      .min(1)
+      .max(512)
+      .regex(/^[A-Za-z0-9._~-]+$/, "token must be an opaque URL-safe value"),
+    expiresAt: z.string().refine((value) => !Number.isNaN(Date.parse(value)), "expiresAt must be a date"),
+  })
+  .strict();
+
+export type PreviewToken = z.infer<typeof previewTokenSchema>;
+
+/**
  * Contracts 2.2.0: `configVersion` is the semver-like shape version and
  * `revision` is the numeric CMS revision. The deprecated numeric `version`
  * alias is accepted for one release only; a string `version` is not an alias.
@@ -44,6 +103,7 @@ const configEnvelopeSchema = z
     navigation: z.union([z.array(z.unknown()), jsonRecordSchema]),
     footer: jsonRecordSchema,
     badges: z.array(z.unknown()),
+    preview: previewMetadataSchema.optional(),
   })
   .passthrough()
   .superRefine((value, context) => {
@@ -307,6 +367,8 @@ export function schemaForKind(kind: RouteKind, method?: Method) {
       return method === "PUT" ? writeResponseSchema : storefrontConfigSchema;
     case "config-navigation":
       return navigationResponseSchema;
+    case "preview-token":
+      return previewTokenSchema;
     case "config-footer":
     case "page":
     case "product-card":

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import PreviewControls from "@/components/admin/PreviewControls";
+import PreviewSurface from "@/app/(admin)/_components/PreviewSurface";
 import { Button, Field, Notice } from "@/components/ui";
 import {
   MAX_COLUMNS,
@@ -24,6 +26,10 @@ import {
   validateGroups,
   type NavGroupDraft,
 } from "@/lib/navigation/model";
+import {
+  PREVIEW_CONFIG_VERSION,
+  type PreviewDraftConfig,
+} from "@/lib/preview/model";
 import { navigationResponseSchema, type NavSettingsDocument } from "@/lib/storefront/schemas";
 import StateNotice from "../../_components/StateNotice";
 import { useAdminResource } from "../../_components/useAdminResource";
@@ -33,12 +39,18 @@ function isEmptyNav(data: { configured?: boolean; navbar: NavSettingsDocument })
   return data.configured !== true && linkOptions(data.navbar).length === 0;
 }
 
+const EMPTY_DRAFT: PreviewDraftConfig = {};
+
+export interface NavigationEditorProps {
+  previewOrigin: string;
+}
+
 /**
  * Mega-menu island. Groups are attached to one nav link, so the merchant
  * selects that link first; every control below is controlled by this island
  * and all writes go through the guarded admin BFF, never to a service.
  */
-export default function NavigationEditor() {
+export default function NavigationEditor({ previewOrigin }: NavigationEditorProps) {
   const resource = useAdminResource({
     path: NAVIGATION_PATH,
     schema: navigationResponseSchema,
@@ -63,6 +75,21 @@ export default function NavigationEditor() {
   const busy = resource.state.phase === "loading" || resource.save.phase === "saving";
   const blocked = resource.state.phase === "unauthorized" || resource.state.phase === "forbidden";
   const disabled = busy || blocked;
+  const validation = validateGroups(groups);
+  const firstError = Object.keys(validation)[0];
+  const dirty = document !== null && activeIndex >= 0 && JSON.stringify(groups) !== JSON.stringify(baseGroups);
+  const validationMessage = dirty && firstError !== undefined ? validation[firstError] : null;
+  // The patch uses the same nested document shape as the PUT; an invalid draft
+  // falls back to "published" rather than sending a patch the CMS would reject.
+  const previewDraft: PreviewDraftConfig =
+    dirty && validationMessage === null && document !== null
+      ? { navigation: applyGroupsToDocument(document, activeIndex, buildGroupsPayload(groups)) }
+      : EMPTY_DRAFT;
+
+  function onRevert() {
+    setDraft(null);
+    resource.clearSave();
+  }
 
   function changeGroups(next: NavGroupDraft[]) {
     setDraft(next);
@@ -79,7 +106,6 @@ export default function NavigationEditor() {
 
   async function onSave() {
     if (document === null || activeIndex < 0) return;
-    const validation = validateGroups(groups);
     if (Object.keys(validation).length > 0) {
       resource.setValidationErrors(validation);
       return;
@@ -374,11 +400,25 @@ export default function NavigationEditor() {
             >
               Add group
             </Button>
-            <Button onClick={onSave} loading={busy} disabled={blocked}>
-              Save changes
-            </Button>
           </div>
         </>
+      )}
+      <PreviewSurface
+        origin={previewOrigin}
+        configVersion={PREVIEW_CONFIG_VERSION}
+        revision={resource.state.data !== null ? resource.state.data.version : null}
+        draft={previewDraft}
+        invalid={validationMessage !== null}
+      />
+      {blocked ? null : (
+        <PreviewControls
+          dirty={dirty}
+          busy={busy}
+          disabled={blocked}
+          validationMessage={validationMessage}
+          onSave={() => void onSave()}
+          onRevert={onRevert}
+        />
       )}
     </div>
   );

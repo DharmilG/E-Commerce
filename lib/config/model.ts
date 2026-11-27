@@ -7,6 +7,7 @@
  */
 
 import { ADMIN_SCREENS, type ScreenDescriptor } from "@/lib/screens/model";
+import type { PreviewMetadata } from "@/lib/storefront/schemas";
 
 export type ThemeVars = Readonly<Record<string, string | number>>;
 
@@ -18,6 +19,7 @@ export interface StorefrontConfig {
   navigation: unknown[];
   footer: Record<string, unknown>;
   badges: unknown[];
+  preview?: PreviewMetadata;
 }
 
 export type ThemeFieldKind = "color" | "css-color" | "number" | "text" | "select" | "toggle";
