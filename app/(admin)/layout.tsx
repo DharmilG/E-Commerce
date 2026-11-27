@@ -4,7 +4,7 @@ import Notice from "@/components/ui/Notice";
 import { hasAdminRole } from "@/lib/auth/roles";
 import { currentSession } from "@/lib/auth/session";
 import { getStorefrontConfig } from "@/lib/config/client";
-import { resolveAdminNav, resolveThemeVars } from "@/lib/config/model";
+import { ADMIN_NAV } from "@/lib/config/model";
 import { describeFailure } from "@/lib/ui/resource";
 import AdminShell from "./_components/AdminShell";
 
@@ -32,10 +32,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   return (
     <AdminShell
-      nav={resolveAdminNav(config.data.navigation)}
+      nav={ADMIN_NAV}
       userEmail={session.data.user.email}
-      version={config.data.version}
-      themeVars={resolveThemeVars(config.data.theme)}
+      version={config.data.configVersion}
     >
       {children}
     </AdminShell>

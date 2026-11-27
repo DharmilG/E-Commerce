@@ -11,10 +11,16 @@ import { copyAuthCookies, isCsrfSafe, isRecord, jsonFailure, jsonSuccess, readBo
 import { hasAdminRole } from "@/lib/auth/roles";
 import { currentSession } from "@/lib/auth/session";
 import { failure } from "@/lib/http/result";
-import { allowsMethod, resolveAdminRoute, type Method } from "@/lib/storefront/allowlist";
+import {
+  allowsExplicitUpstream,
+  allowsMethod,
+  resolveAdminRoute,
+  upstreamPathFor,
+  type Method,
+} from "@/lib/storefront/allowlist";
 import { callStorefront } from "@/lib/storefront/client";
 import { authCookieHeader, isSecureProxyRequest } from "@/lib/storefront/cookies";
-import { schemaForKind } from "@/lib/storefront/schemas";
+import { extractThemeWrite, schemaForKind } from "@/lib/storefront/schemas";
 
 interface RouteContext {
   params: Promise<{ path: string[] }>;
@@ -44,7 +50,17 @@ async function handle(request: NextRequest, context: RouteContext, method: Metho
     if (!parsed.ok || !isRecord(parsed.value)) {
       return jsonFailure(failure(400, "VALIDATION_FAILED", "Body must be a JSON object"));
     }
-    body = parsed.value;
+    // The CMS theme document is strict: the envelope carries configVersion for
+    // the admin, and only its nested `theme` groups are forwarded upstream.
+    if (route.kind === "config-theme") {
+      const write = extractThemeWrite(parsed.value);
+      if (!write.ok) {
+        return jsonFailure(failure(400, "VALIDATION_FAILED", "Expected { configVersion, theme }"));
+      }
+      body = write.theme;
+    } else {
+      body = parsed.value;
+    }
   }
 
   const query: Record<string, string> = {};
@@ -52,9 +68,13 @@ async function handle(request: NextRequest, context: RouteContext, method: Metho
     query[key] = value;
   });
 
-  const schema = schemaForKind(route.kind) as ZodType<unknown>;
+  const upstream = upstreamPathFor(route.kind, method);
+  if (upstream !== null && !allowsExplicitUpstream(upstream, method)) {
+    return jsonFailure(failure(405, "METHOD_NOT_ALLOWED", "Method not allowed for this endpoint"));
+  }
+  const schema = schemaForKind(route.kind, method) as ZodType<unknown>;
   const { result, setCookies } = await callStorefront({
-    path: pathname,
+    path: upstream !== null ? upstream : pathname,
     method,
     query,
     body,

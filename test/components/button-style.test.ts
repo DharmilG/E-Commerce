@@ -15,7 +15,7 @@ describe("button style contract", () => {
     expect(base).toMatch(/background:\s*var\(--btn-bg/);
     expect(base).toMatch(/color:\s*var\(--btn-text/);
     expect(base).toMatch(/border:\s*1px solid var\(--btn-border/);
-    expect(block(".sf-btn[data-state=\"disabled\"]")).toMatch(/background:\s*var\(--sf-color-border\)/);
+    expect(block(".sf-btn[data-state=\"disabled\"]")).toMatch(/background:\s*var\(--adm-color-border\)/);
   });
 
   it("has no opacity disabled face or bare hover on disabled", () => {

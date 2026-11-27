@@ -10,11 +10,11 @@ afterEach(() => {
 describe("config form island", () => {
   it("loads, saves and reports success explicitly", async () => {
     const mock = vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ brandName: "Shop" }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ tagline: "Shop" }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ ok: true }), { status: 200 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ brandName: "Shop" }), { status: 200 }));
+      .mockResolvedValueOnce(new Response(JSON.stringify({ tagline: "Shop" }), { status: 200 }));
     vi.stubGlobal("fetch", mock);
-    render(<ConfigForm path="/api/admin/config/theme" screen="theme" method="PUT" />);
+    render(<ConfigForm path="/api/admin/config/footer" screen="footer" method="PUT" />);
     expect(await screen.findByDisplayValue("Shop")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     expect(await screen.findByText("Saved")).toBeTruthy();

@@ -49,17 +49,9 @@ export interface FieldSpec {
   options?: readonly string[];
 }
 
-export type FieldScreen = "theme" | "navigation" | "footer" | "page" | "blog" | "section" | "product-card" | "badge";
+export type FieldScreen = "navigation" | "footer" | "page" | "blog" | "section" | "product-card" | "badge";
 
 export const SCREEN_FIELDS: Readonly<Record<FieldScreen, readonly FieldSpec[]>> = {
-  theme: [
-    { key: "brandName", label: "Brand name", kind: "text", required: true },
-    { key: "primaryColor", label: "Primary colour", kind: "text", placeholder: "#0077b6" },
-    { key: "backgroundColor", label: "Background colour", kind: "text" },
-    { key: "inkColor", label: "Ink colour", kind: "text" },
-    { key: "radiusPx", label: "Corner radius (px)", kind: "number" },
-    { key: "fontFamily", label: "Font family", kind: "text" },
-  ],
   navigation: [
     { key: "brandLabel", label: "Brand label", kind: "text", required: true },
     { key: "items", label: "Links (JSON array)", kind: "textarea", help: "Each item: { label, href }" },
@@ -100,8 +92,8 @@ export const SCREEN_FIELDS: Readonly<Record<FieldScreen, readonly FieldSpec[]>> 
 };
 
 /**
- * Labels can be supplied by the storefront config (`theme.adminLabels`), so
- * an operator can rename admin chrome without a code change.
+ * Labels here describe CMS form fields only. Admin navigation labels stay
+ * static so merchant config cannot re-label the tool's own chrome.
  */
 export function resolveFields(
   screen: FieldScreen,

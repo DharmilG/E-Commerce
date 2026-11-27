@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Notice from "@/components/ui/Notice";
 import { bff, failureMessage } from "@/lib/http/browser";
 import type { AdminNavItem } from "@/lib/config/model";
@@ -11,12 +11,14 @@ export interface AdminShellProps {
   nav: readonly AdminNavItem[];
   userEmail: string;
   version: string;
-  themeVars: Record<string, string>;
   children: ReactNode;
 }
 
-/** Group-level island: owns active-link state and sign-out only. */
-export default function AdminShell({ nav, userEmail, version, themeVars, children }: AdminShellProps) {
+/**
+ * Group-level island: owns active-link state and sign-out only. Its paint is
+ * the static --adm-* chrome; no merchant config reaches this element's style.
+ */
+export default function AdminShell({ nav, userEmail, version, children }: AdminShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [signOutError, setSignOutError] = useState("");
@@ -32,7 +34,7 @@ export default function AdminShell({ nav, userEmail, version, themeVars, childre
   }
 
   return (
-    <div className="sf-shell" style={themeVars as CSSProperties} data-version={version}>
+    <div className="sf-shell" data-version={version}>
       <aside className="sf-shell__aside">
         <div className="sf-shell__brand">Storefront Admin</div>
         <nav className="sf-shell__nav" aria-label="Admin sections">
@@ -52,7 +54,7 @@ export default function AdminShell({ nav, userEmail, version, themeVars, childre
           })}
         </nav>
         <div className="mt-8 flex flex-col gap-2 text-sm">
-          <span className="text-[var(--sf-color-muted)]" title={userEmail}>{userEmail}</span>
+          <span className="text-[var(--adm-color-muted)]" title={userEmail}>{userEmail}</span>
           <button className="sf-btn" data-variant="secondary" data-size="sm" onClick={signOut}>
             Sign out
           </button>

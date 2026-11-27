@@ -6,8 +6,8 @@ import { describeFailure, IDLE_SAVE, phaseForResult } from "@/lib/ui/resource";
 describe("screen model and validation", () => {
   it("resolves screen descriptors and config-supplied labels", () => {
     expect(resolveScreen("theme").href).toBe("/theme");
-    const fields = resolveFields("theme", { brandName: "Shop name" });
-    expect(fields.find((field) => field.key === "brandName")?.label).toBe("Shop name");
+    const fields = resolveFields("footer", { tagline: "Footer tagline" });
+    expect(fields.find((field) => field.key === "tagline")?.label).toBe("Footer tagline");
   });
 
   it("reports required, numeric, select and JSON failures", () => {

@@ -1,49 +1,94 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_THEME_VARS,
-  resolveAdminNav,
+  ADMIN_NAV,
+  buildThemePayload,
+  isEmptyThemeConfig,
+  readThemeDraft,
   resolveDashboard,
   resolvePageKeys,
-  resolveThemeVars,
   safeColor,
+  validateThemeDraft,
   type StorefrontConfig,
 } from "@/lib/config/model";
 import { resolveSectionRows } from "@/lib/sections/model";
 
 const config: StorefrontConfig = {
-  version: "2.0.0",
-  theme: { primaryColor: "#abcdef", radiusPx: 99, status: "healthy" },
+  configVersion: "2.2.0",
+  revision: 7,
+  theme: { "--color-brand": "#abcdef", "--radius-card": 32, "--nb-bg": "#ffffff" },
+  palette: { brand: { brand: "#123456", brandWash: "" }, radii: { radiusCard: 12 } },
   navigation: [{ key: "theme", label: "Appearance" }, { pageKey: "about" }],
   footer: {},
   badges: [],
 };
 
 describe("config model", () => {
-  it("resolves theme vars with flat-over-nested precedence and clamped radius", () => {
-    const vars = resolveThemeVars(config.theme);
-    expect(vars["--sf-color-primary"]).toBe("#abcdef");
-    expect(vars["--sf-radius"]).toBe("32px");
-    expect(resolveThemeVars({ colors: { primary: "#111" } })["--sf-color-primary"]).toBe("#111");
-    expect(resolveThemeVars({})["--sf-color-primary"]).toBe(DEFAULT_THEME_VARS["--sf-color-primary"]);
+  it("reads the authored palette first and resolved vars only as a fallback", () => {
+    const draft = readThemeDraft(config);
+    expect(draft["palette.brand.brand"]).toBe("#123456");
+    expect(draft["palette.radii.radiusCard"]).toBe("12");
+    expect(draft["navbar.bg"]).toBe("#ffffff");
+    expect(draft["palette.brand.brandHover"]).toBe("");
+  });
+
+  it("builds nested theme groups and preserves the empty-string sentinel", () => {
+    const base = readThemeDraft(config);
+    const payload = buildThemePayload(
+      {
+        ...base,
+        "palette.brand.brand": "#000000",
+        "navbar.bg": "",
+        "palette.type.fsBody": "14",
+      },
+      base,
+    );
+    expect(payload).toMatchObject({
+      palette: { brand: { brand: "#000000" }, type: { fsBody: 14 } },
+      navbar: { bg: "" },
+    });
+    const brand = (payload.palette as Record<string, unknown>).brand as Record<string, unknown>;
+    expect(brand.brandWash).toBeUndefined();
+    const keys = Object.keys(payload);
+    expect(keys.every((key) => ["palette", "navbar", "filterRail", "drawer", "marquee", "grid", "productCard"].includes(key))).toBe(true);
+    expect(keys).not.toContain("primaryColor");
+    expect(keys).not.toContain("fontFamily");
+  });
+
+  it("validates nested values and reports field-keyed feedback", () => {
+    const errors = validateThemeDraft({
+      "palette.brand.brand": "url(evil)",
+      "palette.radii.radiusCard": "25",
+      "palette.type.fontSans": "Inter; background:url(evil)",
+      "palette.scrim.soft": "rgba(0, 0, 0, 0.4)",
+      "palette.brand.brandHover": "",
+    });
+    expect(Object.keys(errors).sort()).toEqual([
+      "palette.brand.brand",
+      "palette.radii.radiusCard",
+      "palette.type.fontSans",
+    ]);
+    expect(validateThemeDraft({})).toEqual({});
+  });
+
+  it("treats an absent palette and resolved map as empty", () => {
+    expect(isEmptyThemeConfig({ ...config, theme: {}, palette: {} })).toBe(true);
+    expect(isEmptyThemeConfig(config)).toBe(false);
   });
 
   it("rejects CSS injection in colour values", () => {
     expect(safeColor("#fff")).toBe("#fff");
     expect(safeColor("red; background:url(http://x)")).toBeNull();
-    expect(resolveThemeVars({ primaryColor: "url(http://x)" })["--sf-color-primary"]).toBe(
-      DEFAULT_THEME_VARS["--sf-color-primary"],
-    );
+    expect(safeColor("url(http://x)")).toBeNull();
   });
 
-  it("overrides admin nav labels but keeps the route structure", () => {
-    const nav = resolveAdminNav(config.navigation);
-    expect(nav.find((item) => item.key === "theme")?.label).toBe("Appearance");
-    expect(nav.some((item) => item.href === "/sections")).toBe(true);
+  it("keeps admin navigation labels static even when CMS labels disagree", () => {
+    expect(ADMIN_NAV.find((item) => item.key === "theme")?.label).toBe("Theme");
+    expect(ADMIN_NAV.some((item) => item.href === "/sections")).toBe(true);
   });
 
-  it("derives page keys and dashboard status", () => {
+  it("derives page keys and reports the string config version on the dashboard", () => {
     expect(resolvePageKeys(config)).toEqual(["theme", "about"]);
-    expect(resolveDashboard(config)).toMatchObject({ version: "2.0.0", status: "healthy" });
+    expect(resolveDashboard(config)).toMatchObject({ version: "2.2.0", status: "connected" });
   });
 
   it("builds preview links from the storefront origin", () => {

@@ -7,9 +7,9 @@ const blocks = [...css.matchAll(/\.sf-notice[^{]*\{([^}]*)\}/g)].map((match) => 
 
 describe("notice style contract", () => {
   it("paints tones through vars", () => {
-    expect(blocks).toMatch(/background:\s*var\(--sf-color-surface\)/);
-    expect(blocks).toMatch(/border-color:\s*var\(--sf-color-danger\)/);
-    expect(blocks).toMatch(/background:\s*var\(--sf-success-soft\)/);
+    expect(blocks).toMatch(/background:\s*var\(--adm-color-surface\)/);
+    expect(blocks).toMatch(/border-color:\s*var\(--adm-color-danger\)/);
+    expect(blocks).toMatch(/background:\s*var\(--adm-success-soft\)/);
   });
 
   it("has no motion hook on dead faces and no hex", () => {

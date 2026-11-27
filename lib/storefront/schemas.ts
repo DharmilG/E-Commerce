@@ -7,7 +7,7 @@
  */
 
 import { z } from "zod";
-import type { RouteKind } from "./allowlist";
+import type { Method, RouteKind } from "./allowlist";
 
 export const jsonRecordSchema = z.record(z.string(), z.unknown());
 
@@ -26,15 +26,55 @@ export const loginSchema = z.object({
   password: z.string().min(1),
 });
 
-export const storefrontConfigSchema = z
+/** Resolved CSS vars: concrete strings/numbers, never the empty sentinel. */
+export const resolvedThemeSchema = z.record(z.string(), z.union([z.string(), z.number()]));
+
+/**
+ * Contracts 2.2.0: `configVersion` is the semver-like shape version and
+ * `revision` is the numeric CMS revision. The deprecated numeric `version`
+ * alias is accepted for one release only; a string `version` is not an alias.
+ */
+const configEnvelopeSchema = z
   .object({
-    version: z.string(),
-    theme: jsonRecordSchema,
-    navigation: z.array(z.unknown()),
+    configVersion: z.string(),
+    revision: z.number().optional(),
+    version: z.number().optional(),
+    theme: resolvedThemeSchema,
+    palette: jsonRecordSchema.optional(),
+    navigation: z.union([z.array(z.unknown()), jsonRecordSchema]),
     footer: jsonRecordSchema,
     badges: z.array(z.unknown()),
   })
-  .passthrough();
+  .passthrough()
+  .superRefine((value, context) => {
+    if (value.revision === undefined && value.version === undefined) {
+      context.addIssue({ code: "custom", path: ["revision"], message: "revision is required" });
+    }
+  });
+
+export function normalizeNavigation(value: unknown): unknown[] {
+  if (Array.isArray(value)) return value;
+  const shared = value as { shared?: { links?: { items?: unknown } } };
+  const items = shared?.shared?.links?.items;
+  return Array.isArray(items) ? items : [];
+}
+
+export const storefrontConfigSchema = configEnvelopeSchema.transform((raw) => ({
+  ...raw,
+  revision: raw.revision !== undefined ? raw.revision : (raw.version as number),
+  navigation: normalizeNavigation(raw.navigation),
+}));
+
+/** Theme writes carry the contract version; only `theme` reaches the CMS. */
+export const themeWriteSchema = z
+  .object({ configVersion: z.string(), theme: jsonRecordSchema })
+  .strict();
+
+export function extractThemeWrite(body: unknown): { ok: true; configVersion: string; theme: Record<string, unknown> } | { ok: false } {
+  const parsed = themeWriteSchema.safeParse(body);
+  if (!parsed.success) return { ok: false };
+  return { ok: true, configVersion: parsed.data.configVersion, theme: parsed.data.theme };
+}
 
 export const entitySchema = z
   .object({
@@ -152,11 +192,11 @@ export function normalizeBadges(value: z.infer<typeof badgesResponseSchema>) {
 /** Writes report success through the status code; their body shape is opaque. */
 export const writeResponseSchema = z.unknown();
 
-export function schemaForKind(kind: RouteKind) {
+export function schemaForKind(kind: RouteKind, method?: Method) {
   switch (kind) {
     case "config":
-      return storefrontConfigSchema;
     case "config-theme":
+      return method === "PUT" ? writeResponseSchema : storefrontConfigSchema;
     case "config-navigation":
     case "config-footer":
     case "page":

@@ -36,8 +36,9 @@ writes via `Origin` / `Sec-Fetch-Site` checks.
 - `lib/*` — pure resolvers/zod schemas; only `lib/storefront/client.ts`,
   `lib/auth/session.ts` and `lib/config/client.ts` touch the network or
   framework request APIs.
-- `components/ui/*` — dumb props → JSX; paint in `.sf-*` CSS from config-driven
-  CSS custom properties, layout in Tailwind, state in `data-*` attributes.
+- `components/ui/*` — dumb props → JSX; paint in `.sf-*` CSS from the app's
+  own static `--adm-*` tokens, layout in Tailwind, state in `data-*`. Merchant
+  config never reaches admin chrome.
 - Islands call this origin only (`lib/http/browser.ts`). Route handlers forward
   to the storefront (`lib/storefront/client.ts`) with zod-validated responses.
 
@@ -62,8 +63,13 @@ Since the admin app is a different origin:
 
 ## Consumed storefront contract
 
-- `GET /api/config/storefront` → `{version, theme, navigation, footer, badges}`
-- `GET/PUT /api/admin/config/theme`, `/navigation`, `/footer`
+- `GET /api/config/storefront` → contracts 2.2.0
+  `{configVersion, revision, theme (resolved vars), palette?, navigation,
+  footer, badges}`; the deprecated numeric `version` alias maps to `revision`.
+- `GET /api/admin/config/theme` reads that public config endpoint;
+  `PUT /api/admin/config/theme` forwards `{configVersion, theme}` to
+  `/api/v1/cms/admin/settings/global` with only the nested `theme` groups.
+- `GET/PUT /api/admin/config/navigation`, `/footer`
 - `GET/POST/PATCH/DELETE /api/admin/sections`, plus `POST .../sections/reorder`
   and `POST .../sections/:id/clone` when supported (404 is shown explicitly as
   “not supported by this CMS”)
@@ -81,7 +87,8 @@ defaulted.
 
 ## Screens (v1)
 
-Sign-in · dashboard (config version + status + links) · theme · navigation ·
+Sign-in · dashboard (string config version + status + links) · theme (nested
+palette and component groups from contracts 2.2.0) · navigation ·
 footer · sections (create/edit/reorder/clone/publish/delete + preview link) ·
 pages list · page settings · blogs · catalog (badges + product-card settings) ·
 orders list · order detail.

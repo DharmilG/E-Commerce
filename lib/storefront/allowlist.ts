@@ -29,6 +29,26 @@ export interface AdminRoute {
   methods: readonly Method[];
 }
 
+/**
+ * Explicit upstream paths for the theme screen. Both are reached through the
+ * storefront origin with the copied HttpOnly pair; an unreviewed CMS path can
+ * never enter the browser or the generic proxy by accident.
+ */
+export const THEME_READ_PATH = "/api/config/storefront";
+export const THEME_WRITE_PATH = "/api/v1/cms/admin/settings/global";
+
+export const EXPLICIT_UPSTREAM_PATHS: Readonly<Record<string, Method[]>> = {
+  [THEME_READ_PATH]: ["GET"],
+  [THEME_WRITE_PATH]: ["PUT"],
+};
+
+/** Null means "forward the admin-bff path unchanged" (the other screens). */
+export function upstreamPathFor(kind: RouteKind, method: Method): string | null {
+  if (kind === "config" || (kind === "config-theme" && method === "GET")) return THEME_READ_PATH;
+  if (kind === "config-theme" && method !== "GET") return THEME_WRITE_PATH;
+  return null;
+}
+
 export const ADMIN_ROUTES: readonly AdminRoute[] = [
   { kind: "config", pattern: /^\/api\/config\/storefront$/, methods: ["GET"] },
   { kind: "config-theme", pattern: /^\/api\/admin\/config\/theme$/, methods: ["GET", "PUT"] },
@@ -72,4 +92,9 @@ export function resolveAdminRoute(pathname: string): ResolvedAdminRoute | null {
 
 export function allowsMethod(route: ResolvedAdminRoute, method: Method): boolean {
   return route.methods.some((allowed) => allowed === method);
+}
+
+export function allowsExplicitUpstream(path: string, method: Method): boolean {
+  const methods = EXPLICIT_UPSTREAM_PATHS[path];
+  return methods !== undefined && methods.some((allowed) => allowed === method);
 }
