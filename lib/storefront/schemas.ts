@@ -76,6 +76,114 @@ export function extractThemeWrite(body: unknown): { ok: true; configVersion: str
   return { ok: true, configVersion: parsed.data.configVersion, theme: parsed.data.theme };
 }
 
+/** Contracts 2.2.0 navigation href: protocol-relative and script URLs fail. */
+export const navHrefSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(2048)
+  .refine(
+    (value) =>
+      (value.startsWith("/") && !value.startsWith("//")) ||
+      /^https?:\/\//i.test(value),
+    "href must be an internal path or an http(s) URL",
+  );
+
+export const navBadgeSchema = z.object({ text: z.string().min(1).max(24) }).strict();
+
+export const megaMenuLinkItemSchema = z
+  .object({
+    label: z.string().min(1).max(64),
+    href: navHrefSchema,
+    description: z.string().max(200).optional(),
+    badge: navBadgeSchema.optional(),
+  })
+  .strict();
+
+export const navImageRefSchema = z
+  .string()
+  .min(1)
+  .max(2048)
+  .refine((value) => !/^\s*(?:javascript|data):/i.test(value), "must be a media key or URL");
+
+export const megaMenuPromoSchema = z
+  .object({
+    title: z.string().min(1).max(80),
+    href: navHrefSchema,
+    description: z.string().max(200).optional(),
+    imageUrl: z.union([navImageRefSchema, z.literal("")]).optional(),
+    badge: navBadgeSchema.optional(),
+  })
+  .strict();
+
+export const megaMenuGroupSchema = z
+  .object({
+    title: z.string().min(1).max(64),
+    items: z.array(megaMenuLinkItemSchema).min(1).max(12),
+    columns: z.number().int().min(1).max(4).optional(),
+    promo: megaMenuPromoSchema.optional(),
+  })
+  .strict();
+
+export type MegaMenuLinkItemPayload = z.infer<typeof megaMenuLinkItemSchema>;
+export type MegaMenuPromoPayload = z.infer<typeof megaMenuPromoSchema>;
+export type MegaMenuGroupPayload = z.infer<typeof megaMenuGroupSchema>;
+
+/**
+ * Groups are strict because the CMS PUT pipe is strict; the enclosing
+ * levels stay pass-through so nav fields this UI does not render survive a
+ * write-back. Rejected: mirroring the CMS's fully strict envelope — one new
+ * CMS field would turn every admin read into a contract mismatch.
+ */
+export const navSettingsSchema = z
+  .object({
+    shared: z
+      .object({
+        links: z
+          .object({
+            items: z
+              .array(
+                z
+                  .object({
+                    kind: z.enum(["category", "custom"]).optional(),
+                    label: z.string().optional(),
+                    href: z.string().optional(),
+                    groups: z.array(megaMenuGroupSchema).max(6).optional(),
+                  })
+                  .passthrough(),
+              )
+              .optional(),
+          })
+          .passthrough()
+          .optional(),
+      })
+      .passthrough()
+      .optional(),
+  })
+  .passthrough();
+
+export type NavSettingsDocument = z.infer<typeof navSettingsSchema>;
+
+export const navigationResponseSchema = z
+  .object({
+    navbar: navSettingsSchema,
+    version: z.number().int().nonnegative(),
+    configured: z.boolean().optional(),
+  })
+  .passthrough();
+
+export function extractNavigationWrite(
+  body: unknown,
+): { ok: true; document: NavSettingsDocument } | { ok: false; message: string } {
+  const parsed = navSettingsSchema.safeParse(body);
+  if (!parsed.success) {
+    const first = parsed.error.issues[0];
+    const where = first !== undefined ? first.path.join(".") || "body" : "body";
+    return { ok: false, message: `${where}: ${first?.message ?? "invalid navigation document"}` };
+  }
+  return { ok: true, document: parsed.data };
+}
+
 export const entitySchema = z
   .object({
     id: z.string().optional(),
@@ -198,6 +306,7 @@ export function schemaForKind(kind: RouteKind, method?: Method) {
     case "config-theme":
       return method === "PUT" ? writeResponseSchema : storefrontConfigSchema;
     case "config-navigation":
+      return navigationResponseSchema;
     case "config-footer":
     case "page":
     case "product-card":

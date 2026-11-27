@@ -20,7 +20,7 @@ import {
 } from "@/lib/storefront/allowlist";
 import { callStorefront } from "@/lib/storefront/client";
 import { authCookieHeader, isSecureProxyRequest } from "@/lib/storefront/cookies";
-import { extractThemeWrite, schemaForKind } from "@/lib/storefront/schemas";
+import { extractNavigationWrite, extractThemeWrite, schemaForKind } from "@/lib/storefront/schemas";
 
 interface RouteContext {
   params: Promise<{ path: string[] }>;
@@ -58,6 +58,14 @@ async function handle(request: NextRequest, context: RouteContext, method: Metho
         return jsonFailure(failure(400, "VALIDATION_FAILED", "Expected { configVersion, theme }"));
       }
       body = write.theme;
+    } else if (route.kind === "config-navigation") {
+      // Mega-menu groups are validated here too: a hand-crafted PUT must not
+      // reach the storefront (and its CMS pipe) with an unsafe href.
+      const write = extractNavigationWrite(parsed.value);
+      if (!write.ok) {
+        return jsonFailure(failure(400, "VALIDATION_FAILED", write.message));
+      }
+      body = write.document;
     } else {
       body = parsed.value;
     }

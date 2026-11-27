@@ -156,6 +156,20 @@ body {
   background: var(--adm-color-surface);
 }
 
+/* Navigation editor: layout via utilities, all paint via admin tokens. */
+.sf-nav-editor { color: var(--adm-color-ink); }
+.sf-nav-group { border: 1px solid var(--adm-color-border); }
+.sf-nav-group[data-promo="true"] { border-color: var(--adm-color-primary); }
+.sf-nav-group[data-invalid="true"] { border-color: var(--adm-color-danger); }
+.sf-nav-item {
+  padding: 12px;
+  border: 1px solid var(--adm-color-border);
+  border-radius: var(--adm-radius);
+  background: var(--adm-color-surface);
+}
+.sf-nav-item:focus-within { border-color: var(--adm-color-primary); }
+.sf-nav-item[data-invalid="true"] { border-color: var(--adm-color-danger); }
+
 @media (max-width: 760px) {
   .sf-shell { grid-template-columns: minmax(0, 1fr); }
   .sf-shell__aside { border-right: 0; border-bottom: 1px solid var(--adm-color-border); }

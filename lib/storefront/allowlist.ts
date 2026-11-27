@@ -37,15 +37,25 @@ export interface AdminRoute {
 export const THEME_READ_PATH = "/api/config/storefront";
 export const THEME_WRITE_PATH = "/api/v1/cms/admin/settings/global";
 
+/**
+ * Navigation stays on the storefront BFF route for both verbs. Its upstream is
+ * an allowlisted admin endpoint, never a CMS URL — the browser and this proxy
+ * must not learn a service path. Rejected: a `/api/v1/cms/navigation` mapping,
+ * which would bypass the storefront's admin guard.
+ */
+export const NAVIGATION_PATH = "/api/admin/config/navigation";
+
 export const EXPLICIT_UPSTREAM_PATHS: Readonly<Record<string, Method[]>> = {
   [THEME_READ_PATH]: ["GET"],
   [THEME_WRITE_PATH]: ["PUT"],
+  [NAVIGATION_PATH]: ["GET", "PUT"],
 };
 
 /** Null means "forward the admin-bff path unchanged" (the other screens). */
 export function upstreamPathFor(kind: RouteKind, method: Method): string | null {
   if (kind === "config" || (kind === "config-theme" && method === "GET")) return THEME_READ_PATH;
   if (kind === "config-theme" && method !== "GET") return THEME_WRITE_PATH;
+  if (kind === "config-navigation") return NAVIGATION_PATH;
   return null;
 }
 
