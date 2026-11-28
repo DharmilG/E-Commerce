@@ -2,20 +2,20 @@
   "version": 2,
   "updatedAt": "2026-11-29",
   "summary": {
-    "total": 221,
-    "done": 220,
+    "total": 223,
+    "done": 222,
     "in_progress": 0,
     "backlog": 1,
     "byRepo": {
       "storefront-ui": {
-        "total": 98,
-        "done": 98,
+        "total": 99,
+        "done": 99,
         "in_progress": 0,
         "backlog": 0
       },
       "admin-app": {
-        "total": 8,
-        "done": 8,
+        "total": 9,
+        "done": 9,
         "in_progress": 0,
         "backlog": 0
       },
@@ -3050,6 +3050,33 @@
             "taskQueues": [],
             "doesNotUseKafka": "UI/config metadata only; no service transport."
           }
+        },
+        {
+          "id": "sf-098",
+          "title": "storefront: admin BFF writes target real CMS/catalog admin endpoints",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-29",
+          "finished": "2026-11-29",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "sf-077"
+          ],
+          "log": "TASKS/done/sf-098-admin-write-paths.md",
+          "key_decisions": [
+            "The storefront /api/admin/* BFF adapts verbs and forwards to CMS/catalog admin endpoints. Reason: the admin must never learn service paths or bypass the admin guard. Rejected: pointing admin forms directly at cms-svc.",
+            "Product card settings reuse the existing catalog PATCH /products/:id with { cardSettings }. Reason: card_settings already exists on the product row; no new catalog endpoint or migration. Rejected: a new /card-settings controller."
+          ],
+          "acceptance": [
+            "Navigation, footer, sections, pages, blogs, badges and card-settings forward to valid upstream paths/methods.",
+            "Sections reorder and clone storefront routes exist.",
+            "pnpm test (1694), tsc --noEmit and next build --webpack are green."
+          ],
+          "verified": true,
+          "follow_ups": []
         }
       ],
       "messaging": {
@@ -3350,6 +3377,34 @@
             "pnpm lint: 0 errors, 0 warnings.",
             "pnpm test: 123 tests pass across 32 files.",
             "pnpm typecheck: clean."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "adm-009",
+          "title": "admin-app: align CMS forms and BFF response schemas with contracts",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-29",
+          "finished": "2026-11-29",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "adm-006"
+          ],
+          "log": "TASKS/done/adm-009-write-path-alignment.md",
+          "key_decisions": [
+            "Form field names now match @ecom/contracts (section key/isActive/sortOrder, page seo/isActive, blog status/content/categoryId, full footer). Reason: strict CMS pipes reject the old names. Rejected: loosening contracts.",
+            "Write responses use an opaque schema; badges accept catalog's { data } envelope. Reason: writes return created entities, not read envelopes. Rejected: asserting read schemas on writes.",
+            "DELETE requires no JSON body. Reason: the admin delete action legitimately sends none. Rejected: sending an empty object that upstream would reject."
+          ],
+          "acceptance": [
+            "Live: footer PUT 200, navigation PUT 200, section PATCH isActive 200, blog POST/PATCH/DELETE, badges GET 200.",
+            "No empty select options in the section editor (14 section types).",
+            "pnpm test (123), pnpm lint (0 warnings) and pnpm typecheck are green."
           ],
           "verified": true,
           "follow_ups": []
