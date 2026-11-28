@@ -5,7 +5,7 @@ import { forwardAdmin } from "@/lib/admin/proxy";
 import { forbidden, readJson, sameOrigin, toResponse } from "@/lib/bff/handler";
 
 type Ctx = { params: Promise<{ id: string }> };
-const PATH = "/api/v1/cms/sections/";
+const PATH = "/api/v1/cms/admin/sections/";
 
 export async function PATCH(request: NextRequest, { params }: Ctx): Promise<NextResponse> {
   if (!sameOrigin(request)) return forbidden();

@@ -4,7 +4,7 @@ import { requireAdmin, previewTokenFrom } from "@/lib/admin/guard";
 import { forwardAdmin } from "@/lib/admin/proxy";
 import { forbidden, readJson, sameOrigin, toResponse } from "@/lib/bff/handler";
 
-const PATH = "/api/v1/cms/sections";
+const PATH = "/api/v1/cms/admin/sections";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const { identity, error } = await requireAdmin(request);

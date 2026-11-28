@@ -4,13 +4,14 @@ import { requireAdmin, previewTokenFrom } from "@/lib/admin/guard";
 import { forwardAdmin } from "@/lib/admin/proxy";
 import { forbidden, readJson, sameOrigin, toResponse } from "@/lib/bff/handler";
 
-const PATH = "/api/v1/cms/blogs";
+const READ_PATH = "/api/v1/cms/admin/blogs";
+const WRITE_PATH = "/api/v1/cms/admin/blogs";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const { identity, error } = await requireAdmin(request);
   if (error !== null) return error;
   return toResponse(await forwardAdmin(request, {
-    service: "cms", path: PATH, identity, previewToken: previewTokenFrom(request),
+    service: "cms", path: READ_PATH, identity, previewToken: previewTokenFrom(request),
   }));
 }
 
@@ -19,6 +20,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const { identity, error } = await requireAdmin(request);
   if (error !== null) return error;
   return toResponse(await forwardAdmin(request, {
-    service: "cms", path: PATH, method: "POST", body: await readJson(request), identity,
+    service: "cms", path: WRITE_PATH, method: "POST", body: await readJson(request), identity,
   }), { status: 201 });
 }
