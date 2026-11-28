@@ -2,8 +2,8 @@
   "version": 2,
   "updatedAt": "2026-11-29",
   "summary": {
-    "total": 230,
-    "done": 225,
+    "total": 236,
+    "done": 231,
     "in_progress": 0,
     "backlog": 5,
     "byRepo": {
@@ -14,8 +14,8 @@
         "backlog": 0
       },
       "admin-app": {
-        "total": 12,
-        "done": 11,
+        "total": 17,
+        "done": 16,
         "in_progress": 0,
         "backlog": 1
       },
@@ -92,8 +92,8 @@
         "backlog": 2
       },
       "Documentation": {
-        "total": 11,
-        "done": 11,
+        "total": 12,
+        "done": 12,
         "in_progress": 0,
         "backlog": 0
       }
@@ -3488,6 +3488,129 @@
             "Alerts surface failed payments, webhook failures and DLQ depth."
           ],
           "verified": false,
+          "follow_ups": []
+        },
+        {
+          "id": "adm-013",
+          "title": "admin: vendor remaining shadcn primitives for Theme Studio",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-29",
+          "finished": "2026-11-29",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "adm-010"
+          ],
+          "log": "TASKS/done/adm-013-theme-shadcn-primitives.md",
+          "key_decisions": [
+            "Vendor the controls the studio needs, not the whole library. Reason: keep the self-host footprint bounded. Rejected: installing every shadcn component."
+          ],
+          "acceptance": [
+            "Button, Input, Label, Switch, Slider, Select, Accordion, Tooltip, ScrollArea exist with tests.",
+            "Storefront has none of these dependencies."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "adm-014",
+          "title": "admin: pure theme studio model and contrast mapping",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-29",
+          "finished": "2026-11-29",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "adm-013"
+          ],
+          "log": "TASKS/done/adm-014-theme-studio-model.md",
+          "key_decisions": [
+            "Derive presentation metadata without changing THEME_FIELD_GROUPS keys. Reason: preserve payload and BFF semantics. Rejected: redefining the field model."
+          ],
+          "acceptance": [
+            "controlFor, groupsForTab, changedKeys and contrastRatio are unit tested.",
+            "buildThemePayload and readThemeDraft are unchanged."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "adm-015",
+          "title": "admin: Theme Studio composite controls",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-29",
+          "finished": "2026-11-29",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "adm-014"
+          ],
+          "log": "TASKS/done/adm-015-theme-composites.md",
+          "key_decisions": [
+            "Build TokenRow, ScaleSlider and ContrastBadge from scratch. Reason: shadcn has no equivalent. Rejected: forcing a generic field component."
+          ],
+          "acceptance": [
+            "Controlled props only; state exposed via data-token/data-changed/data-inherited."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "adm-016",
+          "title": "admin: rebuild ThemeEditor as ThemeStudio",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-29",
+          "finished": "2026-11-29",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "adm-015"
+          ],
+          "log": "TASKS/done/adm-016-theme-studio-rebuild.md",
+          "key_decisions": [
+            "Tabs plus collapsible group cards. Reason: ~90 fields cannot be a flat grid. Rejected: one long scrolling page."
+          ],
+          "acceptance": [
+            "Four tabs, search, changed-only filter, inherit/reset/revert/save, JSON tab, contrast badges.",
+            "All theme editor contract tests pass."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "adm-017",
+          "title": "admin: sticky live preview for Theme Studio",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-29",
+          "finished": "2026-11-29",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "adm-016"
+          ],
+          "log": "TASKS/done/adm-017-theme-preview-integration.md",
+          "key_decisions": [
+            "Reuse PreviewSurface and buildThemePayload rather than a new bridge. Reason: existing contract patch works. Rejected: a second preview implementation."
+          ],
+          "acceptance": [
+            "Editing a token repaints the preview frame; published visitors see no change until save."
+          ],
+          "verified": true,
           "follow_ups": []
         }
       ],
@@ -8633,6 +8756,30 @@
           ],
           "acceptance": [
             "README and design-system admin doc match the shipped dashboard."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "doc-012",
+          "title": "docs: Theme Studio design and component index",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-29",
+          "finished": "2026-11-29",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "doc-011"
+          ],
+          "log": "TASKS/done/doc-012-theme-studio-design.md",
+          "key_decisions": [
+            "Record the tab structure, composites and unchanged write path. Reason: docs-first pattern."
+          ],
+          "acceptance": [
+            "README and components/README.md match the shipped Theme Studio."
           ],
           "verified": true,
           "follow_ups": []
