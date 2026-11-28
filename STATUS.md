@@ -2,7 +2,7 @@
 
 > Scope: human-readable mirror of `tasks.json`. `tasks.json` is canonical.
 > Status: Active | Date: 2026-11-24
-> Counts: **218 total = 217 done + 0 in-progress + 1 backlog**
+> Counts: **221 total = 220 done + 0 in-progress + 1 backlog**
 > Truth rule: “core complete” is **not** “feature complete”. Every actionable
 > pending item has a task ID in `tasks.json`; named debt may stay untracked
 > until specified, and deliberate debt may stay untracked by decision. No
@@ -187,7 +187,7 @@ worker without touching the API.
 | `import-svc` | 3 | 3 | 0 | 0 | — (queue empty) |
 | `ecom-infra` | 15 | 14 | 0 | 1 | inf-010 |
 | `Documentation` | 10 | 10 | 0 | 0 | — (queue empty) |
-| `admin-app` | 5 | 5 | 0 | 0 | — (queue empty) |
+| `admin-app` | 8 | 8 | 0 | 0 | — (queue empty) |
 
 > Historical note: counts are tracker entries, not historical slices. `auth-svc`
 > `au-001` and `search-svc` slices 0–6 are recorded in repo notes, not as

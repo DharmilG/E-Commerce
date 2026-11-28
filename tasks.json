@@ -1,9 +1,9 @@
 {
   "version": 2,
-  "updatedAt": "2026-11-26",
+  "updatedAt": "2026-11-29",
   "summary": {
-    "total": 218,
-    "done": 217,
+    "total": 221,
+    "done": 220,
     "in_progress": 0,
     "backlog": 1,
     "byRepo": {
@@ -14,8 +14,8 @@
         "backlog": 0
       },
       "admin-app": {
-        "total": 5,
-        "done": 5,
+        "total": 8,
+        "done": 8,
         "in_progress": 0,
         "backlog": 0
       },
@@ -3270,6 +3270,89 @@
             "taskQueues": [],
             "doesNotUseKafka": "UI/config metadata only; no service transport."
           }
+        },
+        {
+          "id": "adm-006",
+          "title": "admin-app: shadcn neutral tokens replace legacy chrome tokens",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-29",
+          "finished": "2026-11-29",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "adm-005"
+          ],
+          "log": "TASKS/done/adm-006-shadcn-neutral-tokens.md",
+          "key_decisions": [
+            "Use shadcn's `neutral` token block verbatim as the single source of truth for admin chrome. Reason: exact monochrome palette, radii and gutters with no duplicate vocabulary. Rejected: an alias layer keeping both --adm-* and shadcn names.",
+            "Omit `@import \"shadcn/tailwind.css\"`; copy only the token and `@theme inline` blocks. Reason: no new dependencies, preserving the lean self-hosting footprint. Rejected: installing the shadcn package."
+          ],
+          "acceptance": [
+            "No legacy admin-prefixed or merchant-prefixed custom property remains in admin source.",
+            "`--radius` is 0.625rem with the derived sm/md/lg/xl scale.",
+            "All paint resolves through tokens; style-contract tests pass.",
+            "pnpm test, pnpm lint and pnpm typecheck are green."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "adm-007",
+          "title": "admin-app: admin-only dark mode toggle",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-29",
+          "finished": "2026-11-29",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "adm-006"
+          ],
+          "log": "TASKS/done/adm-007-admin-dark-mode.md",
+          "key_decisions": [
+            "Scope dark mode to the admin document only via a `.dark` class on <html>. Reason: the storefront has its own merchant theme axis. Rejected: a shared dark mode across both apps.",
+            "Use `useSyncExternalStore` to read the DOM class. Reason: no setState-in-effect warning and no hydration mismatch. Rejected: reading the class in an effect.",
+            "Keep the dark sidebar active state near-white instead of shadcn's default blue. Reason: the user asked for a near-black/white palette."
+          ],
+          "acceptance": [
+            "The sidebar toggle switches between near-black and near-white chrome.",
+            "Storefront tokens are unaffected by the toggle.",
+            "pnpm lint reports zero warnings."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "adm-008",
+          "title": "admin-app: component lint contracts and effect-warning cleanup",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-29",
+          "finished": "2026-11-29",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "adm-006"
+          ],
+          "log": "TASKS/done/adm-008-lint-contracts.md",
+          "key_decisions": [
+            "Fix the `set-state-in-effect` warning in `useAdminResource` by settling the mount request in a `.then` callback with cancellation. Reason: removes cascading renders rather than suppressing the rule. Rejected: an eslint-disable comment.",
+            "Update all admin style-contract tests to assert shadcn token names and forbid duplicate token definitions."
+          ],
+          "acceptance": [
+            "pnpm lint: 0 errors, 0 warnings.",
+            "pnpm test: 123 tests pass across 32 files.",
+            "pnpm typecheck: clean."
+          ],
+          "verified": true,
+          "follow_ups": []
         }
       ],
       "messaging": {
