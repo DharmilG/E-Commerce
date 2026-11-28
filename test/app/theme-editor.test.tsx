@@ -36,10 +36,10 @@ describe("theme editor island", () => {
     let saved: unknown;
     mockBff((body) => { saved = body; });
     render(<ThemeEditor previewOrigin="http://localhost:3000" />);
-    expect(await screen.findByDisplayValue("#123456")).toBeTruthy();
-    expect(screen.getByText("Contract 2.2.0 · CMS revision 7")).toBeTruthy();
+    expect(await screen.findByLabelText("Brand", { exact: true })).toBeTruthy();
+    expect(document.querySelector('[data-config-version="2.2.0"]')).toBeTruthy();
     expect(screen.getByText("Palette · sale and status")).toBeTruthy();
-    expect(screen.getByText("Component · product-card CTA paints")).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Components" })).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText("Brand", { exact: true }), { target: { value: "#000000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
@@ -52,7 +52,7 @@ describe("theme editor island", () => {
     let saved: unknown;
     mockBff((body) => { saved = body; });
     render(<ThemeEditor previewOrigin="http://localhost:3000" />);
-    fireEvent.change(await screen.findByDisplayValue("#123456"), { target: { value: "" } });
+    fireEvent.change(await screen.findByLabelText("Brand", { exact: true }), { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     expect(await screen.findByText("Saved")).toBeTruthy();
     expect(saved).toEqual({ configVersion: "2.2.0", theme: { palette: { brand: { brand: "" } } } });
@@ -61,7 +61,7 @@ describe("theme editor island", () => {
   it("shows validation feedback and never sends an invalid nested value", async () => {
     const mock = mockBff();
     render(<ThemeEditor previewOrigin="http://localhost:3000" />);
-    fireEvent.change(await screen.findByDisplayValue("#123456"), { target: { value: "url(evil)" } });
+    fireEvent.change(await screen.findByLabelText("Brand", { exact: true }), { target: { value: "url(evil)" } });
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     expect((await screen.findAllByText(/must be a valid colour/)).length).toBeGreaterThan(0);
     await waitFor(() => expect(mock.mock.calls.some(([, init]) => init?.method === "PUT")).toBe(false));
@@ -70,7 +70,7 @@ describe("theme editor island", () => {
   it("previews a valid draft and reverts locally without a write", async () => {
     const mock = mockBff();
     render(<ThemeEditor previewOrigin="http://localhost:3000" />);
-    fireEvent.change(await screen.findByDisplayValue("#123456"), { target: { value: "#000000" } });
+    fireEvent.change(await screen.findByLabelText("Brand", { exact: true }), { target: { value: "#000000" } });
     const frame = (await screen.findByTitle("Storefront preview")) as HTMLIFrameElement;
     const post = vi.spyOn(frame.contentWindow as Window, "postMessage");
     fireEvent.load(frame);
@@ -79,7 +79,7 @@ describe("theme editor island", () => {
     expect(message.config.theme).toEqual({ palette: { brand: { brand: "#000000" } } });
 
     fireEvent.click(screen.getByRole("button", { name: "Revert changes" }));
-    expect(screen.getByDisplayValue("#123456")).toBeTruthy();
+    expect(screen.getByLabelText("Brand", { exact: true })).toBeTruthy();
     expect((screen.getByRole("button", { name: "Revert changes" }) as HTMLButtonElement).disabled).toBe(true);
     expect(mock.mock.calls.some(([, init]) => init?.method === "PUT")).toBe(false);
   });

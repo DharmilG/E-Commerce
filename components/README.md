@@ -55,7 +55,8 @@ tests live in `test/components` and `test/lib`.
 ## Vendored shadcn primitives (`components/shadcn/*`)
 
 1. **Purpose** — real shadcn v4 component source for the admin dashboard:
-   Card, Badge, Tabs, Table, Skeleton, Separator and Progress.
+   Card, Badge, Tabs, Table, Skeleton, Separator, Progress, Button, Input,
+   Label, Switch, Slider, Select, Accordion, Tooltip and ScrollArea.
 2. **Props** — standard shadcn props plus `className`; `cn` in
    `lib/shadcn/utils.ts` merges classes with `tailwind-merge`.
 3. **Resolver** — `badgeVariants` (cva) owns Badge variants; other primitives
@@ -65,3 +66,15 @@ tests live in `test/components` and `test/lib`.
    Radix backs Tabs, Separator and Progress; state stays in `data-*`.
 5. **Tests** — style contracts in `test/components/*`; dashboard model tests in
    `test/lib/dashboard-model.test.ts`. Storefront imports none of this.
+
+## Theme composites (`components/theme/*`)
+
+1. **Purpose** — `TokenRow` (swatch + validated text + inherit + changed),
+   `ScaleSlider` (slider + numeric readout + sample), `ContrastBadge` (pure
+   WCAG ratio). shadcn has no equivalent, so they are built from scratch.
+2. **Props** — controlled values only; state lives in the ThemeStudio island.
+3. **Resolver** — `lib/theme/studio.ts` derives controls, tab groups, changes
+   and contrast without changing `THEME_FIELD_GROUPS` keys.
+4. **CSS** — Tailwind utilities over the shadcn neutral tokens; `data-token`,
+   `data-changed` and `data-inherited` expose state.
+5. **Tests** — `test/lib/theme-studio.test.ts` and the theme editor contract tests.

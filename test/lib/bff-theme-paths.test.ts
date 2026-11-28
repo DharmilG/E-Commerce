@@ -12,7 +12,7 @@ import {
 const root = process.cwd();
 const proxy = readFileSync(join(root, "app", "api", "admin", "[...path]", "route.ts"), "utf8");
 const browser = readFileSync(join(root, "lib", "http", "browser.ts"), "utf8");
-const editor = readFileSync(join(root, "app", "(admin)", "theme", "_components", "ThemeEditor.tsx"), "utf8");
+const studio = readFileSync(join(root, "app", "(admin)", "theme", "_components", "ThemeStudio.tsx"), "utf8");
 
 describe("theme BFF paths", () => {
   it("maps theme reads to the public versioned config endpoint", () => {
@@ -41,7 +41,7 @@ describe("theme BFF paths", () => {
     expect(proxy).toMatch(/callStorefront/);
     expect(proxy).toMatch(/upstreamPathFor/);
     expect(browser).not.toMatch(/sf_at|sf_rt|Authorization|https?:\/\//);
-    expect(editor).toMatch(/\/api\/admin\/config\/theme/);
-    expect(editor).not.toMatch(/v1\/cms|STOREFRONT_ORIGIN|callStorefront/);
+    expect(studio).toMatch(/\/api\/admin\/config\/theme/);
+    expect(studio).not.toMatch(/v1\/cms|STOREFRONT_ORIGIN|callStorefront/);
   });
 });

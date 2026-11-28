@@ -132,3 +132,13 @@ route structure is admin chrome and stays local.
   `${STOREFRONT_ORIGIN}/?section=<id>` (`lib/sections/model.ts`).
 - Badge settings are read-only in v1 because only `GET /api/admin/badges` is in
   the contract.
+
+### Theme Studio
+
+`app/(admin)/theme/_components/ThemeStudio.tsx` replaces the flat token form
+with four tabs (Palette, Shape & type, Components, Advanced), collapsible token
+groups, swatch + validated text controls, inherit switches, changed-only
+filtering, search, raw JSON import/export and WCAG contrast badges. Field keys
+still come from `THEME_FIELD_GROUPS`; preview patches reuse the existing
+`buildThemePayload` so the BFF write path is unchanged. The preview pane is
+sticky on desktop.

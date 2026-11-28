@@ -1,9 +1,16 @@
 export { cn } from "@/lib/shadcn/utils";
 export { Badge, badgeVariants, type BadgeProps } from "./badge";
-export {
-  Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter,
-} from "./card";
+export { Button, buttonVariants, type ButtonProps } from "./button";
+export { Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter } from "./card";
+export { Input } from "./input";
+export { Label } from "./label";
+export { Switch } from "./switch";
+export { Slider } from "./slider";
 export { Tabs, TabsList, TabsTrigger, TabsContent } from "./tabs";
+export { Select, SelectValue, SelectTrigger, SelectContent, SelectItem } from "./select";
+export { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "./accordion";
+export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "./tooltip";
+export { ScrollArea } from "./scroll-area";
 export { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption } from "./table";
 export { Skeleton } from "./skeleton";
 export { Separator } from "./separator";
