@@ -50,3 +50,18 @@ tests live in `test/components` and `test/lib`.
 4. **CSS** â€” `.sf-rows__*` paints through tokens; `data-count`/`data-row-id`
    are the state hooks.
 5. **Tests** â€” `rows.test.tsx`, `rows-resolver.test.ts`, `rows-style.test.ts`.
+
+
+## Vendored shadcn primitives (`components/shadcn/*`)
+
+1. **Purpose** — real shadcn v4 component source for the admin dashboard:
+   Card, Badge, Tabs, Table, Skeleton, Separator and Progress.
+2. **Props** — standard shadcn props plus `className`; `cn` in
+   `lib/shadcn/utils.ts` merges classes with `tailwind-merge`.
+3. **Resolver** — `badgeVariants` (cva) owns Badge variants; other primitives
+   are resolver-free by design.
+4. **CSS** — Tailwind utilities mapped to the shadcn neutral token block in
+   `app/globals.css`; `data-slot` marks parts; no hex literals in components.
+   Radix backs Tabs, Separator and Progress; state stays in `data-*`.
+5. **Tests** — style contracts in `test/components/*`; dashboard model tests in
+   `test/lib/dashboard-model.test.ts`. Storefront imports none of this.

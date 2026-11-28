@@ -36,6 +36,13 @@ writes via `Origin` / `Sec-Fetch-Site` checks.
 - `lib/*` — pure resolvers/zod schemas; only `lib/storefront/client.ts`,
   `lib/auth/session.ts` and `lib/config/client.ts` touch the network or
   framework request APIs.
+- `components/shadcn/*` — vendored shadcn v4 primitives (Card, Badge, Tabs,
+  Table, Skeleton, Separator, Progress) with `cn` in `lib/shadcn/utils.ts`.
+  Admin-only: the storefront has none of these dependencies. Inter Variable is
+  bundled locally through `@fontsource-variable/inter`.
+- `app/(admin)/_components/DashboardView.tsx` — Shopify-style dashboard shell;
+  values come from `lib/dashboard/model.ts` and are explicitly labelled demo
+  until the analytics read APIs land.
 - `components/ui/*` — dumb props → JSX; paint in `.sf-*` CSS from the app's
   own static shadcn `neutral` tokens (`--background`, `--foreground`, `--primary`,
   `--border`, `--radius`, …), layout in Tailwind, state in `data-*`. Merchant
