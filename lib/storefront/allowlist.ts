@@ -80,7 +80,7 @@ export const ADMIN_ROUTES: readonly AdminRoute[] = [
   { kind: "sections-reorder", pattern: /^\/api\/admin\/sections\/reorder$/, methods: ["POST"] },
   { kind: "sections-clone", pattern: /^\/api\/admin\/sections\/([^/]+)\/clone$/, methods: ["POST"] },
   { kind: "section", pattern: /^\/api\/admin\/sections\/([^/]+)$/, methods: ["PATCH", "DELETE"] },
-  { kind: "page", pattern: /^\/api\/admin\/pages\/([^/]+)$/, methods: ["GET", "PUT"] },
+  { kind: "page", pattern: /^\/api\/admin\/pages\/([^/]+)$/, methods: ["GET", "PATCH"] },
   { kind: "blogs", pattern: /^\/api\/admin\/blogs$/, methods: ["GET", "POST"] },
   { kind: "blog", pattern: /^\/api\/admin\/blogs\/([^/]+)$/, methods: ["PATCH", "DELETE"] },
   { kind: "product-card", pattern: /^\/api\/admin\/products\/([^/]+)\/card-settings$/, methods: ["GET", "PATCH"] },

@@ -12,10 +12,14 @@ describe("screen model and validation", () => {
 
   it("reports required, numeric, select and JSON failures", () => {
     const fields = resolveFields("blog");
-    const result = validateDraft(fields, { title: "", slug: "post", status: "nope", excerpt: "" });
+    const result = validateDraft(fields, {
+      title: "", slug: "post", status: "nope", excerpt: "", categoryId: "c1", content: "[]",
+    });
     expect(result.ok).toBe(false);
     expect(Object.keys(result.errors).sort()).toEqual(["status", "title"]);
-    expect(validateDraft(fields, { title: "Post", slug: "post", status: "draft" }).ok).toBe(true);
+    expect(validateDraft(fields, {
+      title: "Post", slug: "post", status: "draft", categoryId: "c1", content: "[]",
+    }).ok).toBe(true);
     const badJson = validateDraft(resolveFields("navigation"), { brandLabel: "A", items: "{" });
     expect(badJson.errors.items).toMatch(/valid JSON/);
   });

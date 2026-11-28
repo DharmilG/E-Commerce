@@ -14,10 +14,54 @@ function isEmpty(data: unknown): boolean {
   return normalizeEntities(data as Parameters<typeof normalizeEntities>[0]).length === 0;
 }
 function blank(): Record<string, string> {
-  return { name: "", type: "", pageKey: "", order: "0" };
+  return { key: "", type: "hero", pageKey: "", title: "", content: "{}", settings: "", isActive: "true" };
 }
+
+function jsonField(raw: string): unknown {
+  if (raw.trim() === "") return undefined;
+  return JSON.parse(raw);
+}
+
 function payloadFrom(draft: Record<string, string>): Record<string, unknown> {
-  return { name: draft.name, type: draft.type, pageKey: draft.pageKey, order: Number(draft.order) };
+  const payload: Record<string, unknown> = {
+    key: draft.key,
+    type: draft.type,
+    pageKey: draft.pageKey,
+    content: jsonField(draft.content),
+    isActive: draft.isActive === "true",
+  };
+  const title = draft.title.trim();
+  if (title.length > 0) payload.title = title;
+  const settings = jsonField(draft.settings);
+  if (settings !== undefined) payload.settings = settings;
+  return payload;
+}
+
+function text(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+/** Drafts read the CMS `key`/`type`/`isActive` fields, not the old name/order ones. */
+function draftFrom(section: Entity): Record<string, string> {
+  const content = section.content !== undefined ? section.content : {};
+  const settings = section.settings !== undefined ? section.settings : {};
+  return {
+    key: text(section.key !== undefined ? section.key : section.id),
+    type: text(section.type),
+    pageKey: text(section.pageKey),
+    title: text(section.title !== undefined ? section.title : section.name),
+    content: JSON.stringify(content, null, 2),
+    settings: Object.keys(settings as object).length > 0 ? JSON.stringify(settings, null, 2) : "",
+    isActive: section.isActive === true || section.published === true ? "true" : "false",
+  };
+}
+
+function pageKeyOf(sections: readonly Entity[]): string {
+  for (const section of sections) {
+    const value = text(section.pageKey);
+    if (value.length > 0) return value;
+  }
+  return "homepage";
 }
 
 export interface SectionsManagerProps {
@@ -29,6 +73,7 @@ export default function SectionsManager({ previewBaseUrl }: SectionsManagerProps
   const [draft, setDraft] = useState<Record<string, string>>(blank());
   const [selectedId, setSelectedId] = useState("");
   const [actionError, setActionError] = useState("");
+  const [cloneTarget, setCloneTarget] = useState("");
 
   const sections: Entity[] = resource.state.data ? normalizeEntities(resource.state.data) : [];
   const rows = resolveSectionRows(sections, previewBaseUrl);
@@ -61,12 +106,14 @@ export default function SectionsManager({ previewBaseUrl }: SectionsManagerProps
   function move(index: number, direction: -1 | 1) {
     const other = index + direction;
     if (other < 0 || other >= sections.length) return;
-    const ids = sections.map((section) => section.id !== undefined ? section.id : section.key);
-    const moved = ids.slice();
+    const keys = sections.map((section) => text(section.key !== undefined ? section.key : section.id));
+    const moved = keys.slice();
     const temp = moved[index];
     moved[index] = moved[other];
     moved[other] = temp;
-    void resource.mutate("POST", "/api/admin/sections/reorder", { ids: moved }).then(after);
+    void resource.mutate("POST", "/api/admin/sections/reorder", {
+      pageKey: pageKeyOf(sections), orderedKeys: moved,
+    }).then(after);
   }
 
   const items: RowItem[] = rows.map((row, index) => ({
@@ -77,13 +124,23 @@ export default function SectionsManager({ previewBaseUrl }: SectionsManagerProps
       <>
         <Button data-size="sm" data-variant="secondary" disabled={busy || blocked} onClick={() => {
           setSelectedId(row.id);
-          setDraft({ name: row.title, type: row.subtitle, pageKey: row.subtitle, order: String(row.order) });
+          const entity = sections.find((section) =>
+            text(section.key !== undefined ? section.key : section.id) === row.id);
+          setDraft(entity !== undefined ? draftFrom(entity) : blank());
         }}>Edit</Button>
         <Button data-size="sm" data-variant="secondary" disabled={busy || blocked} onClick={() => {
-          void resource.mutate("POST", `/api/admin/sections/${encodeURIComponent(row.id)}/clone`, {}).then(after);
+          if (cloneTarget.trim() === "") {
+            setActionError("Enter a target page key before cloning.");
+            return;
+          }
+          void resource.mutate("POST", `/api/admin/sections/${encodeURIComponent(row.id)}/clone`, {
+            fromPageKey: pageKeyOf(sections), toPageKey: cloneTarget.trim(),
+          }).then(after);
         }}>Clone</Button>
         <Button data-size="sm" data-variant="secondary" disabled={busy || blocked} onClick={() => {
-          void resource.mutate("PATCH", `/api/admin/sections/${encodeURIComponent(row.id)}`, { published: row.status !== "published" }).then(after);
+          void resource.mutate("PATCH", `/api/admin/sections/${encodeURIComponent(row.id)}`, {
+            isActive: row.status !== "published",
+          }).then(after);
         }}>{row.status === "published" ? "Unpublish" : "Publish"}</Button>
         <Button data-size="sm" data-variant="secondary" disabled={busy || blocked || index === 0} onClick={() => move(index, -1)}>Up</Button>
         <Button data-size="sm" data-variant="secondary" disabled={busy || blocked || index === rows.length - 1} onClick={() => move(index, 1)}>Down</Button>
@@ -113,6 +170,7 @@ export default function SectionsManager({ previewBaseUrl }: SectionsManagerProps
               label={field.label}
               name={field.key}
               kind={field.kind}
+              options={field.options}
               required={field.required}
               value={draft[field.key]}
               error={resource.save.errors[field.key]}
@@ -120,6 +178,18 @@ export default function SectionsManager({ previewBaseUrl }: SectionsManagerProps
               onChange={(value) => setDraft({ ...draft, [field.key]: value })}
             />
           ))}
+        </div>
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <Field
+            label="Clone to page key"
+            name="cloneTarget"
+            kind="text"
+            placeholder="e.g. pdp-default"
+            help="Clones this page's sections into the target page key."
+            value={cloneTarget}
+            disabled={busy || blocked}
+            onChange={setCloneTarget}
+          />
         </div>
         <div className="mt-4 flex gap-2">
           <Button onClick={onSave} loading={busy} disabled={blocked}>Save section</Button>

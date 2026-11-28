@@ -9,7 +9,7 @@ export default async function PageSettings({ params }: { params: Promise<{ pageK
       <ConfigForm
         path={`/api/admin/pages/${encodeURIComponent(pageKey)}`}
         screen="page"
-        method="PUT"
+        method="PATCH"
       />
     </>
   );

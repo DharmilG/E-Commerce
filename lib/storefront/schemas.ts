@@ -348,12 +348,17 @@ export const badgesSchema = z.array(badgeSchema);
 export const badgesResponseSchema = z.union([
   badgesSchema,
   z.object({ badges: badgesSchema }).passthrough(),
+  // catalog-svc serves badges as { data: [...] } from its public controller.
+  z.object({ data: badgesSchema }).passthrough(),
 ]);
 
 export function normalizeBadges(value: z.infer<typeof badgesResponseSchema>) {
   if (Array.isArray(value)) return value;
-  const badges = (value as Record<string, unknown>).badges;
-  if (Array.isArray(badges)) return badges as z.infer<typeof badgeSchema>[];
+  const record = value as Record<string, unknown>;
+  for (const key of ["badges", "data"]) {
+    const badges = record[key];
+    if (Array.isArray(badges)) return badges as z.infer<typeof badgeSchema>[];
+  }
   throw new Error("badge envelope has no array");
 }
 
@@ -361,6 +366,12 @@ export function normalizeBadges(value: z.infer<typeof badgesResponseSchema>) {
 export const writeResponseSchema = z.unknown();
 
 export function schemaForKind(kind: RouteKind, method?: Method) {
+  // Writes report success through the status code; the upstream response body
+  // is a created entity or an empty 204, never the read envelope of the kind.
+  // Navigation is the exception: its PUT returns the same nav document as GET.
+  if (method !== undefined && method !== "GET" && kind !== "config-navigation") {
+    return writeResponseSchema;
+  }
   switch (kind) {
     case "config":
     case "config-theme":

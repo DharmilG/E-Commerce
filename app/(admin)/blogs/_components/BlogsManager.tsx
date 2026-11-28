@@ -13,7 +13,30 @@ function isEmpty(data: unknown): boolean {
   return normalizeEntities(data as Parameters<typeof normalizeEntities>[0]).length === 0;
 }
 function blank(): Record<string, string> {
-  return { title: "", slug: "", status: "draft", excerpt: "" };
+  return { title: "", slug: "", status: "draft", categoryId: "", content: "[]", excerpt: "", seo: "" };
+}
+
+function jsonField(raw: string): unknown {
+  if (raw.trim() === "") return undefined;
+  return JSON.parse(raw);
+}
+
+function draftFrom(post: Entity): Record<string, string> {
+  const value = (key: string): string => {
+    const raw = post[key];
+    return typeof raw === "string" ? raw : "";
+  };
+  const content = post.content !== undefined ? post.content : [];
+  const seo = post.seo !== undefined ? post.seo : {};
+  return {
+    title: value("title"),
+    slug: value("slug"),
+    status: value("status") === "published" ? "published" : "draft",
+    categoryId: value("categoryId"),
+    content: JSON.stringify(content, null, 2),
+    excerpt: value("excerpt"),
+    seo: Object.keys(seo as object).length > 0 ? JSON.stringify(seo, null, 2) : "",
+  };
 }
 
 export default function BlogsManager() {
@@ -39,7 +62,19 @@ export default function BlogsManager() {
       return;
     }
     const target = selectedId.length > 0 ? `/api/admin/blogs/${encodeURIComponent(selectedId)}` : "/api/admin/blogs";
-    const result = await resource.mutate(selectedId.length > 0 ? "PATCH" : "POST", target, draft);
+    const payload: Record<string, unknown> = {
+      title: draft.title,
+      slug: draft.slug,
+      status: draft.status,
+      categoryId: draft.categoryId,
+      content: jsonField(draft.content),
+    };
+    if (draft.excerpt.trim().length > 0) payload.excerpt = draft.excerpt;
+    const seo = jsonField(draft.seo);
+    if (seo !== undefined) payload.seo = seo;
+    // A PATCH must not try to change an immutable slug; strip it on edits.
+    if (selectedId.length > 0) delete payload.slug;
+    const result = await resource.mutate(selectedId.length > 0 ? "PATCH" : "POST", target, payload);
     await after(result);
   }
 
@@ -56,12 +91,7 @@ export default function BlogsManager() {
         <>
           <Button data-size="sm" data-variant="secondary" disabled={busy || blocked} onClick={() => {
             setSelectedId(id);
-            setDraft({
-              title: String(post.title !== undefined ? post.title : ""),
-              slug: String(post.slug !== undefined ? post.slug : ""),
-              status: String(post.status !== undefined ? post.status : "draft"),
-              excerpt: "",
-            });
+            setDraft(draftFrom(post));
           }}>Edit</Button>
           <Button data-size="sm" data-variant="danger" disabled={busy || blocked} onClick={() => {
             void resource.mutate("DELETE", `/api/admin/blogs/${encodeURIComponent(id)}`).then(after);

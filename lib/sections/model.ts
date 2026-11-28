@@ -19,8 +19,11 @@ export function resolveSectionRows(sections: readonly Entity[], previewBaseUrl: 
   return sections.map((section, index) => {
     const id = text(section.id !== undefined ? section.id : section.key);
     const title = text(section.name !== undefined ? section.name : section.title !== undefined ? section.title : section.key);
-    const status = section.published === true ? "published" : text(section.status);
-    const order = typeof section.order === "number" ? section.order : index;
+    const active = section.isActive === true || section.published === true;
+    const status = active ? "published" : text(section.status);
+    const order = typeof section.sortOrder === "number"
+      ? section.sortOrder
+      : typeof section.order === "number" ? section.order : index;
     const preview = text(section.previewUrl !== undefined ? section.previewUrl : section.href);
     const previewUrl = preview.length > 0
       ? preview

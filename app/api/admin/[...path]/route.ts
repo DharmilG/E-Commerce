@@ -45,7 +45,8 @@ async function handle(request: NextRequest, context: RouteContext, method: Metho
   }
 
   let body: unknown;
-  if (method !== "GET") {
+  // DELETE carries no body; require a JSON object only for writes with a payload.
+  if (method !== "GET" && method !== "DELETE") {
     const parsed = await readBody(request);
     if (!parsed.ok || !isRecord(parsed.value)) {
       return jsonFailure(failure(400, "VALIDATION_FAILED", "Body must be a JSON object"));
