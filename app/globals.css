@@ -1,36 +1,126 @@
 @import "tailwindcss";
 
-/* Theme tokens. Defaults are mirrored by the resolvers in lib/config/model.ts
-   and lib/ui/*; components never declare paint literals of their own. */
-:root {
-  --adm-color-primary: #0b5cad;
-  --adm-color-surface: #ffffff;
-  --adm-color-ink: #16263a;
-  --adm-color-muted: #5b6f86;
-  --adm-color-border: #d6e2ee;
-  --adm-color-danger: #b42318;
-  --adm-color-success: #067647;
-  --adm-radius: 10px;
-  --adm-page-bg: #f4f7fb;
-  --adm-danger-soft: #fef3f2;
-  --adm-success-soft: #ecfdf3;
-  --adm-info-soft: #eef5fd;
-  --adm-focus-ring: #0b5cad33;
-}
+/* Admin chrome tokens: shadcn/ui `neutral` theme, copied verbatim.
+   This is the single source of truth for admin paint: no legacy admin-prefixed
+   alias layer and no merchant-prefixed var in this document. */
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-primary: var(--adm-color-primary);
-  --color-surface: var(--adm-color-surface);
-  --color-ink: var(--adm-color-ink);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-body {
-  background: var(--adm-page-bg);
-  color: var(--adm-color-ink);
-  font-family: system-ui, sans-serif;
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
 }
 
-/* Button: paint entirely through vars; disabled faces are explicit solids. */
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.922 0 0);
+  --sidebar-primary-foreground: oklch(0.205 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground; }
+}
+
+/* Button: paint entirely through tokens; disabled faces are explicit solids. */
 .sf-btn {
   display: inline-flex;
   align-items: center;
@@ -38,155 +128,155 @@ body {
   gap: 8px;
   min-height: 40px;
   padding: 8px 16px;
-  border-radius: var(--adm-radius);
-  border: 1px solid var(--btn-border, var(--adm-color-primary));
-  background: var(--btn-bg, var(--adm-color-primary));
-  color: var(--btn-text, var(--adm-color-surface));
+  border-radius: var(--radius-md);
+  border: 1px solid var(--btn-border, var(--primary));
+  background: var(--btn-bg, var(--primary));
+  color: var(--btn-text, var(--primary-foreground));
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 .sf-btn[data-size="sm"] { min-height: 32px; padding: 6px 12px; }
 .sf-btn[data-variant="secondary"] {
-  --btn-bg: var(--adm-color-surface);
-  --btn-text: var(--adm-color-primary);
-  --btn-border: var(--adm-color-border);
+  --btn-bg: var(--secondary);
+  --btn-text: var(--secondary-foreground);
+  --btn-border: var(--border);
 }
 .sf-btn[data-variant="danger"] {
-  --btn-bg: var(--adm-color-danger);
-  --btn-text: var(--adm-color-surface);
-  --btn-border: var(--adm-color-danger);
+  --btn-bg: var(--destructive);
+  --btn-text: var(--card);
+  --btn-border: var(--destructive);
 }
 .sf-btn[data-variant="ghost"] {
   --btn-bg: transparent;
-  --btn-text: var(--adm-color-primary);
+  --btn-text: var(--primary);
   --btn-border: transparent;
 }
 .sf-btn:hover:not([disabled]) { filter: brightness(0.94); }
-.sf-btn:focus-visible { outline: 3px solid var(--adm-focus-ring); outline-offset: 2px; }
+.sf-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .sf-btn[data-state="disabled"] {
-  background: var(--adm-color-border);
-  border-color: var(--adm-color-border);
-  color: var(--adm-color-ink);
+  background: var(--muted);
+  border-color: var(--border);
+  color: var(--muted-foreground);
   cursor: not-allowed;
 }
 .sf-btn[data-state="loading"] { cursor: progress; }
 
 /* Field: label/control linkage is fixed; state reaches CSS via data-invalid. */
-.sf-field__label { color: var(--adm-color-ink); font-size: 0.875rem; font-weight: 600; }
+.sf-field__label { color: var(--foreground); font-size: 0.875rem; font-weight: 600; }
 .sf-field__input {
   width: 100%;
   min-height: 40px;
   padding: 8px 12px;
-  border: 1px solid var(--adm-color-border);
-  border-radius: var(--adm-radius);
-  background: var(--adm-color-surface);
-  color: var(--adm-color-ink);
+  border: 1px solid var(--input);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--foreground);
 }
-.sf-field__input:focus-visible { outline: 3px solid var(--adm-focus-ring); outline-offset: 1px; }
-.sf-field[data-invalid="true"] .sf-field__input { border-color: var(--adm-color-danger); }
-.sf-field__help { color: var(--adm-color-muted); font-size: 0.8rem; }
-.sf-field__error { color: var(--adm-color-danger); font-size: 0.8rem; }
+.sf-field__input:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.sf-field[data-invalid="true"] .sf-field__input { border-color: var(--destructive); }
+.sf-field__help { color: var(--muted-foreground); font-size: 0.8rem; }
+.sf-field__error { color: var(--destructive); font-size: 0.8rem; }
 
 /* Notice: six states, three tones. No motion on dead/empty faces. */
 .sf-notice {
   padding: 14px 16px;
-  border: 1px solid var(--adm-color-border);
-  border-radius: var(--adm-radius);
-  background: var(--adm-color-surface);
-  color: var(--adm-color-ink);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: var(--card-foreground);
 }
 .sf-notice[data-tone="error"] {
-  border-color: var(--adm-color-danger);
-  background: var(--adm-danger-soft);
-  color: var(--adm-color-danger);
+  border-color: var(--destructive);
+  background: color-mix(in oklch, var(--destructive) 10%, var(--card));
+  color: var(--destructive);
 }
 .sf-notice[data-tone="success"] {
-  border-color: var(--adm-color-success);
-  background: var(--adm-success-soft);
-  color: var(--adm-color-success);
+  border-color: var(--chart-2);
+  background: color-mix(in oklch, var(--chart-2) 10%, var(--card));
+  color: var(--chart-2);
 }
-.sf-notice[data-state="loading"] { background: var(--adm-info-soft); }
+.sf-notice[data-state="loading"] { background: var(--muted); }
 .sf-notice__title { font-weight: 700; }
-.sf-notice__message { color: var(--adm-color-muted); }
+.sf-notice__message { color: var(--muted-foreground); }
 
 /* Rows: layout stays disposable; paint stays token-driven. */
 .sf-rows__head {
   padding: 10px 12px;
-  border-bottom: 1px solid var(--adm-color-border);
-  color: var(--adm-color-muted);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted-foreground);
   font-size: 0.8rem;
   text-align: left;
 }
-.sf-rows__row { border-bottom: 1px solid var(--adm-color-border); }
-.sf-rows__cell { padding: 10px 12px; color: var(--adm-color-ink); }
-.sf-rows__link { color: var(--adm-color-primary); text-decoration: underline; }
-.sf-rows__link:focus-visible { outline: 3px solid var(--adm-focus-ring); outline-offset: 2px; }
+.sf-rows__row { border-bottom: 1px solid var(--border); }
+.sf-rows__cell { padding: 10px 12px; color: var(--foreground); }
+.sf-rows__link { color: var(--primary); text-decoration: underline; }
+.sf-rows__link:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .sf-rows__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* Admin chrome: active nav state is a data attr, not a class toggle. */
 .sf-shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100dvh; }
 .sf-shell__aside {
   padding: 24px 16px;
-  border-right: 1px solid var(--adm-color-border);
-  background: var(--adm-color-surface);
+  border-right: 1px solid var(--sidebar-border);
+  background: var(--sidebar);
 }
-.sf-shell__brand { color: var(--adm-color-primary); font-size: 1.25rem; font-weight: 800; }
+.sf-shell__brand { color: var(--sidebar-foreground); font-size: 1.25rem; font-weight: 800; }
 .sf-shell__nav { display: flex; flex-direction: column; gap: 4px; margin-top: 24px; }
 .sf-shell__link {
   display: block;
   padding: 8px 12px;
-  border-radius: var(--adm-radius);
-  color: var(--adm-color-ink);
+  border-radius: var(--radius-md);
+  color: var(--sidebar-foreground);
   text-decoration: none;
 }
-.sf-shell__link:hover { background: var(--adm-info-soft); }
+.sf-shell__link:hover { background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); }
 .sf-shell__link[data-active="true"] {
-  background: var(--adm-info-soft);
-  color: var(--adm-color-primary);
+  background: var(--sidebar-primary);
+  color: var(--sidebar-primary-foreground);
   font-weight: 700;
 }
-.sf-shell__link:focus-visible { outline: 3px solid var(--adm-focus-ring); outline-offset: 1px; }
+.sf-shell__link:focus-visible { outline: 2px solid var(--sidebar-ring); outline-offset: 1px; }
 .sf-shell__main { min-width: 0; padding: 32px clamp(16px, 4vw, 48px); }
 .sf-shell__header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
 .sf-panel {
   padding: 20px;
-  border: 1px solid var(--adm-color-border);
-  border-radius: var(--adm-radius);
-  background: var(--adm-color-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
 }
 
-/* Navigation editor: layout via utilities, all paint via admin tokens. */
-.sf-nav-editor { color: var(--adm-color-ink); }
-.sf-nav-group { border: 1px solid var(--adm-color-border); }
-.sf-nav-group[data-promo="true"] { border-color: var(--adm-color-primary); }
-.sf-nav-group[data-invalid="true"] { border-color: var(--adm-color-danger); }
+/* Navigation editor: layout via utilities, all paint via tokens. */
+.sf-nav-editor { color: var(--foreground); }
+.sf-nav-group { border: 1px solid var(--border); }
+.sf-nav-group[data-promo="true"] { border-color: var(--primary); }
+.sf-nav-group[data-invalid="true"] { border-color: var(--destructive); }
 .sf-nav-item {
   padding: 12px;
-  border: 1px solid var(--adm-color-border);
-  border-radius: var(--adm-radius);
-  background: var(--adm-color-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
 }
-.sf-nav-item:focus-within { border-color: var(--adm-color-primary); }
-.sf-nav-item[data-invalid="true"] { border-color: var(--adm-color-danger); }
+.sf-nav-item:focus-within { border-color: var(--primary); }
+.sf-nav-item[data-invalid="true"] { border-color: var(--destructive); }
 
 /* Merchant preview: the frame paints only admin chrome; everything inside it
    is a separate storefront document with its own token namespace. */
 .sf-preview__wrap {
-  border: 1px solid var(--adm-color-border);
-  border-radius: var(--adm-radius);
-  background: var(--adm-color-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
 }
-.sf-preview__frame { width: 100%; height: 520px; border: 0; background: var(--adm-color-surface); }
-.sf-preview__placeholder { padding: 20px; color: var(--adm-color-muted); }
-.sf-preview[data-preview-state="unavailable"] .sf-preview__wrap { border-color: var(--adm-color-danger); }
-.sf-preview__frame:focus-visible { outline: 3px solid var(--adm-focus-ring); outline-offset: 2px; }
-.sf-preview-controls__error { color: var(--adm-color-danger); font-size: 0.8rem; }
+.sf-preview__frame { width: 100%; height: 520px; border: 0; background: var(--card); }
+.sf-preview__placeholder { padding: 20px; color: var(--muted-foreground); }
+.sf-preview[data-preview-state="unavailable"] .sf-preview__wrap { border-color: var(--destructive); }
+.sf-preview__frame:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.sf-preview-controls__error { color: var(--destructive); font-size: 0.8rem; }
 .sf-preview-controls[data-invalid="true"] .sf-preview-controls__error { font-weight: 600; }
 
 @media (max-width: 760px) {
   .sf-shell { grid-template-columns: minmax(0, 1fr); }
-  .sf-shell__aside { border-right: 0; border-bottom: 1px solid var(--adm-color-border); }
+  .sf-shell__aside { border-right: 0; border-bottom: 1px solid var(--sidebar-border); }
 }
 
 @media (prefers-reduced-motion: reduce) {

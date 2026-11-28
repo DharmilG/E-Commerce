@@ -26,10 +26,10 @@ describe("navigation editor style contract", () => {
       expect(face.length).toBeGreaterThan(0);
       expect(face).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     }
-    expect(block(".sf-nav-item")).toMatch(/border:\s*1px solid var\(--adm-color-border\)/);
-    expect(block(".sf-nav-group[data-promo=\"true\"]")).toMatch(/var\(--adm-color-primary\)/);
-    expect(css).toMatch(/--adm-color-primary:\s*#/);
-    expect(css).toMatch(/var\(--adm-color-ink\)/);
+    expect(block(".sf-nav-item")).toMatch(/border:\s*1px solid var\(--border\)/);
+    expect(block(".sf-nav-group[data-promo=\"true\"]")).toMatch(/var\(--primary\)/);
+    expect(css).toMatch(/--primary:\s*oklch\(/);
+    expect(css).toMatch(/var\(--foreground\)/);
   });
 
   it("uses data attributes for state and has no disabled opacity or bare hover", () => {
@@ -45,7 +45,7 @@ describe("navigation editor style contract", () => {
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
   });
 
-  it("keeps navigation chrome on --adm-* and off service URLs and browser storage", () => {
+  it("keeps navigation chrome on shadcn tokens and off service URLs and browser storage", () => {
     for (const source of [editor, model, page]) {
       expect(legacyVar.test(source)).toBe(false);
       expect(source).not.toMatch(/https?:\/\//);
@@ -54,7 +54,7 @@ describe("navigation editor style contract", () => {
     }
     expect(editor).toMatch(/useAdminResource/);
     expect(editor).toMatch(/NAVIGATION_PATH/);
-    expect(editor).toMatch(/--adm-color-muted/);
+    expect(editor).toMatch(/--muted-foreground/);
     expect(model).toMatch(/\/api\/admin\/config\/navigation/);
   });
 });

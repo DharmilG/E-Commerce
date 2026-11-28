@@ -11,14 +11,14 @@ const block = (selector: string): string => {
 
 describe("field style contract", () => {
   it("resolves paint through tokens only", () => {
-    for (const prop of [/background:\s*var\(--adm-color-surface\)/, /color:\s*var\(--adm-color-ink\)/, /border:\s*1px solid var\(--adm-color-border\)/]) {
+    for (const prop of [/background:\s*var\(--card\)/, /color:\s*var\(--foreground\)/, /border:\s*1px solid var\(--input\)/]) {
       expect(block(".sf-field__input")).toMatch(prop);
     }
   });
 
   it("keeps focus and invalid states var-driven with no hex", () => {
-    expect(block(".sf-field__input:focus-visible")).toMatch(/outline:\s*3px solid var\(--adm-focus-ring\)/);
-    expect(block('.sf-field[data-invalid="true"] .sf-field__input')).toMatch(/var\(--adm-color-danger\)/);
+    expect(block(".sf-field__input:focus-visible")).toMatch(/outline:\s*2px solid var\(--ring\)/);
+    expect(block('.sf-field[data-invalid="true"] .sf-field__input')).toMatch(/var\(--destructive\)/);
     const withoutFallbacks = css.replace(/var\([^()]*\)/g, "");
     expect(withoutFallbacks.slice(withoutFallbacks.indexOf(".sf-field")).match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([]);
   });

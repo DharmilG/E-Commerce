@@ -123,7 +123,7 @@ export default function NavigationEditor({ previewOrigin }: NavigationEditorProp
       <StateNotice phase={resource.state.phase} message={resource.state.message} />
       {resource.state.data !== null ? (
         <p
-          className="text-sm text-[var(--adm-color-muted)]"
+          className="text-sm text-[var(--muted-foreground)]"
           data-nav-version={resource.state.data.version}
           data-configured={String(resource.state.data.configured === true)}
         >

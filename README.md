@@ -37,7 +37,8 @@ writes via `Origin` / `Sec-Fetch-Site` checks.
   `lib/auth/session.ts` and `lib/config/client.ts` touch the network or
   framework request APIs.
 - `components/ui/*` — dumb props → JSX; paint in `.sf-*` CSS from the app's
-  own static `--adm-*` tokens, layout in Tailwind, state in `data-*`. Merchant
+  own static shadcn `neutral` tokens (`--background`, `--foreground`, `--primary`,
+  `--border`, `--radius`, …), layout in Tailwind, state in `data-*`. Merchant
   config never reaches admin chrome.
 - Islands call this origin only (`lib/http/browser.ts`). Route handlers forward
   to the storefront (`lib/storefront/client.ts`) with zod-validated responses.
@@ -47,8 +48,8 @@ writes via `Origin` / `Sec-Fetch-Site` checks.
   `?preview=<token>`, and posts a versioned config patch (semver-like
   `configVersion`, numeric `revision`, sparse `theme`/`navigation` fields) to
   that document with an exact target origin. Revert is local; only Save writes
-  through the guarded BFF. Admin chrome keeps `--adm-*` paint; merchant vars
-  exist only inside the storefront document.
+  through the guarded BFF. Admin chrome keeps the shadcn token paint; merchant
+  vars exist only inside the storefront document.
 
 ### Auth bridge
 

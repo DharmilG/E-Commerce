@@ -24,14 +24,14 @@ const previewSources = [
 
 describe("admin/storefront token separation", () => {
   it("paints the preview chrome only with admin vars", () => {
-    expect(block(".sf-preview__wrap")).toMatch(/border:\s*1px solid var\(--adm-color-border\)/);
-    expect(block(".sf-preview__wrap")).toMatch(/background:\s*var\(--adm-color-surface\)/);
-    expect(block(".sf-preview__frame")).toMatch(/background:\s*var\(--adm-color-surface\)/);
-    expect(block(".sf-preview__placeholder")).toMatch(/color:\s*var\(--adm-color-muted\)/);
+    expect(block(".sf-preview__wrap")).toMatch(/border:\s*1px solid var\(--border\)/);
+    expect(block(".sf-preview__wrap")).toMatch(/background:\s*var\(--card\)/);
+    expect(block(".sf-preview__frame")).toMatch(/background:\s*var\(--card\)/);
+    expect(block(".sf-preview__placeholder")).toMatch(/color:\s*var\(--muted-foreground\)/);
     expect(block(".sf-preview[data-preview-state=\"unavailable\"] .sf-preview__wrap")).toMatch(
-      /border-color:\s*var\(--adm-color-danger\)/,
+      /border-color:\s*var\(--destructive\)/,
     );
-    expect(block(".sf-preview-controls__error")).toMatch(/color:\s*var\(--adm-color-danger\)/);
+    expect(block(".sf-preview-controls__error")).toMatch(/color:\s*var\(--destructive\)/);
     expect(css).not.toMatch(merchantVar);
   });
 

@@ -36,21 +36,35 @@ export interface AdminResource<T> {
   setValidationErrors: (errors: Record<string, string>) => void;
 }
 
+async function fetchResource<T>(
+  path: string,
+  schema: ZodType<T>,
+  isEmpty: (data: T) => boolean,
+): Promise<ResourceState<T>> {
+  const result = await bff(path, { schema });
+  return phaseForResult(result, isEmpty);
+}
+
 export function useAdminResource<T>(options: UseResourceOptions<T>): AdminResource<T> {
   const { path, schema, isEmpty, writeSchema } = options;
   const [state, setState] = useState<ResourceState<T>>({ phase: "loading", data: null, message: "" });
   const [save, setSave] = useState<SaveState>({ ...IDLE_SAVE });
 
-  // Initial state is already `loading`, so the mount effect only awaits the
-  // request; explicit re-loads set `loading` from an event handler instead.
+  // The mount effect subscribes to the request and settles in a callback;
+  // explicit re-loads set `loading` from an event handler instead.
   const load = useCallback(async () => {
-    const result = await bff(path, { schema });
-    setState(phaseForResult(result, isEmpty));
+    setState(await fetchResource(path, schema, isEmpty));
   }, [path, schema, isEmpty]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let active = true;
+    void fetchResource(path, schema, isEmpty).then((next) => {
+      if (active) setState(next);
+    });
+    return () => {
+      active = false;
+    };
+  }, [path, schema, isEmpty]);
 
   const mutate = useCallback(async (
     method: Method,

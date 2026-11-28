@@ -84,7 +84,7 @@ export default function ThemeEditor({ previewOrigin }: ThemeEditorProps) {
     <div className="sf-panel flex flex-col gap-4">
       <StateNotice phase={resource.state.phase} message={resource.state.message} />
       {config !== null ? (
-        <p className="text-sm text-[var(--adm-color-muted)]" data-config-version={config.configVersion} data-revision={config.revision}>
+        <p className="text-sm text-[var(--muted-foreground)]" data-config-version={config.configVersion} data-revision={config.revision}>
           Contract {config.configVersion} · CMS revision {config.revision}
         </p>
       ) : null}
@@ -107,7 +107,7 @@ export default function ThemeEditor({ previewOrigin }: ThemeEditorProps) {
           }
         />
       ) : null}
-      <p className="text-sm text-[var(--adm-color-muted)]">Leave a value blank to inherit it (written as an empty-string sentinel).</p>
+      <p className="text-sm text-[var(--muted-foreground)]">Leave a value blank to inherit it (written as an empty-string sentinel).</p>
       {THEME_FIELD_GROUPS.map((group) => (
         <fieldset key={group.id} className="flex flex-col gap-4" data-theme-group={group.id}>
           <legend className="text-base font-semibold">{group.title}</legend>

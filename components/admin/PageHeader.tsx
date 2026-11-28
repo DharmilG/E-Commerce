@@ -12,7 +12,7 @@ export default function PageHeader({ title, description, actions }: PageHeaderPr
     <header className="sf-shell__header mb-6">
       <div>
         <h1 className="text-2xl font-bold">{title}</h1>
-        <p className="text-sm text-[var(--adm-color-muted)]">{description}</p>
+        <p className="text-sm text-[var(--muted-foreground)]">{description}</p>
       </div>
       {actions}
     </header>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import Notice from "@/components/ui/Notice";
+import ThemeToggle from "./ThemeToggle";
 import { bff, failureMessage } from "@/lib/http/browser";
 import type { AdminNavItem } from "@/lib/config/model";
 
@@ -16,7 +17,7 @@ export interface AdminShellProps {
 
 /**
  * Group-level island: owns active-link state and sign-out only. Its paint is
- * the static --adm-* chrome; no merchant config reaches this element's style.
+ * the static shadcn chrome tokens; no merchant config reaches this element's style.
  */
 export default function AdminShell({ nav, userEmail, version, children }: AdminShellProps) {
   const pathname = usePathname();
@@ -54,7 +55,8 @@ export default function AdminShell({ nav, userEmail, version, children }: AdminS
           })}
         </nav>
         <div className="mt-8 flex flex-col gap-2 text-sm">
-          <span className="text-[var(--adm-color-muted)]" title={userEmail}>{userEmail}</span>
+          <span className="text-[var(--muted-foreground)]" title={userEmail}>{userEmail}</span>
+          <ThemeToggle />
           <button className="sf-btn" data-variant="secondary" data-size="sm" onClick={signOut}>
             Sign out
           </button>

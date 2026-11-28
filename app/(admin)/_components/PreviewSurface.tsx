@@ -90,7 +90,7 @@ export default function PreviewSurface({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <strong>Storefront preview</strong>
-          <p className="text-sm text-[var(--adm-color-muted)]">
+          <p className="text-sm text-[var(--muted-foreground)]">
             Draft changes appear here. Published visitors see no change until you save.
           </p>
         </div>

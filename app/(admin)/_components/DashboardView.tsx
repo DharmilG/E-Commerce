@@ -9,11 +9,11 @@ export default function DashboardView({ model }: { model: DashboardModel }) {
       <section className="sf-panel">
         <dl className="grid gap-4 md:grid-cols-2">
           <div>
-            <dt className="text-sm text-[var(--adm-color-muted)]">Config version</dt>
+            <dt className="text-sm text-[var(--muted-foreground)]">Config version</dt>
             <dd className="text-lg font-semibold" data-config-version={model.version}>{model.version}</dd>
           </div>
           <div>
-            <dt className="text-sm text-[var(--adm-color-muted)]">Storefront status</dt>
+            <dt className="text-sm text-[var(--muted-foreground)]">Storefront status</dt>
             <dd className="text-lg font-semibold" data-config-status={model.status}>{model.status}</dd>
           </div>
         </dl>
@@ -27,7 +27,7 @@ export default function DashboardView({ model }: { model: DashboardModel }) {
             {model.links.map((link) => (
               <a key={link.key} href={link.href} className="sf-panel block" data-screen={link.key}>
                 <strong>{link.label}</strong>
-                <p className="mt-1 text-sm text-[var(--adm-color-muted)]">{link.description}</p>
+                <p className="mt-1 text-sm text-[var(--muted-foreground)]">{link.description}</p>
               </a>
             ))}
           </div>

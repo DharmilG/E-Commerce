@@ -12,7 +12,7 @@ tests live in `test/components` and `test/lib`.
    button attributes, children.
 3. **Resolver** â€” `resolveButton(flat, options, flags)` in `lib/ui/button.ts`;
    flat > options > `DEFAULT_BUTTON`; unknown values fail closed.
-4. **CSS** â€” `.sf-btn` paints through `--btn-*` / `--adm-color-*`; state via
+4. **CSS** â€” `.sf-btn` paints through `--btn-*` / `shadcn tokens`; state via
    `data-state`, `data-variant`, `data-size`; disabled is a solid token, no
    opacity; hover gated by `:not([disabled])`.
 5. **Tests** â€” `button.test.tsx`, `button-resolver.test.ts`,

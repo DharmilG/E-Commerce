@@ -1,7 +1,8 @@
 /**
  * Pure config model: types, theme-field descriptors and form resolvers.
  *
- * Admin chrome tokens live only in app/globals.css as static `--adm-*` values.
+ * Admin chrome tokens live only in app/globals.css as the static shadcn
+ * `neutral` token set; no merchant theme var reaches this app.
  * Rejected: projecting merchant theme vars into this app (a preview namespace
  * would still give a config payload a path to the admin's paint).
  */
