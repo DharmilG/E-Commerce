@@ -2,10 +2,10 @@
   "version": 2,
   "updatedAt": "2026-11-29",
   "summary": {
-    "total": 223,
-    "done": 222,
+    "total": 230,
+    "done": 225,
     "in_progress": 0,
-    "backlog": 1,
+    "backlog": 5,
     "byRepo": {
       "storefront-ui": {
         "total": 99,
@@ -14,16 +14,16 @@
         "backlog": 0
       },
       "admin-app": {
-        "total": 9,
-        "done": 9,
+        "total": 12,
+        "done": 11,
         "in_progress": 0,
-        "backlog": 0
+        "backlog": 1
       },
       "ecom-contracts": {
-        "total": 7,
+        "total": 8,
         "done": 7,
         "in_progress": 0,
-        "backlog": 0
+        "backlog": 1
       },
       "ecom-messaging": {
         "total": 0,
@@ -62,10 +62,10 @@
         "backlog": 0
       },
       "analytics-svc": {
-        "total": 5,
+        "total": 6,
         "done": 5,
         "in_progress": 0,
-        "backlog": 0
+        "backlog": 1
       },
       "import-svc": {
         "total": 3,
@@ -86,14 +86,14 @@
         "backlog": 0
       },
       "ecom-infra": {
-        "total": 15,
+        "total": 16,
         "done": 14,
         "in_progress": 0,
-        "backlog": 1
+        "backlog": 2
       },
       "Documentation": {
-        "total": 10,
-        "done": 10,
+        "total": 11,
+        "done": 11,
         "in_progress": 0,
         "backlog": 0
       }
@@ -3408,6 +3408,87 @@
           ],
           "verified": true,
           "follow_ups": []
+        },
+        {
+          "id": "adm-010",
+          "title": "admin: vendor shadcn admin primitives and self-host Inter",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-29",
+          "finished": "2026-11-29",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "adm-009"
+          ],
+          "log": "TASKS/done/adm-010-shadcn-admin-foundation.md",
+          "key_decisions": [
+            "Vendor only the components the admin needs, adapted to controlled props and data-* state. Reason: real shadcn interactions without touching the storefront. Rejected: hand-mimicking components again.",
+            "Bundle Inter variable locally. Reason: self-hosted installs must work offline. Rejected: fetching fonts at build time."
+          ],
+          "acceptance": [
+            "Card, Badge, Tabs, Table, Skeleton, Separator, Progress and cn helper exist with tests.",
+            "Inter is loaded from a local font file with tabular numerals.",
+            "Admin lint, tests and typecheck are green."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "adm-011",
+          "title": "admin: Shopify-style dashboard shell with labelled demo data",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-29",
+          "finished": "2026-11-29",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "adm-010"
+          ],
+          "log": "TASKS/done/adm-011-dashboard-shell.md",
+          "key_decisions": [
+            "Hero metric defaults to net sales with a 7-day comparison. Reason: the universal first-glance merchant number. Rejected: orders as the default.",
+            "Demo numbers are explicitly labelled so fake data is never mistaken for real data. Reason: trust. Rejected: silent placeholders."
+          ],
+          "acceptance": [
+            "Header, hero metric, KPI strip, charts, needs-attention lists and ops strip render.",
+            "Every demo panel is labelled as demo.",
+            "Keyboard parity, focus ring and reduced motion hold."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "adm-012",
+          "title": "admin: wire dashboard to analytics and ops read APIs",
+          "status": "todo",
+          "owner": null,
+          "started": null,
+          "finished": null,
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "adm-011",
+            "anl-006",
+            "inf-012"
+          ],
+          "log": null,
+          "key_decisions": [
+            "Swap labelled demo data for contract-validated live data once endpoints exist. Reason: no fake numbers in production."
+          ],
+          "acceptance": [
+            "Dashboard shows live KPIs and service/CPU health.",
+            "Alerts surface failed payments, webhook failures and DLQ depth."
+          ],
+          "verified": false,
+          "follow_ups": []
         }
       ],
       "messaging": {
@@ -3747,6 +3828,30 @@
             "taskQueues": [],
             "doesNotUseKafka": "Metadata and UI foundation; no service transport."
           }
+        },
+        {
+          "id": "ec-008",
+          "title": "contracts 2.3.0: analytics read schemas",
+          "status": "todo",
+          "owner": null,
+          "started": null,
+          "finished": null,
+          "phase": "P3",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "ec-007"
+          ],
+          "log": null,
+          "key_decisions": [
+            "Add summary, timeseries, funnel, top-products and traffic-source response schemas. Reason: the dashboard needs typed reads. Rejected: untyped JSON."
+          ],
+          "acceptance": [
+            "Schemas exported, version bumped, topics unchanged."
+          ],
+          "verified": false,
+          "follow_ups": []
         }
       ],
       "messaging": {
@@ -6529,6 +6634,30 @@
           "follow_ups": [
             "§7.2 example still lists unrelated stale fields for a docs pass."
           ]
+        },
+        {
+          "id": "anl-006",
+          "title": "analytics: KPI, timeseries, funnel and top-product read endpoints",
+          "status": "todo",
+          "owner": null,
+          "started": null,
+          "finished": null,
+          "phase": "P4",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "ec-008"
+          ],
+          "log": null,
+          "key_decisions": [
+            "Build read models over the existing fact collections. Reason: facts are collected but unreadable today. Rejected: exposing Mongo directly."
+          ],
+          "acceptance": [
+            "Endpoints return contract-validated responses with date-range filters."
+          ],
+          "verified": false,
+          "follow_ups": []
         }
       ],
       "messaging": {
@@ -8093,6 +8222,30 @@
             "taskQueues": [],
             "doesNotUseKafka": "UI/config metadata only; no service transport."
           }
+        },
+        {
+          "id": "inf-012",
+          "title": "ops metrics: node_exporter and a guarded admin read endpoint",
+          "status": "todo",
+          "owner": null,
+          "started": null,
+          "finished": null,
+          "phase": "P5",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "inf-011"
+          ],
+          "log": null,
+          "key_decisions": [
+            "Prometheus plus node_exporter on the single machine, read through a guarded admin endpoint. Reason: standard low-cost ops source. Rejected: Docker-socket coupling."
+          ],
+          "acceptance": [
+            "CPU, memory, disk and service health are available to the admin BFF."
+          ],
+          "verified": false,
+          "follow_ups": []
         }
       ],
       "messaging": {
@@ -8459,6 +8612,30 @@
             "taskQueues": [],
             "doesNotUseKafka": "UI/config metadata only; no service transport."
           }
+        },
+        {
+          "id": "doc-011",
+          "title": "docs: admin dashboard design and shadcn component index",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-29",
+          "finished": "2026-11-29",
+          "phase": "P3",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "doc-010"
+          ],
+          "log": "TASKS/done/doc-011-admin-dashboard-design.md",
+          "key_decisions": [
+            "Record hero metric, KPI set, ops panel and the vendored component inventory. Reason: docs-first for new patterns."
+          ],
+          "acceptance": [
+            "README and design-system admin doc match the shipped dashboard."
+          ],
+          "verified": true,
+          "follow_ups": []
         }
       ],
       "messaging": {
