@@ -148,21 +148,27 @@ describe("Footer — the CMS face", () => {
   });
 
   it("falls back to the label for an unknown payment key", () => {
-    const { container } = render(<Footer footer={{ paymentIcons: ["amex"] }} />);
+    // Payment icons alone are decoration, so the CMS face needs one legal link
+    // to be on screen at all — the icon fallback is what is under test.
+    const { container } = render(
+      <Footer footer={{ legal: [{ label: "Privacy", href: "/privacy" }], paymentIcons: ["amex"] }} />,
+    );
     const chip = container.querySelector('.sf-footer__pay[data-icon="amex"]');
     expect(chip?.querySelector("img")).toBeNull();
     expect(chip?.textContent).toBe("amex");
   });
 
-  it("renders an empty document as a shell, not a crash", () => {
+  it("renders an unconfigured document as the minimal shell, not an empty CMS face", () => {
+    // Regression: cms-svc answers an unconfigured footer with {} rather than
+    // null, which used to paint a wordmark-only footer with zero links.
     const { container } = render(<Footer footer={{}} />);
 
-    expect(container.querySelector('[data-face="cms"]')).not.toBeNull();
+    expect(container.querySelector('[data-face="cms"]')).toBeNull();
+    expect(container.querySelector('[data-face="minimal"]')).not.toBeNull();
     expect(container.querySelector(".sf-footer__columns")).toBeNull();
     expect(container.querySelector(".sf-footer__social")).toBeNull();
     expect(container.querySelector(".sf-footer__legal-nav")).toBeNull();
-    // The wordmark is the only thing always worth showing, and it has a real name.
-    expect(container.querySelector(".sf-footer__wordmark")?.textContent).toBe("Next.7");
+    expect(container.querySelectorAll(".sf-footer__fallback a")).toHaveLength(FALLBACK_FOOTER_LINKS.length);
   });
 
   it("omits an absent logo rather than a broken image", () => {

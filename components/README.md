@@ -4,6 +4,15 @@ Shared component rules live in `AGENTS.md` §3 and the cross-repo design docs.
 This file indexes the dumb components owned here; each entry follows the
 five-section shape of `Documentation/components/button.md`.
 
+## Footer content resolver (`shell/../lib/shell/footer.ts`) — sf-106
+
+`hasFooterContent(footer)` decides whether a footer document carries anything a
+shopper can navigate (a column, social, legal link, or a contact with
+email/phone/address). `Footer` renders the documented minimal shell when it is
+false, so an **unconfigured** document — cms-svc answers `{ footer: {} }` —
+falls back exactly like a service outage. Decoration only (wordmark, tagline,
+copyright, payment icons) does not count.
+
 ## ChromeLink (`shell/ChromeLink.tsx`) — sf-102
 
 One internal-link adapter for persistent chrome. Next `Link` for same-origin

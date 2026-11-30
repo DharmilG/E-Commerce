@@ -3,6 +3,7 @@ import PaymentIcon from "@/components/shell/PaymentIcon";
 import SocialIcon from "@/components/shell/SocialIcon";
 import ChromeLink from "./ChromeLink";
 import { SITE_NAME } from "@/lib/site";
+import { hasFooterContent } from "@/lib/shell/footer";
 
 /**
  * Footer — the global link shell, from cms-svc — sf-062
@@ -66,7 +67,10 @@ export interface FooterProps {
 }
 
 export default function Footer({ footer, className = "" }: FooterProps) {
-  if (footer === null) {
+  // A stored but empty footer renders identically to an outage: no link columns,
+  // no social, no legal and no contact means the CMS face would have nothing to
+  // show, so the documented minimal shell is the honest answer.
+  if (!hasFooterContent(footer)) {
     return (
       <footer className={`sf-footer sf-footer--minimal ${className}`} data-face="minimal" aria-label="Footer">
         <div className="sf-footer__inner">
@@ -85,7 +89,8 @@ export default function Footer({ footer, className = "" }: FooterProps) {
     );
   }
 
-  const { columns, social, legal, contact, logo, wordmark, tagline, copyright, paymentIcons } = footer;
+  const { columns, social, legal, contact, logo, wordmark, tagline, copyright, paymentIcons } =
+    footer as Footer;
   const brand = wordmark ?? SITE_NAME;
 
   return (
