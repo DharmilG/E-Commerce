@@ -9,11 +9,11 @@ importers:
   .:
     dependencies:
       '@ecom/contracts':
-        specifier: file:./vendor/ecom-contracts-2.0.0.tgz
+        specifier: https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.0.0/ecom-contracts-2.0.0.tgz
         version: file:vendor/ecom-contracts-2.0.0.tgz(zod@4.6.7)
       '@ecom/messaging':
-        specifier: file:../ecom-messaging/ecom-messaging-0.6.0.tgz
-        version: file:../ecom-messaging/ecom-messaging-0.6.0.tgz(@ecom/contracts@file:vendor/ecom-contracts-2.0.0.tgz(zod@4.6.7))(@nestjs/common@12.3.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/microservices@12.3.2)(kafkajs@2.2.4)
+        specifier: https://github.com/E-Commerce-BDA/ecom-messaging/releases/download/v0.6.0/ecom-messaging-0.6.0.tgz
+        version: https://github.com/E-Commerce-BDA/ecom-messaging/releases/download/v0.6.0/ecom-messaging-0.6.0.tgz(@ecom/contracts@file:vendor/ecom-contracts-2.0.0.tgz(zod@4.6.7))(@nestjs/common@12.3.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/microservices@12.3.2)(kafkajs@2.2.4)
       '@nestjs/common':
         specifier: ^12.0.1
         version: 12.3.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
@@ -171,8 +171,8 @@ packages:
     peerDependencies:
       zod: '>=4 <5'
 
-  '@ecom/messaging@file:../ecom-messaging/ecom-messaging-0.6.0.tgz':
-    resolution: {integrity: sha512-Vq+4/oMJSlXWDmn82As8KyVM5IEeQESniK++A/2dMYaoSQphWcZsDqaeLoOV1t6xYfWc63zv1aHnhrZRceF2rQ==, tarball: file:../ecom-messaging/ecom-messaging-0.6.0.tgz}
+  '@ecom/messaging@https://github.com/E-Commerce-BDA/ecom-messaging/releases/download/v0.6.0/ecom-messaging-0.6.0.tgz':
+    resolution: {integrity: sha512-Vq+4/oMJSlXWDmn82As8KyVM5IEeQESniK++A/2dMYaoSQphWcZsDqaeLoOV1t6xYfWc63zv1aHnhrZRceF2rQ==, tarball: https://github.com/E-Commerce-BDA/ecom-messaging/releases/download/v0.6.0/ecom-messaging-0.6.0.tgz}
     version: 0.6.0
     engines: {node: '>=22'}
     peerDependencies:
@@ -2016,7 +2016,7 @@ snapshots:
     dependencies:
       zod: 4.6.7
 
-  '@ecom/messaging@file:../ecom-messaging/ecom-messaging-0.6.0.tgz(@ecom/contracts@file:vendor/ecom-contracts-2.0.0.tgz(zod@4.6.7))(@nestjs/common@12.3.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/microservices@12.3.2)(kafkajs@2.2.4)':
+  '@ecom/messaging@https://github.com/E-Commerce-BDA/ecom-messaging/releases/download/v0.6.0/ecom-messaging-0.6.0.tgz(@ecom/contracts@file:vendor/ecom-contracts-2.0.0.tgz(zod@4.6.7))(@nestjs/common@12.3.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/microservices@12.3.2)(kafkajs@2.2.4)':
     dependencies:
       '@ecom/contracts': file:vendor/ecom-contracts-2.0.0.tgz(zod@4.6.7)
     optionalDependencies:
