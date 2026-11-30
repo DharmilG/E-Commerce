@@ -1,4 +1,5 @@
 import { Icon } from "@/components/ui";
+import ChromeLink from "./ChromeLink";
 import type { ResolvedNavLink } from "@/lib/shell/navSettings";
 
 export interface NavLinksProps {
@@ -49,9 +50,9 @@ export default function NavLinks({
             {content}
           </button>
         ) : (
-          <a key={l.href} {...shared} href={l.href} className="sf-navlink">
+          <ChromeLink key={l.href} {...shared} href={l.href} className="sf-navlink">
             {content}
-          </a>
+          </ChromeLink>
         );
       })}
     </nav>

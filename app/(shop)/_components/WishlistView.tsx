@@ -28,7 +28,6 @@ export default function WishlistView({ columns, themeFallback, tones }: Wishlist
     <>
       <PageHeader
         title="Wishlist"
-        breadcrumb={[{ label: "Home", href: "/" }, { label: "Wishlist" }]}
       />
 
       {status === "loading" && items.length === 0 ? (

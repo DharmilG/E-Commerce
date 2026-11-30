@@ -48,18 +48,17 @@ describe("GET /compare", () => {
     expect(harness.ids).toBeUndefined();
   });
 
-  it("shows the prototype's breadcrumb and eyebrow in both faces", async () => {
+  it("leaves the breadcrumb to global chrome and keeps the eyebrow in both faces", async () => {
     const empty = await ComparePage({ searchParams: Promise.resolve({}) });
     const first = render(empty);
-    const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
-    expect(crumbs.textContent).toContain("Home");
-    expect(crumbs.textContent).toContain("Compare");
+    // The global BreadcrumbMount sits in the root layout, not in this page.
+    expect(screen.queryByRole("navigation", { name: "Breadcrumb" })).toBeNull();
     expect(screen.getByText("SIDE BY SIDE")).not.toBeNull();
     first.unmount();
 
     const populated = await ComparePage({ searchParams: Promise.resolve({ ids: "a" }) });
     render(populated);
-    expect(screen.getByRole("navigation", { name: "Breadcrumb" })).not.toBeNull();
+    expect(screen.queryByRole("navigation", { name: "Breadcrumb" })).toBeNull();
     expect(screen.getByText("SIDE BY SIDE")).not.toBeNull();
   });
 });

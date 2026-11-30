@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Breadcrumbs from "@/components/shell/Breadcrumbs";
 import DegradedState from "@/components/ui/DegradedState";
 import PostBlocks from "@/components/blog/PostBlocks";
 import { blogStaticParams, loadBlog } from "@/lib/cms/loadDocuments";
@@ -100,9 +99,6 @@ export default async function BlogPostPage({
 
   return (
     <article className="sf-post">
-      <Breadcrumbs
-        items={[{ label: "Home", href: "/" }, { label: "Journal", href: "/blog" }, { label: blog.title }]}
-      />
 
       <header className="sf-post__head">
         <h1 className="sf-title sf-post__title">{blog.title}</h1>

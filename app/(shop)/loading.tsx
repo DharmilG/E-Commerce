@@ -1,12 +1,6 @@
-import PageHeader from "@/components/shell/PageHeader";
-import LoadingState from "@/components/ui/LoadingState";
+import ShopSkeleton from "@/components/shell/ShopSkeleton";
 
-/** Shared (shop) loading boundary — the page shell, then the one loading face. */
+/** Shared (shop) loading boundary — a page-shaped skeleton under global chrome. */
 export default function Loading() {
-  return (
-    <>
-      <PageHeader title="Loading" />
-      <LoadingState label="Loading this page…" />
-    </>
-  );
+  return <ShopSkeleton />;
 }

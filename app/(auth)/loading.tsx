@@ -1,6 +1,6 @@
-import LoadingState from "@/components/ui/LoadingState";
+import AuthSkeleton from "@/components/shell/AuthSkeleton";
 
-/** Auth loading face — no storefront chrome, matching the conversion surface. */
+/** Auth loading face — mirrors the split so global chrome stays in place. */
 export default function Loading() {
-  return <LoadingState label="Loading…" />;
+  return <AuthSkeleton />;
 }

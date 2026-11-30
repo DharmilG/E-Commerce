@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Outfit } from "next/font/google";
+import { connection } from "next/server";
 import "./globals.css";
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/site";
 import { fetchThemeSettings } from "@/lib/cms/theme";
@@ -7,6 +8,16 @@ import { resolveThemeSettings } from "@/lib/cms/themeSettings";
 import { themeToCssVars } from "@/lib/cms/themeVars";
 import { resolveComponentGroups, resolvePalette } from "@/lib/theme/palette";
 import { paletteToThemeVars } from "@/lib/theme/vars";
+import { fetchFooter } from "@/lib/cms/footer";
+import { fetchNavSettings } from "@/lib/cms/navigation";
+import { resolveNavSettings } from "@/lib/shell/resolveNav";
+import CartProvider from "./_components/CartProvider";
+import { WishlistProvider } from "./_components/WishlistProvider";
+import { CompareProvider } from "./_components/CompareProvider";
+import NavbarMount from "./_components/NavbarMount";
+import FooterMount from "./_components/FooterMount";
+import BreadcrumbMount from "./_components/BreadcrumbMount";
+import PageViewTracker from "./_components/PageViewTracker";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -23,31 +34,31 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  // One base for every absolute URL below this segment (canonical, OG, sitemap).
-  // Without it a relative canonical in a child route fails the build.
   metadataBase: new URL(siteUrl()),
   title: SITE_NAME,
   description: SITE_DESCRIPTION,
 };
 
 /**
- * Root layout — providers + theme only.
+ * Root layout — providers, theme and GLOBAL chrome.
  *
- * A15: navbar and footer moved to the `(shop)` group so sign-in/sign-up get a
- * conversion surface without storefront chrome. The providers stay at the root
- * because a route may need the cart before it renders its own chrome.
+ * The navbar, breadcrumb and footer live above both route groups so they stay
+ * mounted when the shopper moves between `(shop)` and `(auth)`. A layout in a
+ * route group unmounts on group changes; this one does not. Providers sit here
+ * too because NavbarMount reads the cart and wishlist contexts.
  *
- * `fetchThemeSettings` never rejects: cms-svc down → stale cache → demo theme.
- * A throw in the root layout would blank every route, so this one read is the
- * only CMS dependency here.
+ * Every CMS read here is total (stale cache → demo theme/nav/footer), so a
+ * service outage cannot blank every route. `connection()` keeps the chrome
+ * request-fresh instead of freezing it into each route at build time.
  */
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // A15: shop chrome belongs to the (shop) group, not the root — auth routes
-  // get a conversion surface, not a storefront header and footer.
-  const themeResult = await fetchThemeSettings();
+  await connection();
+  const [themeResult, navResult, footerResult] = await Promise.all([
+    fetchThemeSettings(),
+    fetchNavSettings(),
+    fetchFooter(),
+  ]);
   const theme = resolveThemeSettings({ settings: themeResult.theme });
-  // The palette is a separate, versioned layer: cms-svc validation keeps raw
-  // admin CSS out, the resolver clamps it, and the emitter paints via vars.
   const palette = resolvePalette({ global: themeResult.theme?.palette });
   const groups = resolveComponentGroups({
     palette,
@@ -60,9 +71,23 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       productCard: themeResult.theme?.productCard,
     },
   });
+  const nav = resolveNavSettings({ settings: navResult.settings, global: null });
+
   return (
     <html lang="en" className={`${fraunces.variable} ${outfit.variable}`}>
-      <body style={{ ...themeToCssVars(theme), ...paletteToThemeVars(palette, groups) }}>{children}</body>
+      <body style={{ ...themeToCssVars(theme), ...paletteToThemeVars(palette, groups) }}>
+        <CartProvider drawerActions={nav.cart.drawerActions}>
+          <WishlistProvider>
+            <CompareProvider>
+              <NavbarMount nav={nav} />
+              <BreadcrumbMount />
+              {children}
+              <FooterMount footer={footerResult.footer} />
+              <PageViewTracker />
+            </CompareProvider>
+          </WishlistProvider>
+        </CartProvider>
+      </body>
     </html>
   );
 }

@@ -21,10 +21,10 @@ import type { Footer as FooterDocument } from "@ecom/contracts";
  *  the bundler, and a component test that mocks around both proves less than the
  *  two lines of DOM order it would take to check them directly. */
 const here = dirname(fileURLToPath(import.meta.url));
-// A15: shop chrome moved from the root layout to the (shop) group so auth
-// routes stay chromeless; the wiring guards below read the group layout.
+// Global chrome now lives in the root layout so it stays mounted across
+// (shop) <-> (auth) navigation; the wiring guards read that file.
 const layoutSource = readFileSync(
-  join(here, "..", "..", "app", "(shop)", "layout.tsx"),
+  join(here, "..", "..", "app", "layout.tsx"),
   "utf8",
 );
 

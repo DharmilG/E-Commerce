@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import PageHeader from "@/components/shell/PageHeader";
 import ErrorState from "@/components/ui/ErrorState";
 import PdpSections from "../../_components/PdpSections";
 import { previewTokenFromPage, type PageSearchParams } from "@/lib/admin/guard";
@@ -14,7 +13,6 @@ import { buildProductJsonLd } from "@/lib/commerce/jsonLd";
 import { resolvePhotoSettings } from "@/lib/commerce/photoSettings";
 import { buildPdpFallbackSections, pdpPageKey, summarizePdpReviews } from "@/lib/sections/pdp";
 import { resolveSections } from "@/lib/sections/resolveSections";
-import type { BreadcrumbItem } from "@/lib/shell/pageHeader";
 import type { SectionViewModel } from "@/lib/sections/viewModels";
 import PurchasePanel from "../../_components/PurchasePanel";
 import RecentlyViewed from "../../_components/RecentlyViewed";
@@ -75,7 +73,6 @@ export default async function ProductPage({
     if (result.kind === "not-found") notFound();
     return (
       <>
-        <PageHeader title="Product" />
         <ErrorState
           title="This product is temporarily unavailable"
           body="We could not reach the catalog. Please try again shortly."
@@ -92,19 +89,6 @@ export default async function ProductPage({
   }
 
   const displayed = product.effectivePrice ?? product.price;
-
-  const breadcrumb: BreadcrumbItem[] = [
-    { label: "Home", href: "/" },
-    ...(product.category
-      ? [
-          {
-            label: product.category.name,
-            href: `/products?category=${encodeURIComponent(product.category.slug)}`,
-          },
-        ]
-      : []),
-    { label: product.name },
-  ];
 
   // Per-product CMS sections, keyed by product id (never slug). The
   // `pdp-default` blueprint is materialized into this page by the admin
@@ -160,7 +144,6 @@ export default async function ProductPage({
 
   return (
     <>
-      <PageHeader breadcrumb={breadcrumb} />
 
       <PurchasePanel
         productId={product.id}

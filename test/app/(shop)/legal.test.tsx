@@ -65,7 +65,8 @@ describe("legal/company routes share one renderer", () => {
     expect(container.querySelector(".sf-page__title")?.textContent).toBe("About us");
     expect(container.querySelector(".sf-prose p")?.textContent).toBe("We are a shop.");
     expect(container.querySelector("details.sf-faq__item")).not.toBeNull();
-    expect(container.querySelector(".sf-page-header__crumbs a")?.getAttribute("href")).toBe("/");
+    // Crumbs are global chrome now; the document itself owns one heading only.
+    expect(container.querySelector(".sf-page-header__crumbs")).toBeNull();
   });
 
   it("a missing document is notFound, not an error page", async () => {

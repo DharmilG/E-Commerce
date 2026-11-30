@@ -18,12 +18,6 @@ export default async function OrderDetailPage({
     <>
       <PageHeader
         title="Order Details"
-        breadcrumb={[
-          { label: "Home", href: "/" },
-          { label: "Account", href: "/account" },
-          { label: "Orders", href: "/account/orders" },
-          { label: id },
-        ]}
       />
       <div className="mt-6">
         <OrderConfirmation

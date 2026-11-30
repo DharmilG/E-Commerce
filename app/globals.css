@@ -5,6 +5,9 @@
   /* sf-084 semantic mirrors of DEFAULT_PALETTE. The layout emits these names
      on <body> from the resolved palette; these keep every token defined before
      that read. Component defaults below are references, never a second copy. */
+  /* Skeleton tokens mirror DEFAULT_SKELETON and the shared surfaces. */
+  --sf-skeleton-bg: var(--color-section-bg);
+  --sf-skeleton-shine: var(--color-surface);
   --sf-color-brand: #0077B6;
   --sf-color-brand-hover: #023E8A;
   --sf-color-on-brand: #FFFFFF;
@@ -4532,9 +4535,94 @@ body {
      get the same spacing as a full header. */
   padding: 0 0 var(--page-header-pad-bottom, 20px);
 }
+/* Skeleton — route-level loading faces. Paint resolves through --sf-skeleton-*
+   vars mirroring DEFAULT_SKELETON; the shimmer is transform-based so it never
+   touches opacity on a live face, and reduced motion makes it static. */
+@keyframes sf-skeleton-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+.sf-skeleton {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: var(--sf-skeleton-bg);
+  border-radius: var(--sf-skeleton-radius, 6px);
+}
+.sf-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--sf-skeleton-bg), var(--sf-skeleton-shine), var(--sf-skeleton-bg));
+  transform: translateX(-100%);
+  animation: sf-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+.sf-skeleton__group {
+  display: grid;
+  gap: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-skeleton::after { animation: none; transform: none; }
+}
+/* Composed loading faces use the same 1120px shell and grid halves as the real
+   auth/shop pages, so the skeleton never shifts the layout when data arrives. */
+.sf-skeleton-auth,
+.sf-skeleton-page {
+  max-width: var(--auth-page-width, 1120px);
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+.sf-skeleton-auth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.sf-skeleton-auth__hero,
+.sf-skeleton-auth__form {
+  display: grid;
+  align-content: center;
+  gap: 16px;
+  min-height: 400px;
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.sf-skeleton-page {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+.sf-skeleton-page[data-rail="true"] {
+  grid-template-columns: 220px 1fr;
+}
+.sf-skeleton-page__body {
+  display: grid;
+  gap: 20px;
+}
+.sf-skeleton-page__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+}
+.sf-skeleton-page__card {
+  display: grid;
+  gap: 10px;
+}
+@media (max-width: 640px) {
+  .sf-skeleton-auth,
+  .sf-skeleton-page[data-rail="true"] {
+    grid-template-columns: 1fr;
+  }
+}
+
 .sf-page-header__crumbs {
   padding-top: var(--page-header-pad-top, 28px);
   margin-bottom: var(--page-header-crumb-gap, 12px);
+}
+/* The global crumb row sits directly under the persistent navbar; it shares
+   the crumb block and the same page gutter as the navbar and footer. */
+.sf-global-crumbs {
+  padding-inline: var(--sf-page-pad);
 }
 .sf-page-header__crumb-list {
   display: flex;

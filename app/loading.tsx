@@ -1,6 +1,6 @@
-import LoadingState from "@/components/ui/LoadingState";
+import ShopSkeleton from "@/components/shell/ShopSkeleton";
 
-/** Root loading fallback — the one loading face, no route chrome. */
+/** Root loading fallback — a page-shaped skeleton; root chrome stays mounted. */
 export default function Loading() {
-  return <LoadingState label="Loading…" />;
+  return <ShopSkeleton />;
 }

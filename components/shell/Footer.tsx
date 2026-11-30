@@ -1,6 +1,7 @@
 import type { Footer } from "@ecom/contracts";
 import PaymentIcon from "@/components/shell/PaymentIcon";
 import SocialIcon from "@/components/shell/SocialIcon";
+import ChromeLink from "./ChromeLink";
 import { SITE_NAME } from "@/lib/site";
 
 /**
@@ -55,7 +56,7 @@ function ExternalLink({ href, children }: { href: string; children: React.ReactN
       {children}
     </a>
   ) : (
-    <a href={href}>{children}</a>
+    <ChromeLink href={href}>{children}</ChromeLink>
   );
 }
 
@@ -74,7 +75,7 @@ export default function Footer({ footer, className = "" }: FooterProps) {
             <ul role="list">
               {FALLBACK_FOOTER_LINKS.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href}>{link.label}</a>
+                  <ChromeLink href={link.href}>{link.label}</ChromeLink>
                 </li>
               ))}
             </ul>

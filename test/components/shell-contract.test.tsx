@@ -46,16 +46,27 @@ describe("shell contract", () => {
     expect(pageHeader).not.toMatch(/sf-page-header__crumb-list/);
   });
 
-  it("puts the shop chrome outside the padded page container", () => {
-    const layout = source("app/(shop)/layout.tsx");
-    const order = [
-      layout.indexOf("<NavbarMount"),
-      layout.indexOf('<div className="sf-shop">'),
-      layout.indexOf("<FooterMount"),
-    ];
-    expect(order[0]).toBeLessThan(order[1]);
-    expect(order[1]).toBeLessThan(order[2]);
-    expect(layout).toContain("</div>\n          <FooterMount");
+  it("keeps chrome in the root layout so it survives route-group changes", () => {
+    const root = source("app/layout.tsx");
+    const shop = source("app/(shop)/layout.tsx");
+    expect(root).toContain("<NavbarMount");
+    expect(root).toContain("<BreadcrumbMount");
+    expect(root).toContain("<FooterMount");
+    expect(shop).not.toMatch(/NavbarMount|FooterMount/);
+    const navbar = root.indexOf("<NavbarMount");
+    const crumb = root.indexOf("<BreadcrumbMount");
+    const children = root.indexOf("{children}");
+    const footer = root.indexOf("<FooterMount");
+    expect(navbar).toBeLessThan(crumb);
+    expect(crumb).toBeLessThan(children);
+    expect(footer).toBeGreaterThan(children);
+  });
+
+  it("uses one global crumb row built from the shared blocks", () => {
+    const mount = source("app/_components/BreadcrumbMount.tsx");
+    expect(mount).toMatch(/<Breadcrumbs /);
+    expect(mount).toMatch(/resolveGlobalBreadcrumbs/);
+    expect(mount).toMatch(/usePathname/);
   });
 
   it("does not reserve phantom chrome height on auth routes", () => {

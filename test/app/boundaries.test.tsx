@@ -38,12 +38,14 @@ describe("route boundaries (sf-095)", () => {
     expect(retry).toHaveBeenCalledTimes(1);
   });
 
-  it("uses the one loading face with aria-busy in both scopes", () => {
+  it("uses page-shaped skeletons with aria-busy in both scopes", () => {
     const root = render(<RootLoading />);
     expect(root.container.querySelector('[role="status"]')).not.toBeNull();
     expect(root.container.querySelector('[aria-busy="true"]')).not.toBeNull();
+    expect(root.container.querySelectorAll(".sf-skeleton").length).toBeGreaterThan(0);
     root.unmount();
-    render(<ShopLoading />);
-    expect(screen.getByText("Loading this page…")).not.toBeNull();
+    const shop = render(<ShopLoading />);
+    expect(shop.container.querySelector('[aria-busy="true"]')).not.toBeNull();
+    expect(shop.container.querySelectorAll(".sf-skeleton").length).toBeGreaterThan(0);
   });
 });

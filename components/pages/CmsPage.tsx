@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import type { Page } from "@ecom/contracts";
-import Breadcrumbs from "@/components/shell/Breadcrumbs";
 import PageBlocks from "@/components/pages/PageBlocks";
 
 /**
@@ -28,7 +27,6 @@ export default function CmsPage({ page }: CmsPageProps) {
 
   return (
     <article className="sf-page">
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: page.title }]} />
       <header className="sf-page__head">
         <h1 className="sf-title sf-page__title">{page.title}</h1>
       </header>

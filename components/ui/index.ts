@@ -23,6 +23,8 @@ export { default as QuantityStepper } from "./QuantityStepper";
 export type { QuantityStepperProps } from "./QuantityStepper";
 export { default as EmptyState } from "./EmptyState";
 export type { EmptyStateProps } from "./EmptyState";
+export { default as Skeleton } from "./Skeleton";
+export type { SkeletonProps } from "./Skeleton";
 export { default as LoadingState } from "./LoadingState";
 export type { LoadingStateProps } from "./LoadingState";
 export { default as ErrorState } from "./ErrorState";

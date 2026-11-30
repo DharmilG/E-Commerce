@@ -117,7 +117,6 @@ export default async function ProductsPage({
     <>
       <PageHeader
         title={data.title}
-        breadcrumb={data.breadcrumb.length > 0 ? data.breadcrumb : undefined}
       />
       <ListingShell
         categories={data.facets.categories}

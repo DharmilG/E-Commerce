@@ -1,4 +1,5 @@
 import { resolveBreadcrumbs, type BreadcrumbItem } from "@/lib/shell/pageHeader";
+import ChromeLink from "./ChromeLink";
 
 /**
  * Breadcrumbs — `PageHeader`'s crumb row with no title block — sf-063
@@ -31,7 +32,7 @@ export default function Breadcrumbs({ items, className = "" }: BreadcrumbsProps)
             {crumb.current ? (
               <span aria-current="page">{crumb.label}</span>
             ) : crumb.href ? (
-              <a href={crumb.href}>{crumb.label}</a>
+              <ChromeLink href={crumb.href}>{crumb.label}</ChromeLink>
             ) : (
               <span>{crumb.label}</span>
             )}

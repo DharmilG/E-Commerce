@@ -62,11 +62,6 @@ export default function OrdersView() {
     <>
       <PageHeader
         title="Order History"
-        breadcrumb={[
-          { label: "Home", href: "/" },
-          { label: "Account", href: "/account" },
-          { label: "Orders" },
-        ]}
       />
 
       {status === "loading" || status === "idle" ? (

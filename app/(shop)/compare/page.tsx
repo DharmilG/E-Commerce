@@ -31,7 +31,6 @@ export default async function ComparePage({
     <PageHeader
       eyebrow="SIDE BY SIDE"
       title="Compare products"
-      breadcrumb={[{ label: "Home", href: "/" }, { label: "Compare" }]}
     />
   );
 
