@@ -2,7 +2,7 @@
 
 > Scope: human-readable mirror of `tasks.json`. `tasks.json` is canonical.
 > Status: Active | Date: 2026-11-24
-> Counts: **243 total = 238 done + 0 in-progress + 5 backlog**
+> Counts: **244 total = 239 done + 0 in-progress + 5 backlog**
 > Truth rule: “core complete” is **not** “feature complete”. Every actionable
 > pending item has a task ID in `tasks.json`; named debt may stay untracked
 > until specified, and deliberate debt may stay untracked by decision. No
@@ -173,7 +173,7 @@ worker without touching the API.
 
 | Repo | Total | Done | In progress | Backlog | Next up |
 |---|---:|---:|---:|---:|---|
-| `storefront-ui` | 105 | 105 | 0 | 0 | — (queue empty) |
+| `storefront-ui` | 106 | 106 | 0 | 0 | — (queue empty) |
 | `ecom-contracts` | 8 | 7 | 0 | 1 | — (queue empty) |
 | `ecom-messaging` | 0 | 0 | 0 | 0 | — (queue empty) |
 | `auth-svc` | 6 | 6 | 0 | 0 | — (queue empty) |

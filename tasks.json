@@ -2,14 +2,14 @@
   "version": 2,
   "updatedAt": "2026-11-30",
   "summary": {
-    "total": 243,
-    "done": 238,
+    "total": 244,
+    "done": 239,
     "in_progress": 0,
     "backlog": 5,
     "byRepo": {
       "storefront-ui": {
-        "total": 105,
-        "done": 105,
+        "total": 106,
+        "done": 106,
         "in_progress": 0,
         "backlog": 0
       },
@@ -3233,6 +3233,33 @@
           ],
           "acceptance": [
             "All four loading.tsx files render skeletons; root chrome stays mounted during loading."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "sf-106",
+          "title": "storefront: fallback footer for an unconfigured CMS document",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-30",
+          "finished": "2026-11-30",
+          "phase": "P6",
+          "priority": "P2",
+          "kind": "fix",
+          "transport": "none",
+          "dependsOn": [
+            "sf-102"
+          ],
+          "log": "TASKS/done/sf-106-footer-empty-fallback.md",
+          "key_decisions": [
+            "Content question lives in a pure resolver, not in Footer. Rejected: an inline emptiness check inside the component, which would duplicate the decision at the other call site later.",
+            "Decoration-only documents (wordmark/tagline/copyright/payment icons) still fall back. Rejected: counting them, which renders a footer with no links."
+          ],
+          "acceptance": [
+            "Footer renders the minimal shell for null, undefined and {} documents.",
+            "CMS face appears as soon as one column, social, legal link or contact value exists.",
+            "258 files / 1718 tests, tsc clean, build green."
           ],
           "verified": true,
           "follow_ups": []
