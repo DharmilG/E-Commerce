@@ -4,6 +4,16 @@ Shared component rules live in `AGENTS.md` §3 and the cross-repo design docs.
 This file indexes the dumb components owned here; each entry follows the
 five-section shape of `Documentation/components/button.md`.
 
+## Footer chrome parity — sf-107
+
+`components/shell/Footer.tsx` paints the prototype's footer on both faces: the
+social chip is a 34×34 hover surface, the payment chip is a 28px bordered/filled
+row with hover brightening, column headings use a muted on-dark tone, and the
+minimal (CMS-outage) face renders the wordmark, the four real routes, a
+copyright line and the six static payment marks so an outage reads as deliberate.
+Every fill, size and colour resolves through the existing `--footer-*` vars, so
+the admin theme editor still owns them.
+
 ## Footer content resolver (`shell/../lib/shell/footer.ts`) — sf-106
 
 `hasFooterContent(footer)` decides whether a footer document carries anything a

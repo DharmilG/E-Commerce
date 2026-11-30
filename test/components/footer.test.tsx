@@ -176,7 +176,11 @@ describe("Footer — the CMS face", () => {
     expect(withLogo.container.querySelector("img.sf-footer__logo")).not.toBeNull();
     withLogo.unmount();
 
-    const without = render(<Footer footer={{ wordmark: "plain" }} />);
+    // The CMS face with one link column and no art: no <img> of any kind.
+    const without = render(
+      <Footer footer={{ columns: [{ title: "Shop", links: [{ label: "All", href: "/products" }] }] }} />,
+    );
+    expect(without.container.querySelector("img.sf-footer__logo")).toBeNull();
     expect(without.container.querySelector("img")).toBeNull();
   });
 });
@@ -191,10 +195,14 @@ describe("Footer — the minimal (CMS-down) face", () => {
     ).map((a) => a.getAttribute("href"));
     expect(links).toEqual(["/products", "/about", "/privacy", "/terms"]);
     expect(links).toEqual(FALLBACK_FOOTER_LINKS.map((link) => link.href));
-    // Nothing invented: no columns, no contact, no copyright the code made up.
+    // No invented navigation: no CMS columns, no contact block, no social row.
     expect(container.querySelector(".sf-footer__columns")).toBeNull();
     expect(container.querySelector(".sf-footer__contact")).toBeNull();
-    expect(container.querySelector(".sf-footer__copyright")).toBeNull();
+    expect(container.querySelector(".sf-footer__social")).toBeNull();
+    // Payment marks and copyright are the deliberate outage-shell additions:
+    // static platform artwork plus a site-owned line, not merchant content.
+    expect(container.querySelectorAll(".sf-footer__minimal-payments .sf-footer__pay").length).toBeGreaterThan(0);
+    expect(container.querySelector(".sf-footer__copyright")).not.toBeNull();
   });
 
   it("is exported as data so the route list can be checked against the app", () => {

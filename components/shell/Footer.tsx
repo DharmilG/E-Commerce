@@ -1,5 +1,5 @@
 import type { Footer } from "@ecom/contracts";
-import PaymentIcon from "@/components/shell/PaymentIcon";
+import PaymentIcon, { PAYMENT_ICON_ASSETS } from "@/components/shell/PaymentIcon";
 import SocialIcon from "@/components/shell/SocialIcon";
 import ChromeLink from "./ChromeLink";
 import { SITE_NAME } from "@/lib/site";
@@ -47,6 +47,22 @@ export const FALLBACK_FOOTER_LINKS = [
   { label: "Terms", href: "/terms" },
 ] as const;
 
+/**
+ * Payment marks shown on the minimal face. These are committed platform
+ * artwork, not merchant content, so an outage still reads as a designed footer
+ * instead of a broken one. Order matches the prototype's payment row.
+ */
+export const FALLBACK_PAYMENT_KEYS = [
+  "visa",
+  "mastercard",
+  "paypal",
+  "applepay",
+  "gpay",
+  "upi",
+] as const;
+
+export const FALLBACK_COPYRIGHT_YEAR = 2026;
+
 function isExternal(href: string): boolean {
   return /^https?:\/\//i.test(href);
 }
@@ -71,19 +87,36 @@ export default function Footer({ footer, className = "" }: FooterProps) {
   // no social, no legal and no contact means the CMS face would have nothing to
   // show, so the documented minimal shell is the honest answer.
   if (!hasFooterContent(footer)) {
+    const paymentKeys = FALLBACK_PAYMENT_KEYS.filter((key) => PAYMENT_ICON_ASSETS[key] !== undefined);
     return (
       <footer className={`sf-footer sf-footer--minimal ${className}`} data-face="minimal" aria-label="Footer">
         <div className="sf-footer__inner">
-          <p className="sf-footer__wordmark">{SITE_NAME}</p>
-          <nav className="sf-footer__fallback" aria-label="Site links">
-            <ul role="list">
-              {FALLBACK_FOOTER_LINKS.map((link) => (
-                <li key={link.href}>
-                  <ChromeLink href={link.href}>{link.label}</ChromeLink>
+          <div className="sf-footer__brand">
+            <p className="sf-footer__wordmark">{SITE_NAME}</p>
+            <nav className="sf-footer__fallback" aria-label="Site links">
+              <ul role="list">
+                {FALLBACK_FOOTER_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <ChromeLink href={link.href}>{link.label}</ChromeLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+          <div className="sf-footer__minimal-payments">
+            <ul className="sf-footer__payments" role="list" aria-label="Accepted payment methods">
+              {paymentKeys.map((key) => (
+                <li key={key} className="sf-footer__pay" data-icon={key}>
+                  <PaymentIcon icon={key} className="sf-footer__pay-img" />
                 </li>
               ))}
             </ul>
-          </nav>
+          </div>
+          <div className="sf-footer__legal">
+            <p className="sf-footer__copyright">
+              © {FALLBACK_COPYRIGHT_YEAR} {SITE_NAME}. All prices in USD.
+            </p>
+          </div>
         </div>
       </footer>
     );
