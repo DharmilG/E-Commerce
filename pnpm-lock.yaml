@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@ecom/contracts':
-        specifier: file:../../ecom-contracts/ecom-contracts-2.2.0.tgz
-        version: file:../../ecom-contracts/ecom-contracts-2.2.0.tgz(zod@4.6.7)
+        specifier: https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz
+        version: https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz(zod@4.6.7)
       lucide-react:
         specifier: ^1.46.0
         version: 1.47.0(react@19.2.8)
@@ -198,8 +198,8 @@ packages:
     resolution: {integrity: sha512-QxULHAm7cNu72w97JUNCBFODFaXpbDg+dP8b/oWFAZ2MTRppA3U00Y2L1HqaS4J6yBqxwa/Y3nMBaxVKbB/NsA==}
     engines: {node: '>=20.19.0'}
 
-  '@ecom/contracts@file:../../ecom-contracts/ecom-contracts-2.2.0.tgz':
-    resolution: {integrity: sha512-LuzYZzldMembV3Nr+zoeK1mhdomEvyJX7QlHdxnPy1yCsLb2NfRV0QKdwvEiiBCjzfxvBRxJ5inshIP5UAPtqQ==, tarball: file:../../ecom-contracts/ecom-contracts-2.2.0.tgz}
+  '@ecom/contracts@https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz':
+    resolution: {integrity: sha512-n7Z2KZY32ODfkYuMp+2jOG04TSNmDIMCXSWHD1sNRwpq+DUOZI5K0sUtuK5VpNLW94r8K/ejMiqkIF7qDp5gSQ==, tarball: https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz}
     version: 2.2.0
     engines: {node: '>=22'}
     peerDependencies:
@@ -2753,7 +2753,7 @@ snapshots:
 
   '@csstools/css-tokenizer@4.0.0': {}
 
-  '@ecom/contracts@file:../../ecom-contracts/ecom-contracts-2.2.0.tgz(zod@4.6.7)':
+  '@ecom/contracts@https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz(zod@4.6.7)':
     dependencies:
       zod: 4.6.7
 

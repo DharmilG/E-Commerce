@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -12,7 +15,7 @@
     "test:e2e:live": "node e2e/checkout-live.mjs"
   },
   "dependencies": {
-    "@ecom/contracts": "file:../../ecom-contracts/ecom-contracts-2.2.0.tgz",
+    "@ecom/contracts": "https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz",
     "lucide-react": "^1.46.0",
     "next": "16.3.4",
     "react": "19.2.8",
