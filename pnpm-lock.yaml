@@ -12,11 +12,11 @@ importers:
         specifier: ^3.1161.0
         version: 3.1161.0
       '@ecom/contracts':
-        specifier: file:..\ecom-contracts\ecom-contracts-2.2.0.tgz
-        version: file:../ecom-contracts/ecom-contracts-2.2.0.tgz(zod@4.6.7)
+        specifier: https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz
+        version: https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz(zod@4.6.7)
       '@ecom/messaging':
-        specifier: file:..\ecom-messaging\ecom-messaging-0.6.0.tgz
-        version: file:../ecom-messaging/ecom-messaging-0.6.0.tgz(@aws-sdk/client-sqs@3.1161.0)(@ecom/contracts@file:../ecom-contracts/ecom-contracts-2.2.0.tgz(zod@4.6.7))(@nestjs/common@12.2.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(kafkajs@2.2.4)
+        specifier: https://github.com/E-Commerce-BDA/ecom-messaging/releases/download/v0.6.0/ecom-messaging-0.6.0.tgz
+        version: https://github.com/E-Commerce-BDA/ecom-messaging/releases/download/v0.6.0/ecom-messaging-0.6.0.tgz(@aws-sdk/client-sqs@3.1161.0)(@ecom/contracts@https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz(zod@4.6.7))(@nestjs/common@12.2.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(kafkajs@2.2.4)
       '@nestjs/common':
         specifier: ^12.0.1
         version: 12.2.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
@@ -228,15 +228,15 @@ packages:
     resolution: {integrity: sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==}
     engines: {node: '>=0.1.90'}
 
-  '@ecom/contracts@file:../ecom-contracts/ecom-contracts-2.2.0.tgz':
-    resolution: {integrity: sha512-LuzYZzldMembV3Nr+zoeK1mhdomEvyJX7QlHdxnPy1yCsLb2NfRV0QKdwvEiiBCjzfxvBRxJ5inshIP5UAPtqQ==, tarball: file:../ecom-contracts/ecom-contracts-2.2.0.tgz}
+  '@ecom/contracts@https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz':
+    resolution: {integrity: sha512-n7Z2KZY32ODfkYuMp+2jOG04TSNmDIMCXSWHD1sNRwpq+DUOZI5K0sUtuK5VpNLW94r8K/ejMiqkIF7qDp5gSQ==, tarball: https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz}
     version: 2.2.0
     engines: {node: '>=22'}
     peerDependencies:
       zod: '>=4 <5'
 
-  '@ecom/messaging@file:../ecom-messaging/ecom-messaging-0.6.0.tgz':
-    resolution: {integrity: sha512-Vq+4/oMJSlXWDmn82As8KyVM5IEeQESniK++A/2dMYaoSQphWcZsDqaeLoOV1t6xYfWc63zv1aHnhrZRceF2rQ==, tarball: file:../ecom-messaging/ecom-messaging-0.6.0.tgz}
+  '@ecom/messaging@https://github.com/E-Commerce-BDA/ecom-messaging/releases/download/v0.6.0/ecom-messaging-0.6.0.tgz':
+    resolution: {integrity: sha512-2iW84vZhho76opOlyXlUI3pJ0kawLkZ1Ata2L2LJPJUGXnBPlXTDYz26f0BaKh/h0+y3Uei1fiIscxVfcRbOUg==, tarball: https://github.com/E-Commerce-BDA/ecom-messaging/releases/download/v0.6.0/ecom-messaging-0.6.0.tgz}
     version: 0.6.0
     engines: {node: '>=22'}
     peerDependencies:
@@ -2458,13 +2458,13 @@ snapshots:
   '@colors/colors@1.5.0':
     optional: true
 
-  '@ecom/contracts@file:../ecom-contracts/ecom-contracts-2.2.0.tgz(zod@4.6.7)':
+  '@ecom/contracts@https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz(zod@4.6.7)':
     dependencies:
       zod: 4.6.7
 
-  '@ecom/messaging@file:../ecom-messaging/ecom-messaging-0.6.0.tgz(@aws-sdk/client-sqs@3.1161.0)(@ecom/contracts@file:../ecom-contracts/ecom-contracts-2.2.0.tgz(zod@4.6.7))(@nestjs/common@12.2.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(kafkajs@2.2.4)':
+  '@ecom/messaging@https://github.com/E-Commerce-BDA/ecom-messaging/releases/download/v0.6.0/ecom-messaging-0.6.0.tgz(@aws-sdk/client-sqs@3.1161.0)(@ecom/contracts@https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz(zod@4.6.7))(@nestjs/common@12.2.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(kafkajs@2.2.4)':
     dependencies:
-      '@ecom/contracts': file:../ecom-contracts/ecom-contracts-2.2.0.tgz(zod@4.6.7)
+      '@ecom/contracts': https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz(zod@4.6.7)
     optionalDependencies:
       '@aws-sdk/client-sqs': 3.1161.0
       '@nestjs/common': 12.2.0(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
