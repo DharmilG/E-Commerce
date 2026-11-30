@@ -2,14 +2,14 @@
   "version": 2,
   "updatedAt": "2026-11-30",
   "summary": {
-    "total": 239,
-    "done": 234,
+    "total": 243,
+    "done": 238,
     "in_progress": 0,
     "backlog": 5,
     "byRepo": {
       "storefront-ui": {
-        "total": 101,
-        "done": 101,
+        "total": 105,
+        "done": 105,
         "in_progress": 0,
         "backlog": 0
       },
@@ -3130,6 +3130,109 @@
             "Mobile stacked panel keeps a 320px min-height.",
             "252 files / 1696 tests, tsc clean, next build green.",
             "Browser verified at 1536px and 390px on port 3002."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "sf-102",
+          "title": "storefront: persistent global chrome in root layout",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-30",
+          "finished": "2026-11-30",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "sf-101"
+          ],
+          "log": "TASKS/done/sf-102-global-chrome-root-layout.md",
+          "key_decisions": [
+            "Root layout is above both route groups, so chrome survives group navigation. Rejected: copying chrome into (auth), which would remount it on every group change.",
+            "Internal chrome links use one shared ChromeLink (next/link) so navigation is client-side. Rejected: plain anchors, which force a document reload."
+          ],
+          "acceptance": [
+            "Navbar, breadcrumb, footer, providers and PageViewTracker in app/layout.tsx.",
+            "Group layouts contain no chrome.",
+            "Browser: same navbar/footer DOM nodes after client navigation."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "sf-103",
+          "title": "storefront: one global breadcrumb for every route",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-30",
+          "finished": "2026-11-30",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "sf-102"
+          ],
+          "log": "TASKS/done/sf-103-global-breadcrumb.md",
+          "key_decisions": [
+            "Pure route map returns the existing BreadcrumbItem shape; reuses Breadcrumbs and resolveBreadcrumbs. Rejected: a second crumb implementation.",
+            "Per-page breadcrumb props retired from all call sites."
+          ],
+          "acceptance": [
+            "BreadcrumbMount renders on auth and shop routes.",
+            "Home has no crumbs.",
+            "Dynamic UUID segments never rendered raw."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "sf-104",
+          "title": "storefront: Skeleton dumb primitive with shimmer",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-30",
+          "finished": "2026-11-30",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "sf-102"
+          ],
+          "log": "TASKS/done/sf-104-skeleton-primitive.md",
+          "key_decisions": [
+            "One resolver default and mirrored CSS vars. Rejected: component-local defaults.",
+            "Shimmer is transform-based and stopped under reduced motion; no opacity on live faces."
+          ],
+          "acceptance": [
+            "Five artifacts complete; 3 tests pass (resolver, style, contract)."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "sf-105",
+          "title": "storefront: skeleton route loading faces",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-30",
+          "finished": "2026-11-30",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "sf-104"
+          ],
+          "log": "TASKS/done/sf-105-skeleton-loading-faces.md",
+          "key_decisions": [
+            "Loading faces mirror real page geometry so data arrival does not shift layout. Rejected: spinner-only faces."
+          ],
+          "acceptance": [
+            "All four loading.tsx files render skeletons; root chrome stays mounted during loading."
           ],
           "verified": true,
           "follow_ups": []
