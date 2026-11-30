@@ -1,21 +1,21 @@
 {
   "version": 2,
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-11-30",
   "summary": {
-    "total": 236,
-    "done": 231,
+    "total": 238,
+    "done": 233,
     "in_progress": 0,
     "backlog": 5,
     "byRepo": {
       "storefront-ui": {
-        "total": 99,
-        "done": 99,
+        "total": 100,
+        "done": 100,
         "in_progress": 0,
         "backlog": 0
       },
       "admin-app": {
-        "total": 17,
-        "done": 16,
+        "total": 18,
+        "done": 17,
         "in_progress": 0,
         "backlog": 1
       },
@@ -3077,6 +3077,33 @@
           ],
           "verified": true,
           "follow_ups": []
+        },
+        {
+          "id": "sf-100",
+          "title": "storefront: switch contracts dependency to GitHub Release URL",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-30",
+          "finished": "2026-11-30",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "chore",
+          "transport": "none",
+          "dependsOn": [
+            "sf-098"
+          ],
+          "log": "TASKS/done/sf-100-release-url-dependency.md",
+          "key_decisions": [
+            "Use public GitHub Release asset URLs instead of local file: tarballs. Reason: Vercel checkout has no sibling repo. Rejected: scope rename to match GitHub org.",
+            "Preserve existing contracts versions 2.0.0 and 2.2.0. Reason: a version-unification wave is separate from a build fix."
+          ],
+          "acceptance": [
+            "All 13 repos reference release URLs; no local tarball paths remain in tracked package.json/lockfiles.",
+            "Clean pnpm install --frozen-lockfile and build pass in storefront and admin.",
+            "pnpm test and typecheck pass in both frontends."
+          ],
+          "verified": true,
+          "follow_ups": []
         }
       ],
       "messaging": {
@@ -3609,6 +3636,31 @@
           ],
           "acceptance": [
             "Editing a token repaints the preview frame; published visitors see no change until save."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "adm-019",
+          "title": "admin: switch contracts dependency to GitHub Release URL",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-30",
+          "finished": "2026-11-30",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "chore",
+          "transport": "none",
+          "dependsOn": [],
+          "log": "TASKS/done/adm-019-release-url-dependency.md",
+          "key_decisions": [
+            "Use public GitHub Release asset URLs instead of local file: tarballs. Reason: Vercel checkout has no sibling repo. Rejected: scope rename to match GitHub org.",
+            "Preserve existing contracts versions 2.0.0 and 2.2.0. Reason: a version-unification wave is separate from a build fix."
+          ],
+          "acceptance": [
+            "All 13 repos reference release URLs; no local tarball paths remain in tracked package.json/lockfiles.",
+            "Clean pnpm install --frozen-lockfile and build pass in storefront and admin.",
+            "pnpm test and typecheck pass in both frontends."
           ],
           "verified": true,
           "follow_ups": []
