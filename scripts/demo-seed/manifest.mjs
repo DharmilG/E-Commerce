@@ -846,7 +846,7 @@ export const FOOTER = {
   ],
   contact: { email: SITE.supportEmail, phone: SITE.phone, address: SITE.address },
   copyright: `© ${new Date().getUTCFullYear()} ${SITE.name}. All prices in USD.`,
-  paymentIcons: ["visa", "mastercard", "paypal", "applepay", "gpay"],
+  paymentIcons: ["visa", "mastercard", "paypal", "applepay", "gpay", "upi"],
 };
 
 export const TESTIMONIALS = [
