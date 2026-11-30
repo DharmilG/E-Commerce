@@ -37,7 +37,7 @@
     "test:local": "node --test scripts/*.test.mjs scripts/observability/*.test.mjs scripts/e2e/*.test.mjs scripts/dlq/*.test.mjs"
   },
   "dependencies": {
-    "@ecom/contracts": "file:..\\ecom-contracts\\ecom-contracts-2.2.0.tgz"
+    "@ecom/contracts": "https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz"
   },
   "devDependencies": {
     "@playwright/test": "1.64.0",
