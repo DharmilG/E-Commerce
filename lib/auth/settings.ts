@@ -50,6 +50,7 @@ export const AUTH_LIMITS = {
   overlay: { min: 0, max: 80 },
   logoHeight: { min: 16, max: 64 },
   pageFadeMs: { min: 150, max: 300 },
+  pageWidth: { min: 800, max: 1440 },
 } as const;
 
 
@@ -58,6 +59,7 @@ export interface AuthLayoutField {
   panelSide?: PanelSide;
   ratio?: SplitRatio;
   mobile?: AuthMobile;
+  pageWidth?: number;
 }
 
 export interface AuthFormField {
@@ -176,7 +178,7 @@ export type ResolvedPanelGradient =
   | { type: "conic"; from: number; at: string; stops: ResolvedGradientStop[] };
 
 export interface ResolvedAuthStyle {
-  layout: { mode: AuthMode; panelSide: PanelSide; ratio: SplitRatio; mobile: AuthMobile };
+  layout: { mode: AuthMode; panelSide: PanelSide; ratio: SplitRatio; mobile: AuthMobile; pageWidth: number };
   form: { surface: FormSurface; radius: number; width: number; elevation: FormElevation };
   inputs: {
     bg: string;
@@ -247,7 +249,7 @@ const DEFAULT_ELEMENT = (size: number, weight: number, color: string, align: Tex
 });
 
 const DEFAULT_STYLE_BODY = {
-  layout: { mode: "split" as AuthMode, panelSide: "left" as PanelSide, ratio: "50-50" as SplitRatio, mobile: "stacked" as AuthMobile },
+  layout: { mode: "split" as AuthMode, panelSide: "left" as PanelSide, ratio: "50-50" as SplitRatio, mobile: "stacked" as AuthMobile, pageWidth: 1120 },
   form: { surface: "white" as FormSurface, radius: 12, width: 400, elevation: "floating" as FormElevation },
   inputs: {
     bg: "#ffffff",

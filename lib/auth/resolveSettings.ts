@@ -131,7 +131,11 @@ function resolvePage(
   const builtin = DEFAULT_AUTH_SETTINGS[key];
   const sh = <K extends keyof AuthPageOverrides>(group: K): AuthPageOverrides[K] | undefined =>
     isolateFromShared && pageStyle?.[group] !== undefined ? undefined : shared?.[group];
-  const layout = mergeGroup(builtin.layout, global?.layout, sh("layout"), pageStyle?.layout);
+  const layoutRaw = mergeGroup(builtin.layout, global?.layout, sh("layout"), pageStyle?.layout);
+  const layout = {
+    ...layoutRaw,
+    pageWidth: clampInt(layoutRaw.pageWidth, L.pageWidth.min, L.pageWidth.max, builtin.layout.pageWidth),
+  };
   const form = mergeGroup(builtin.form, global?.form, sh("form"), pageStyle?.form);
   const rawInputs = mergeGroup(builtin.inputs, global?.inputs, sh("inputs"), pageStyle?.inputs);
   type PanelNoGradient = Omit<AuthPanelField, "gradient">;

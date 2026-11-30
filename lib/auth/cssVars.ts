@@ -76,6 +76,7 @@ export function authCssVars(style: ResolvedAuthStyle): Record<string, string> {
     "--auth-form-bg": FORM_SURFACES[style.form.surface],
     "--auth-form-radius": `${style.form.radius}px`,
     "--auth-form-width": `${style.form.width}px`,
+    "--auth-page-width": `${style.layout.pageWidth}px`,
     "--auth-form-border": chrome.border,
     "--auth-form-shadow": chrome.shadow,
     "--auth-input-bg": style.inputs.bg,

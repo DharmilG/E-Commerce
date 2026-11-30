@@ -667,6 +667,13 @@ body {
   font-family: var(--auth-font, var(--font-sans));
   animation: sf-auth-in var(--auth-page-fade, 200ms) ease;
 }
+/* Split pages get a bounded shell: the form column must stay inside the
+   resolver's formWidth limit even on a very wide viewport. */
+.sf-auth[data-mode="split"] {
+  max-width: var(--auth-page-width, 1120px);
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
 
 .sf-navlinks a {
   color: var(--nb-text, #0a2540);
@@ -1237,6 +1244,7 @@ body {
   box-shadow: none;
   background: transparent;
   padding: 0;
+  width: min(100%, var(--auth-form-width, 400px));
 }
 .sf-auth__fields {
   display: grid;
@@ -1267,10 +1275,22 @@ body {
 .sf-auth__split[data-side="right"] .sf-auth__panel-wrap {
   order: 2;
 }
+/* The grid row is as tall as the form; the panel wrapper must pass that
+   height to its child or the hero image stops halfway and leaves a gap. */
+.sf-auth__panel-wrap {
+  display: flex;
+  min-width: 0;
+}
 .sf-auth__form-wrap {
   padding: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
 }
 .sf-auth__panel {
+  flex: 1 1 auto;
+  min-height: 0;
   position: relative;
   background-color: var(--color-ink);
   background-image: var(--auth-panel-bg);
@@ -1422,6 +1442,9 @@ body {
 @media (max-width: 640px) {
   .sf-auth__split[data-mobile="stacked"] {
     grid-template-columns: 1fr;
+  }
+  .sf-auth__split[data-mobile="stacked"] .sf-auth__panel-wrap {
+    min-height: 320px;
   }
   .sf-auth__split[data-mobile="hidden-panel"] .sf-auth__panel-wrap {
     display: none;

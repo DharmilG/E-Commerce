@@ -30,7 +30,7 @@ describe("resolveAuthSettings", () => {
         pages: { signin: { mode: "centered", panelSide: "right" } },
       },
     });
-    expect(r.signin.layout).toEqual({ mode: "centered", panelSide: "right", ratio: "50-50", mobile: "stacked" });
+    expect(r.signin.layout).toEqual({ mode: "centered", panelSide: "right", ratio: "50-50", mobile: "stacked", pageWidth: 1120 });
     expect(r.signin.form.radius).toBe(2);
     expect(r.signup.form.radius).toBe(2);
   });
