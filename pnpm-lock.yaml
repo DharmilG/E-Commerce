@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@ecom/contracts':
-        specifier: file:../ecom-contracts/ecom-contracts-2.2.0.tgz
-        version: file:../ecom-contracts/ecom-contracts-2.2.0.tgz(zod@4.6.7)
+        specifier: https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz
+        version: https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz(zod@4.6.7)
       '@fontsource-variable/inter':
         specifier: ^5.3.0
         version: 5.3.0
@@ -237,8 +237,8 @@ packages:
     resolution: {integrity: sha512-gdkFe/Z4KU1q8Y5S3GYScXGcOnO56dgWwIs5+97Ij1VIKISItOIUlCXUq4VLbdnRclF+SSQ49sLsn3KeV111AA==}
     engines: {node: '>=20.19.0'}
 
-  '@ecom/contracts@file:../ecom-contracts/ecom-contracts-2.2.0.tgz':
-    resolution: {integrity: sha512-LuzYZzldMembV3Nr+zoeK1mhdomEvyJX7QlHdxnPy1yCsLb2NfRV0QKdwvEiiBCjzfxvBRxJ5inshIP5UAPtqQ==, tarball: file:../ecom-contracts/ecom-contracts-2.2.0.tgz}
+  '@ecom/contracts@https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz':
+    resolution: {integrity: sha512-n7Z2KZY32ODfkYuMp+2jOG04TSNmDIMCXSWHD1sNRwpq+DUOZI5K0sUtuK5VpNLW94r8K/ejMiqkIF7qDp5gSQ==, tarball: https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz}
     version: 2.2.0
     engines: {node: '>=22'}
     peerDependencies:
@@ -3265,7 +3265,7 @@ snapshots:
 
   '@csstools/css-tokenizer@4.0.3': {}
 
-  '@ecom/contracts@file:../ecom-contracts/ecom-contracts-2.2.0.tgz(zod@4.6.7)':
+  '@ecom/contracts@https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz(zod@4.6.7)':
     dependencies:
       zod: 4.6.7
 
