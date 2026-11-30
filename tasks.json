@@ -2,14 +2,14 @@
   "version": 2,
   "updatedAt": "2026-11-30",
   "summary": {
-    "total": 244,
-    "done": 239,
+    "total": 245,
+    "done": 240,
     "in_progress": 0,
     "backlog": 5,
     "byRepo": {
       "storefront-ui": {
-        "total": 106,
-        "done": 106,
+        "total": 107,
+        "done": 107,
         "in_progress": 0,
         "backlog": 0
       },
@@ -3260,6 +3260,35 @@
             "Footer renders the minimal shell for null, undefined and {} documents.",
             "CMS face appears as soon as one column, social, legal link or contact value exists.",
             "258 files / 1718 tests, tsc clean, build green."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "sf-107",
+          "title": "storefront: match the prototype footer on both faces",
+          "status": "done",
+          "owner": "coordinator",
+          "started": "2026-11-30",
+          "finished": "2026-11-30",
+          "phase": "P6",
+          "priority": "P2",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "sf-106"
+          ],
+          "log": "TASKS/done/sf-107-footer-chrome-parity.md",
+          "key_decisions": [
+            "The minimal face shows static payment marks plus a site-owned copyright. Reason: an outage footer that looks broken is worse than one that shows platform artwork; rejected: leaving the outage shell bare.",
+            "The CMS footer document is seeded through the existing PUT /admin/footer seam rather than a storefront-side builtin. Reason: a footer is merchant content, not app content.",
+            "paymentIcons extended with upi in the demo manifest. Reason: the asset exists and the prototype shows six marks."
+          ],
+          "acceptance": [
+            "CMS face measured at prototype geometry: 56px top padding, 34px social chip, 28px payment chip with 0/10 padding and 0.08 fill, four columns, legal nav, six payment marks.",
+            "Minimal face shows wordmark, four real routes, copyright and six payment marks; no columns/social/legal.",
+            "259 files / 1723 tests, tsc clean, build green.",
+            "Footer document seeded (version 78) via PUT /api/v1/cms/admin/footer."
           ],
           "verified": true,
           "follow_ups": []
