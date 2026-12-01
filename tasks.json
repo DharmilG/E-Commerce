@@ -2,14 +2,14 @@
   "version": 2,
   "updatedAt": "2026-12-01",
   "summary": {
-    "total": 252,
-    "done": 246,
+    "total": 253,
+    "done": 247,
     "in_progress": 0,
     "backlog": 6,
     "byRepo": {
       "storefront-ui": {
-        "total": 114,
-        "done": 113,
+        "total": 115,
+        "done": 114,
         "in_progress": 0,
         "backlog": 1
       },
@@ -3491,6 +3491,34 @@
             "263 files / 1738 tests, tsc clean, build green."
           ],
           "verified": false,
+          "follow_ups": []
+        },
+        {
+          "id": "sf-115",
+          "title": "storefront: branch the listing fallback on the flag, not on failure",
+          "status": "done",
+          "owner": "agent",
+          "started": "2026-12-01",
+          "finished": "2026-12-01",
+          "phase": "P6",
+          "priority": "P2",
+          "kind": "fix",
+          "transport": "none",
+          "dependsOn": [
+            "sf-112"
+          ],
+          "log": "TASKS/done/sf-115-fallback-branch-flag-first.md",
+          "key_decisions": [
+            "A substituted read is ok:true, so failure-first ordering makes every fallback branch unreachable. The flag is the branch; failure is only one of its two causes.",
+            "A demo category or brand the showcase does not carry is a 404, matching the PDP. Reason: never substitute a different listing for the one the shopper asked for.",
+            "The offline listing applies the shopper's filter to the showcase rows. Reason: a filtered outage showing all seven products is a different listing from the one requested."
+          ],
+          "acceptance": [
+            "No `!ok && isFallbackResult(...)` shape remains in lib/catalog/listingPage.ts.",
+            "/products?category=<unknown slug> renders the route's dead-filter face instead of crashing.",
+            "fallback-wiring.test.ts grows from 2 to 7 cases; 263 files / 1743 tests, tsc clean, build green."
+          ],
+          "verified": true,
           "follow_ups": []
         }
       ],
