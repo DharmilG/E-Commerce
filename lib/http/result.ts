@@ -50,7 +50,9 @@ export interface ServiceFailure {
   retryAfter?: number;
 }
 
-export type ServiceResult<T> = { ok: true; data: T } | ServiceFailure;
+export type ServiceResult<T> =
+  | { ok: true; data: T; fallback?: boolean }
+  | ServiceFailure;
 
 export type Perform = <T>(req: RequestOptions<T>) => Promise<ServiceResult<T>>;
 
