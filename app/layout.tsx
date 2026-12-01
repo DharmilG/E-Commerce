@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Fraunces, Outfit } from "next/font/google";
-import { connection } from "next/server";
 import "./globals.css";
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/site";
 import { fetchThemeSettings } from "@/lib/cms/theme";
@@ -47,12 +46,18 @@ export const metadata: Metadata = {
  * route group unmounts on group changes; this one does not. Providers sit here
  * too because NavbarMount reads the cart and wishlist contexts.
  *
- * Every CMS read here is total (stale cache → demo theme/nav/footer), so a
- * service outage cannot blank every route. `connection()` keeps the chrome
- * request-fresh instead of freezing it into each route at build time.
+ * The chrome is PRERENDERED, not request-fresh: every read below goes through
+ * `cmsFetchCache` (`next: { tags, revalidate: 300 }`), so the shell comes from
+ * the Data Cache and `POST /api/revalidate` — the cms-svc publish webhook —
+ * drops it on the next request. Waiting on a request-scoped signal here (the
+ * old `connection()` call) forced every route to re-render its chrome on every
+ * hit and blocked the static shell entirely.
+ *
+ * Every read is also total (stale cache → built-in theme/nav/footer), so a CMS
+ * outage paints chrome, not a blank page: `lib/cms/theme.ts`,
+ * `lib/shell/resolveNav.ts` and `lib/cms/footer.ts` each own that fallback.
  */
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  await connection();
   const [themeResult, navResult, footerResult] = await Promise.all([
     fetchThemeSettings(),
     fetchNavSettings(),
