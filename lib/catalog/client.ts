@@ -20,6 +20,16 @@
 
 import { catalogTag } from "@/lib/cms/tags";
 import { createServiceClient } from "@/lib/http/client";
+import { resilientClient, type FallbackRequest } from "@/lib/http/resilient";
+import {
+  demoBrandListResponse,
+  demoBrandResponse,
+  demoCategoryListResponse,
+  demoCategoryResponse,
+  demoProductListResponse,
+  demoProductResponse,
+  DEMO_FACETS,
+} from "@/lib/fallback/demoCatalog";
 import type { Perform, ServiceResult } from "@/lib/http/result";
 import {
   badgeListResponseSchema,
@@ -94,6 +104,21 @@ export function createCatalogClient(perform: Perform): CatalogClient {
    */
   const tagged = (tags: string[]) => ({ revalidate: CATALOG_REVALIDATE_SECONDS, tags });
 
+  /**
+   * Transform a successful result while preserving the `fallback` marker.
+   * Each method reshapes its payload, and that reshape must not erase the one
+   * signal a caller relies on to know the data is a substitute.
+   */
+  function relay<A, B>(
+    result: ServiceResult<A>,
+    map: (data: A) => B,
+  ): ServiceResult<B> {
+    if (!result.ok) return result;
+    return result.fallback === true
+      ? { ok: true, data: map(result.data), fallback: true }
+      : { ok: true, data: map(result.data) };
+  }
+
   return {
     async listProducts(query = {}) {
       const result = await perform({
@@ -115,14 +140,12 @@ export function createCatalogClient(perform: Perform): CatalogClient {
         schema: productListResponseSchema,
         cache: tagged([catalogTag.listings, catalogTag.products]),
       });
-      if (!result.ok) return result;
-      return {
-        ok: true,
-        data: {
-          items: result.data.data,
-          nextCursor: result.data.nextCursor ?? null,
-        },
-      };
+      // `relay` keeps the fallback flag while transforming the body, so a
+      // method that reshapes its data cannot silently erase it.
+      return relay(result, (data) => ({
+        items: data.data,
+        nextCursor: data.nextCursor ?? null,
+      }));
     },
 
     async getFacets(filter = {}) {
@@ -135,8 +158,7 @@ export function createCatalogClient(perform: Perform): CatalogClient {
         schema: productFacetsSchema,
         cache: tagged([catalogTag.listings, catalogTag.products]),
       });
-      if (!result.ok) return result;
-      return { ok: true, data: result.data };
+      return relay(result, (data) => data);
     },
 
     async getProduct(slug) {
@@ -145,8 +167,7 @@ export function createCatalogClient(perform: Perform): CatalogClient {
         schema: productResponseSchema,
         cache: tagged([catalogTag.product(slug), catalogTag.products]),
       });
-      if (!result.ok) return result;
-      return { ok: true, data: result.data.product };
+      return relay(result, (data) => data.product);
     },
 
     async getProductById(id) {
@@ -155,8 +176,7 @@ export function createCatalogClient(perform: Perform): CatalogClient {
         schema: productResponseSchema,
         cache: tagged([catalogTag.product(id), catalogTag.products]),
       });
-      if (!result.ok) return result;
-      return { ok: true, data: result.data.product };
+      return relay(result, (data) => data.product);
     },
 
     async listCategories() {
@@ -165,8 +185,7 @@ export function createCatalogClient(perform: Perform): CatalogClient {
         schema: categoryListResponseSchema,
         cache,
       });
-      if (!result.ok) return result;
-      return { ok: true, data: result.data.data };
+      return relay(result, (data) => data.data);
     },
 
     async getCategory(slug) {
@@ -175,8 +194,7 @@ export function createCatalogClient(perform: Perform): CatalogClient {
         schema: categoryResponseSchema,
         cache,
       });
-      if (!result.ok) return result;
-      return { ok: true, data: result.data.category };
+      return relay(result, (data) => data.category);
     },
 
     async listBrands() {
@@ -185,8 +203,7 @@ export function createCatalogClient(perform: Perform): CatalogClient {
         schema: brandListResponseSchema,
         cache,
       });
-      if (!result.ok) return result;
-      return { ok: true, data: result.data.data };
+      return relay(result, (data) => data.data);
     },
 
     async getBrand(slug) {
@@ -195,8 +212,7 @@ export function createCatalogClient(perform: Perform): CatalogClient {
         schema: brandResponseSchema,
         cache,
       });
-      if (!result.ok) return result;
-      return { ok: true, data: result.data.brand };
+      return relay(result, (data) => data.brand);
     },
 
     async listPublicBadges() {
@@ -206,8 +222,7 @@ export function createCatalogClient(perform: Perform): CatalogClient {
         schema: badgeListResponseSchema,
         cache,
       });
-      if (!result.ok) return result;
-      return { ok: true, data: result.data.data };
+      return relay(result, (data) => data.data);
     },
   };
 }
@@ -221,5 +236,42 @@ export function createCatalogClient(perform: Perform): CatalogClient {
  * allocations and keeps the registry's "read at call time" promise honest.
  */
 export function catalogClient(): CatalogClient {
-  return createCatalogClient(createServiceClient("catalog"));
+  return createCatalogClient(
+    resilientClient(createServiceClient("catalog"), "catalog", {
+      products: (request) => readFallback(request, "products", {
+        list: () => demoProductListResponse({
+          limit: Number(request.query?.limit) || undefined,
+          q: String(request.query?.q ?? ""),
+        }),
+        detail: (slug) => demoProductResponse(slug),
+      }),
+      categories: (request) => readFallback(request, "categories", {
+        list: demoCategoryListResponse,
+        detail: (slug) => demoCategoryResponse(slug),
+      }),
+      brands: (request) => readFallback(request, "brands", {
+        list: demoBrandListResponse,
+        detail: (slug) => demoBrandResponse(slug),
+      }),
+      facets: () => DEMO_FACETS,
+      // Badges are store chrome, not catalogue rows: an outage leaves them out
+      // rather than inventing a promotion face that was never configured.
+      badges: () => ({ data: [] }),
+    }),
+  );
+}
+
+/**
+ * `/products` and `/products/:slug` resolve to one method key, so the fallback
+ * has to tell a list read from a detail read by the request itself: the segment
+ * after the resource name is the slug.
+ */
+function readFallback(
+  request: FallbackRequest,
+  resource: string,
+  shapes: { list: () => unknown; detail: (slug: string) => unknown },
+): unknown {
+  const segments = request.path.split("/").filter(Boolean);
+  const last = segments.at(-1) ?? "";
+  return last === resource ? shapes.list() : shapes.detail(decodeURIComponent(last));
 }

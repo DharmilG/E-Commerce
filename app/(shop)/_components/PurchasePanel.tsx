@@ -47,6 +47,12 @@ export interface PurchasePanelProps {
   ratingCount?: number | null;
   /** PDP photo paint, resolved product > section > global by the route. */
   photoSettings?: ResolvedPhotoSettings;
+  /**
+   * sf-110: the catalogue is offline and this row is the demo showcase, so the
+   * buy box is disabled — a demo `id` cannot be loaded into a real cart, and a
+   * failed add is a lost sale the shopper cannot interpret.
+   */
+  cartDisabled?: boolean;
 }
 
 export default function PurchasePanel({
@@ -61,6 +67,7 @@ export default function PurchasePanel({
   rating,
   ratingCount,
   photoSettings,
+  cartDisabled = false,
 }: PurchasePanelProps) {
   const cart = useCart();
   const [pdp, dispatch] = useReducer(pdpMachine, undefined, () =>
@@ -203,7 +210,7 @@ export default function PurchasePanel({
           />
         )}
 
-        <Button onClick={() => void addToCart()} disabled={outOfStock}>
+        <Button onClick={() => void addToCart()} disabled={outOfStock || cartDisabled}>
           {outOfStock ? "Unavailable" : "Add to cart"}
         </Button>
       </div>

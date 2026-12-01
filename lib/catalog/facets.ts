@@ -25,7 +25,7 @@ type CategoryRef = Pick<
 >;
 
 export function buildCategoryTree(
-  categories: readonly CategoryRef[] | null | undefined,
+  categories: readonly Pick<CatalogCategory, "id" | "name" | "slug" | "parentId">[] | null | undefined,
 ): CategoryNode[] {
   const nodes = new Map<string, CategoryNode>();
   for (const category of categories ?? []) {

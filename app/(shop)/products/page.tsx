@@ -118,10 +118,11 @@ export default async function ProductsPage({
       <PageHeader
         title={data.title}
       />
-      <ListingShell
-        categories={data.facets.categories}
-        brands={data.facets.brands}
-        tags={data.facets.tags}
+      <div data-fallback={loaded.fallback === true ? "true" : "false"} className="contents">
+        <ListingShell
+          categories={data.facets.categories}
+          brands={data.facets.brands}
+          tags={data.facets.tags}
         priceBounds={{
           min: data.facets.minPrice,
           max: data.facets.maxPrice,
@@ -148,7 +149,9 @@ export default async function ProductsPage({
         themeFallback={cardTheme}
         tones={toBadgeTones(theme)}
         empty={empty}
+        cartDisabled={loaded.fallback === true}
       />
+      </div>
     </>
   );
 }

@@ -27,6 +27,8 @@ export interface ListingGridIslandProps {
   themeFallback?: React.ComponentProps<typeof ProductGridIsland>["themeFallback"];
   tones?: React.ComponentProps<typeof ProductGridIsland>["tones"];
   empty?: React.ReactNode;
+  /** True when the catalogue is offline; blocks load-more and cart actions. */
+  cartDisabled?: boolean;
 }
 
 function withCursor(queryKey: string, cursor: string): string {
@@ -43,6 +45,7 @@ export default function ListingGridIsland({
   themeFallback,
   tones,
   empty,
+  cartDisabled = false,
 }: ListingGridIslandProps) {
   const [grid, dispatch] = useReducer(
     listingMachine,
@@ -121,7 +124,7 @@ export default function ListingGridIsland({
         />
       ) : null}
 
-      {cursor !== null ? (
+      {cursor !== null && !cartDisabled ? (
         <div className="sf-listing-grid__more">
           <Button
             variant="light"

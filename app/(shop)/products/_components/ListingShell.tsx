@@ -55,6 +55,8 @@ export interface ListingShellProps {
   tones?: React.ComponentProps<typeof ListingGridIsland>["tones"];
   empty?: React.ReactNode;
   resultCount?: number;
+  /** True when the catalogue is offline and the grid shows the demo fallback. */
+  cartDisabled?: boolean;
 }
 
 export default function ListingShell({
@@ -71,6 +73,7 @@ export default function ListingShell({
   tones,
   empty,
   resultCount,
+  cartDisabled = false,
 }: ListingShellProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -210,7 +213,7 @@ export default function ListingShell({
         <FilterRail {...railProps} open />
       </FilterDrawer>
 
-      <div className="sf-listing" data-mode={mode}>
+      <div className="sf-listing" data-mode={mode} data-fallback={cartDisabled ? "true" : "false"}>
         <aside className="sf-listing__rail" aria-label="Filters">
           <FilterRail {...railProps} open />
         </aside>
@@ -222,6 +225,7 @@ export default function ListingShell({
           themeFallback={themeFallback}
           tones={tones}
           empty={empty}
+          cartDisabled={cartDisabled}
         />
       </div>
     </>

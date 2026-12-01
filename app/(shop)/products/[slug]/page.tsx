@@ -42,7 +42,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const result = await loadProduct(slug);
-  if (!result.ok || result.data.status !== "active") {
+  // sf-110: while the catalogue is offline the showcase carries seven products,
+  // so `data === null` is the offline form of "no such product" — a real 404.
+  if (!result.ok || result.data === null || result.data.status !== "active") {
     return { title: "Product not found" };
   }
 
@@ -83,8 +85,10 @@ export default async function ProductPage({
 
   const product = result.data;
 
-  // Inactive or draft products must return 404
-  if (product.status !== "active") {
+  // Inactive or draft products must return 404. A null row means the offline
+  // showcase does not carry this slug, which is also a 404: never substitute a
+  // different product for the one the shopper asked for.
+  if (product === null || product.status !== "active") {
     notFound();
   }
 
@@ -157,6 +161,7 @@ export default async function ProductPage({
         rating={reviewSummary.rating}
         ratingCount={reviewSummary.count}
         photoSettings={photoSettings}
+        cartDisabled={result.fallback === true}
       />
 
       {resolvedSections.length > 0 ? (
