@@ -1,15 +1,15 @@
 {
   "version": 2,
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-01",
   "summary": {
-    "total": 245,
-    "done": 240,
+    "total": 251,
+    "done": 246,
     "in_progress": 0,
     "backlog": 5,
     "byRepo": {
       "storefront-ui": {
-        "total": 107,
-        "done": 107,
+        "total": 113,
+        "done": 113,
         "in_progress": 0,
         "backlog": 0
       },
@@ -3292,6 +3292,177 @@
           ],
           "verified": true,
           "follow_ups": []
+        },
+        {
+          "id": "sf-108",
+          "title": "storefront: service health probe at the client root",
+          "status": "done",
+          "owner": "agent",
+          "started": "2026-12-01",
+          "finished": "2026-12-01",
+          "phase": "P6",
+          "priority": "P2",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "sf-107"
+          ],
+          "log": "TASKS/done/sf-108-service-health-probe.md",
+          "key_decisions": [
+            "The probe lives at the transport root, never in a page. Reason: a page-level check duplicates the decision and reaches a service the page does not own; rejected: a helper each route calls before its fetch.",
+            "unknown is not healthy. Reason: an unreachable or over-budget probe is exactly the case the fallback exists for, so only a real 200 clears the read.",
+            "The probe result is memoised for 5s inside a React cache. Reason: one render can make five catalog reads, and five probes per render would turn an outage into a timeout; rejected: a module-level memo with no reset hook, which leaks between tests."
+          ],
+          "acceptance": [
+            "lib/services/health.ts answers up/down/unknown from GET /health/ready with a 5s TTL.",
+            "One degraded render probes a service once.",
+            "263 files / 1738 tests, tsc clean, build green."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "sf-109",
+          "title": "storefront: fallback resolver for 404 vs outage",
+          "status": "done",
+          "owner": "agent",
+          "started": "2026-12-01",
+          "finished": "2026-12-01",
+          "phase": "P6",
+          "priority": "P2",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "sf-108"
+          ],
+          "log": "TASKS/done/sf-109-fallback-resolver.md",
+          "key_decisions": [
+            "A real 404 is an answer, never a substitute. Reason: a shopper who asked for one product must not be shown a different one; rejected: fallback-then-null, which hides a missing product as a wrong one.",
+            "Writes never fall back. Reason: a silent empty cart is a lost sale, so allowFallback is opt-in per call and defaults to false.",
+            "The branch lives in one resolver. Reason: the 404-vs-outage distinction is a decision, and a decision written at each call site drifts; rejected: per-call try/catch fallbacks."
+          ],
+          "acceptance": [
+            "lib/resilience/withFallback.ts maps ok/not-found/unavailable and flags substitutes fallback: true.",
+            "A 404 result passes through untouched even when a fallback is registered.",
+            "263 files / 1738 tests, tsc clean, build green."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "sf-110",
+          "title": "storefront: demo catalogue fallback with committed media",
+          "status": "done",
+          "owner": "agent",
+          "started": "2026-12-01",
+          "finished": "2026-12-01",
+          "phase": "P6",
+          "priority": "P2",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "sf-109"
+          ],
+          "log": "TASKS/done/sf-110-demo-catalogue.md",
+          "key_decisions": [
+            "The fallback speaks the response envelope the client unwraps ({data}, {product}, {category}). Reason: the first version returned the inner shape and the card lost its image and the rail its brands; rejected: teaching the client to accept two shapes.",
+            "Demo rows carry the denormalised fields a live row carries (primaryImageUrl, images, category*, brand*). Reason: fromCatalog reads primaryImageUrl, not imageUrl, and an offline card without a cover is a broken card.",
+            "Silent fallback: no chip, no banner, no outage copy. Reason: a dead catalogue is an operations fact, not a shopper problem; observable through the flag instead, which is what disables cart mutations."
+          ],
+          "acceptance": [
+            "Seven demo products render from public/media/seed with real manifest prices.",
+            "The demo detail row carries options, variants and shortDescription so buildProductJsonLd and the PDP never crash.",
+            "263 files / 1738 tests, tsc clean, build green."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "sf-111",
+          "title": "storefront: resilient transport wrapper at the client root",
+          "status": "done",
+          "owner": "agent",
+          "started": "2026-12-01",
+          "finished": "2026-12-01",
+          "phase": "P6",
+          "priority": "P2",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "sf-108",
+            "sf-109",
+            "sf-110"
+          ],
+          "log": "TASKS/done/sf-111-resilient-transport.md",
+          "key_decisions": [
+            "The wrapper wraps the Perform the client already receives, so no method body changes. Reason: resilience is a transport property; rejected: a per-method try/catch, which puts the branch back at the call site.",
+            "A successful answer is never second-guessed, and a non-GET is never substituted. Reason: the wrapper returns before it probes, so a healthy read costs nothing and an add-to-cart can never be faked.",
+            "relay() preserves fallback through a method's reshape. Reason: every catalog method rebuilds {ok:true,data}, and a reshape that dropped the flag erased the only signal the grid and the buy box read."
+          ],
+          "acceptance": [
+            "resilientClient(perform, service, fallbacks) installs probe + fallback in one place.",
+            "Probe happens at most once per degraded render, never for a write, and never after a success.",
+            "263 files / 1738 tests, tsc clean, build green."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "sf-112",
+          "title": "storefront: degraded listing, PDP and buy box",
+          "status": "done",
+          "owner": "agent",
+          "started": "2026-12-01",
+          "finished": "2026-12-01",
+          "phase": "P6",
+          "priority": "P2",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "sf-111"
+          ],
+          "log": "TASKS/done/sf-112-degraded-listing-and-buy-box.md",
+          "key_decisions": [
+            "A substituted result is ok:true, so the loader branches on the flag, not on failure. Reason: the old !ok && isFallbackResult branch was unreachable and the outage rendered ErrorState.",
+            "Load-more is removed during an outage, not disabled. Reason: an offline cursor is a lie; rejected: leaving the control and failing on click.",
+            "An unknown slug during an outage is a 404. Reason: the showcase carries seven products, and a shopper asking for something else gets nothing rather than a substitute."
+          ],
+          "acceptance": [
+            "/products renders the demo grid with data-fallback=true instead of ErrorState.",
+            "The PDP buy box is disabled while the catalogue is offline; the 404 face survives.",
+            "263 files / 1738 tests, tsc clean, build green."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "sf-113",
+          "title": "storefront: prerenderable root chrome (connection removed)",
+          "status": "done",
+          "owner": "agent",
+          "started": "2026-12-01",
+          "finished": "2026-12-01",
+          "phase": "P6",
+          "priority": "P2",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "sf-107"
+          ],
+          "log": "TASKS/done/sf-113-prerenderable-root-chrome.md",
+          "key_decisions": [
+            "The root layout stops awaiting connection(). Reason: the reads it makes are already cached 300s by tag, so the wait bought freshness the cache already owned and cost the static shell.",
+            "Chrome freshness stays 300s Data Cache plus the existing publish webhook. Reason: an outage navbar or footer that looks broken is worse than a 5-minute-old one; rejected: a per-request CMS read, which is the behavior being removed."
+          ],
+          "acceptance": [
+            "Root layout renders without a request-scoped signal; the shop and auth groups share the chrome.",
+            "next build --webpack reports the legal/blog/cart/checkout routes prerendered.",
+            "263 files / 1738 tests, tsc clean, build green."
+          ],
+          "verified": true,
+          "follow_ups": [
+            "sf-114"
+          ]
         }
       ],
       "messaging": {
