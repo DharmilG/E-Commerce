@@ -2,16 +2,16 @@
   "version": 2,
   "updatedAt": "2026-12-01",
   "summary": {
-    "total": 251,
+    "total": 252,
     "done": 246,
     "in_progress": 0,
-    "backlog": 5,
+    "backlog": 6,
     "byRepo": {
       "storefront-ui": {
-        "total": 113,
+        "total": 114,
         "done": 113,
         "in_progress": 0,
-        "backlog": 0
+        "backlog": 1
       },
       "admin-app": {
         "total": 18,
@@ -3463,6 +3463,35 @@
           "follow_ups": [
             "sf-114"
           ]
+        },
+        {
+          "id": "sf-114",
+          "title": "storefront: adopt cacheComponents (PPR) for the commerce routes",
+          "status": "todo",
+          "owner": "agent",
+          "phase": "P6",
+          "priority": "P2",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "sf-113"
+          ],
+          "log": null,
+          "key_decisions": [
+            "use cache goes at the two client roots, not on pages. Reason: the client root is the one seam that owns a service URL, and a page-level cache lets a route re-decide freshness; rejected: wrapping page components.",
+            "A fallback answer is never cached. Reason: a cached demo row would keep serving after the service recovers, since no webhook fires for an outage; the cached scope is entered only after the probe says the service is up.",
+            "Tags stay cms:*/catalog:* and become cacheTag arguments. Reason: cms-svc's storefrontTags is a cross-repo parity contract; rejected: a second tag vocabulary.",
+            "Freshness keeps 60s / 300s through custom cacheLife profiles. Reason: rounding to a built-in silently changes semantics; rejected: minutes/hours for convenience.",
+            "Adoption is incremental via the instant=false codemod. Reason: one flag flip turns every uncached read into a build error at once; rejected: direct conversion."
+          ],
+          "acceptance": [
+            "cacheComponents: true builds green with no route exporting dynamic/revalidate/fetchCache.",
+            "next build --webpack shows prerendered shells for /, /products, /products/[slug] and the CMS routes.",
+            "The offline showcase from sf-110/112 renders unchanged with catalog down; a CMS edit propagates through POST /api/revalidate inside the window.",
+            "263 files / 1738 tests, tsc clean, build green."
+          ],
+          "verified": false,
+          "follow_ups": []
         }
       ],
       "messaging": {
