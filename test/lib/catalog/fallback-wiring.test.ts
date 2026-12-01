@@ -70,4 +70,94 @@ describe("catalog fallback wiring", () => {
       expect(listing.data.title).toBe("All products");
     }
   });
+
+  // A substituted read is `ok: true`, so a branch written as `!ok && fallback`
+  // is unreachable by construction. These three cases exist because that exact
+  // shape shipped once: the listing showed an error page, and a category the
+  // offline showcase does not carry crashed on `category.data.id`.
+  describe("the flag is the branch, not the failure", () => {
+    function offlineClient(slug: string) {
+      const missing = { ok: true as const, fallback: true, data: null };
+      return {
+        listProducts: async () => ({ ok: true as const, fallback: true, data: { items: [], nextCursor: null } }),
+        getFacets: async () => ({
+          ok: true as const, fallback: true,
+          data: { categories: [], brands: [], tags: [], minPrice: 0, maxPrice: 100 },
+        }),
+        listCategories: async () => ({ ok: true as const, fallback: true, data: [] }),
+        listBrands: async () => ({ ok: true as const, fallback: true, data: [] }),
+        getCategory: async (requested: string) => (requested === slug
+          ? { ok: true as const, fallback: true, data: { id: "demo-cat-2", name: "Shoes", slug: "shoes" } }
+          : missing),
+        getBrand: async (requested: string) => (requested === slug
+          ? { ok: true as const, fallback: true, data: { id: "demo-brand-2", name: "Fieldnotes", slug: "fieldnotes" } }
+          : missing),
+      };
+    }
+
+    async function load(params: Record<string, string>, slug: string) {
+      vi.spyOn(await import("@/lib/catalog/client"), "catalogClient")
+        .mockReturnValue(offlineClient(slug) as unknown as ReturnType<typeof realClient>);
+      const result = await loadListingPage(params);
+      vi.restoreAllMocks();
+      return result;
+    }
+
+    it("serves the offline showcase for a category the demo catalogue carries", async () => {
+      const listing = await load({ category: "shoes" }, "shoes");
+      expect(listing.ok).toBe(true);
+      if (!listing.ok) return;
+      expect(listing.fallback).toBe(true);
+      expect(listing.data.title).toBe("Shoes");
+      // The shopper's filter applies to the showcase, it is not ignored.
+      const urls = listing.data.items.map((item) => item.url);
+      expect(urls).toContain("/products/loafer");
+      expect(urls).not.toContain("/products/linen-shirt");
+    });
+
+    it("keeps an unknown category a 404 instead of crashing or substituting", async () => {
+      const listing = await load({ category: "home-living" }, "shoes");
+      expect(listing.ok).toBe(false);
+      if (listing.ok) return;
+      expect(listing.kind).toBe("not-found");
+      expect(listing.scope).toBe("category");
+      expect(listing.slug).toBe("home-living");
+    });
+
+    it("keeps an unknown brand a 404", async () => {
+      const listing = await load({ brand: "no-such-brand" }, "fieldnotes");
+      expect(listing.ok).toBe(false);
+      if (listing.ok) return;
+      expect(listing.kind).toBe("not-found");
+      expect(listing.scope).toBe("brand");
+    });
+
+    it("serves the offline showcase for a brand the demo catalogue carries", async () => {
+      const listing = await load({ brand: "fieldnotes" }, "fieldnotes");
+      expect(listing.ok).toBe(true);
+      if (!listing.ok) return;
+      expect(listing.fallback).toBe(true);
+      expect(listing.data.title).toBe("Fieldnotes");
+      const urls = listing.data.items.map((item) => item.url);
+      expect(urls).toContain("/products/loafer");
+      expect(urls).not.toContain("/products/linen-shirt");
+    });
+
+    it("still reaches the error path for a genuine outage the showcase cannot answer", async () => {
+      vi.spyOn(await import("@/lib/catalog/client"), "catalogClient")
+        .mockReturnValue({
+          listProducts: async () => ({ ok: false as const, kind: "unavailable" as const, status: 0, code: "NETWORK_ERROR", message: "down" }),
+          getFacets: async () => ({ ok: false as const, kind: "unavailable" as const, status: 0, code: "NETWORK_ERROR", message: "down" }),
+          listCategories: async () => ({ ok: false as const, kind: "unavailable" as const, status: 0, code: "NETWORK_ERROR", message: "down" }),
+          listBrands: async () => ({ ok: false as const, kind: "unavailable" as const, status: 0, code: "NETWORK_ERROR", message: "down" }),
+        } as unknown as ReturnType<typeof realClient>);
+      const listing = await loadListingPage({});
+      vi.restoreAllMocks();
+
+      expect(listing.ok).toBe(false);
+      if (listing.ok) return;
+      expect(listing.kind).toBe("unavailable");
+      expect(listing.scope).toBe("products");
+    });
+  });
 });
