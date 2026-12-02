@@ -108,16 +108,24 @@ export const DEMO_FACETS: ProductFacets = {
   maxPrice: 2990,
 };
 
-export function demoProductList(query: { limit?: number; q?: string } = {}): {
+export function demoProductList(query: {
+  limit?: number;
+  q?: string;
+  /** Ids (or slugs) the caller named; the rows come back in this order. */
+  ids?: readonly string[];
+} = {}): {
   items: ProductListItemDto[];
   nextCursor: string | null;
 } {
   const needle = query.q?.trim().toLowerCase() ?? "";
-  const matched = needle.length === 0
+  const rows = query.ids === undefined
     ? DEMO_PRODUCTS
-    : DEMO_PRODUCTS.filter((product) => product.name.toLowerCase().includes(needle));
+    : query.ids.flatMap((id) => DEMO_PRODUCTS.filter((product) => product.id === id || product.slug === id));
+  const matched = needle.length === 0
+    ? rows
+    : rows.filter((product) => product.name.toLowerCase().includes(needle));
   const limit = query.limit ?? matched.length;
-  return { items: [...matched.slice(0, limit)], nextCursor: null };
+  return { items: matched.slice(0, limit), nextCursor: null };
 }
 
 /** `GET /catalog/products` — the list envelope `listProducts` unwraps. */
@@ -127,6 +135,30 @@ export function demoProductListResponse(query: { limit?: number; q?: string } = 
 } {
   const page = demoProductList(query);
   return { data: page.items, nextCursor: page.nextCursor };
+}
+
+/**
+ * Whether the showcase can answer a read that names specific ids (cart
+ * hydration, compare, wishlist, recently-viewed).
+ *
+ * The rule is all-or-nothing, and the reason is the failure mode: a partial
+ * answer drops the rows it cannot serve, so a three-item cart would render one
+ * item and look like data loss — or worse, price a line the shopper never
+ * added. Declining returns the outage to the caller, which shows its own error
+ * face; that is the honest read of "some of these rows may still exist".
+ *
+ * Ids and slugs both match, because `readFallback` hands the last path segment
+ * to the detail branch and a cart id is a product id.
+ */
+export function demoCanServeIds(ids: readonly string[]): boolean {
+  return ids.every((id) => DEMO_PRODUCTS.some((product) => product.id === id || product.slug === id));
+}
+
+/** The `ids` query the client sends is comma-joined; `null` means "not asked". */
+export function parseIdList(raw: unknown): string[] | null {
+  if (typeof raw !== "string" || raw.trim() === "") return null;
+  const ids = raw.split(",").map((id) => id.trim()).filter((id) => id.length > 0);
+  return ids.length > 0 ? ids : null;
 }
 
 /**

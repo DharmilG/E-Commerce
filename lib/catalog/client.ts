@@ -24,11 +24,13 @@ import { resilientClient, type FallbackRequest } from "@/lib/http/resilient";
 import {
   demoBrandListResponse,
   demoBrandResponse,
+  demoCanServeIds,
   demoCategoryListResponse,
   demoCategoryResponse,
   demoProductListResponse,
   demoProductResponse,
   DEMO_FACETS,
+  parseIdList,
 } from "@/lib/fallback/demoCatalog";
 import type { Perform, ServiceResult } from "@/lib/http/result";
 import {
@@ -228,6 +230,43 @@ export function createCatalogClient(perform: Perform): CatalogClient {
 }
 
 /**
+ * The offline answers, keyed by request. Exported so a test can drive the real
+ * rules through `resilientClient` without a network: the ids rule in particular
+ * is a decision about what may be substituted, not a detail of the transport.
+ */
+export function catalogFallbacks(): Record<string, (request: FallbackRequest) => unknown> {
+  return {
+    products: (request) => readFallback(request, "products", {
+      list: () => {
+        const ids = parseIdList(request.query?.ids);
+        // An id-named read (cart hydration, compare, wishlist) is answered
+        // only when the showcase carries every id: a partial answer drops
+        // the rest, and a demo id must never reach a real cart.
+        if (ids !== null && !demoCanServeIds(ids)) return null;
+        return demoProductListResponse({
+          ...(ids ? { ids } : {}),
+          limit: Number(request.query?.limit) || undefined,
+          q: String(request.query?.q ?? ""),
+        });
+      },
+      detail: (slug) => demoProductResponse(slug),
+    }),
+    categories: (request) => readFallback(request, "categories", {
+      list: demoCategoryListResponse,
+      detail: (slug) => demoCategoryResponse(slug),
+    }),
+    brands: (request) => readFallback(request, "brands", {
+      list: demoBrandListResponse,
+      detail: (slug) => demoBrandResponse(slug),
+    }),
+    facets: () => DEMO_FACETS,
+    // Badges are store chrome, not catalogue rows: an outage leaves them out
+    // rather than inventing a promotion face that was never configured.
+    badges: () => ({ data: [] }),
+  };
+}
+
+/**
  * The wired client.
  *
  * Deliberately *not* memoised: `createServiceClient` resolves the base URL and
@@ -237,27 +276,7 @@ export function createCatalogClient(perform: Perform): CatalogClient {
  */
 export function catalogClient(): CatalogClient {
   return createCatalogClient(
-    resilientClient(createServiceClient("catalog"), "catalog", {
-      products: (request) => readFallback(request, "products", {
-        list: () => demoProductListResponse({
-          limit: Number(request.query?.limit) || undefined,
-          q: String(request.query?.q ?? ""),
-        }),
-        detail: (slug) => demoProductResponse(slug),
-      }),
-      categories: (request) => readFallback(request, "categories", {
-        list: demoCategoryListResponse,
-        detail: (slug) => demoCategoryResponse(slug),
-      }),
-      brands: (request) => readFallback(request, "brands", {
-        list: demoBrandListResponse,
-        detail: (slug) => demoBrandResponse(slug),
-      }),
-      facets: () => DEMO_FACETS,
-      // Badges are store chrome, not catalogue rows: an outage leaves them out
-      // rather than inventing a promotion face that was never configured.
-      badges: () => ({ data: [] }),
-    }),
+    resilientClient(createServiceClient("catalog"), "catalog", catalogFallbacks()),
   );
 }
 
