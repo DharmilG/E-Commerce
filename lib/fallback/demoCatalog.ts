@@ -24,19 +24,20 @@ import { catalogTag } from "@/lib/cms/tags";
 
 /** Denormalised on the row the way catalog-svc denormalises it. */
 const APPAREL = {
-  categoryId: "demo-cat-1",
+  categoryId: "demo-cat-apparel",
   categoryName: "Apparel",
   categorySlug: "apparel",
 } as const;
 
 const SHOES = {
-  categoryId: "demo-cat-2",
+  categoryId: "demo-cat-shoes",
   categoryName: "Shoes",
   categorySlug: "shoes",
 } as const;
 
-const NEXT7 = { brandId: "demo-brand-1", brandName: "Next.7 Studio", brandSlug: "next7-studio" } as const;
-const FIELDNOTES = { brandId: "demo-brand-2", brandName: "Fieldnotes", brandSlug: "fieldnotes" } as const;
+const NORTHWIND = { brandId: "demo-brand-northwind", brandName: "Northwind Supply", brandSlug: "northwind-supply" } as const;
+const ATELIER_VERA = { brandId: "demo-brand-atelier-vera", brandName: "Atelier Vera", brandSlug: "atelier-vera" } as const;
+const KINFOLK = { brandId: "demo-brand-kinfolk", brandName: "Kinfolk Threads", brandSlug: "kinfolk-threads" } as const;
 
 function item(
   slug: string,
@@ -45,7 +46,7 @@ function item(
   compare: number | null,
   image: string,
   category: typeof APPAREL | typeof SHOES,
-  brand: typeof NEXT7 | typeof FIELDNOTES,
+  brand: typeof NORTHWIND | typeof ATELIER_VERA | typeof KINFOLK,
   tags: string[] = ["new"],
 ): ProductListItemDto {
   return {
@@ -68,36 +69,90 @@ function item(
 
 /** Same count and mix as the seeded storefront, drawn from committed assets. */
 export const DEMO_PRODUCTS: readonly ProductListItemDto[] = [
-  item("linen-shirt", "Everyday Linen Shirt", 680, 850, "/media/seed/products/linen-shirt.png", APPAREL, NEXT7),
-  item("merino-crew", "Merino Crew Sweater", 1290, null, "/media/seed/products/merino-crew.png", APPAREL, FIELDNOTES),
-  item("denim-jacket", "Selvedge Denim Jacket", 2450, 2990, "/media/seed/products/denim-jacket.png", APPAREL, NEXT7, ["sale"]),
-  item("chino", "Pleated Chino", 890, null, "/media/seed/products/chino.png", APPAREL, NEXT7),
-  item("runner", "Trail Runner", 1560, 1890, "/media/seed/products/runner.png", SHOES, NEXT7, ["sale"]),
-  item("loafer", "Suede Loafer", 1190, null, "/media/seed/products/loafer.png", SHOES, FIELDNOTES),
-  item("chelsea-boot", "Chelsea Boot", 1880, 2250, "/media/seed/products/chelsea-boot.png", SHOES, FIELDNOTES),
+  item("linen-shirt", "Everyday Linen Shirt", 680, 850, "/media/seed/products/linen-shirt.png", APPAREL, KINFOLK),
+  item("merino-crew", "Merino Crew Sweater", 1290, null, "/media/seed/products/merino-crew.png", APPAREL, ATELIER_VERA),
+  item("denim-jacket", "Selvedge Denim Jacket", 2450, 2990, "/media/seed/products/denim-jacket.png", APPAREL, NORTHWIND, ["sale"]),
+  item("chino", "Pleated Chino", 890, null, "/media/seed/products/chino.png", APPAREL, KINFOLK),
+  item("runner", "Trail Runner", 1560, 1890, "/media/seed/products/runner.png", SHOES, NORTHWIND, ["sale"]),
+  item("loafer", "Suede Loafer", 1190, null, "/media/seed/products/loafer.png", SHOES, ATELIER_VERA),
+  item("chelsea-boot", "Chelsea Boot", 1880, 2250, "/media/seed/products/chelsea-boot.png", SHOES, NORTHWIND),
 ];
 
+/**
+ * The six seeded brands under their real slugs.
+ *
+ * No `logoUrl`: the seeded marks are Iconify CDN URLs, and committing a CDN
+ * dependency into an offline fallback is the thing this module exists to avoid.
+ * The brand strip filters on `logoUrl`, so offline it renders nothing rather
+ * than a broken image.
+ */
 export const DEMO_BRANDS: readonly CatalogBrand[] = [
-  { id: "demo-brand-1", name: "Next.7 Studio", slug: "next7-studio", status: "active" as const },
-  { id: "demo-brand-2", name: "Fieldnotes", slug: "fieldnotes", status: "active" as const },
+  { id: "demo-brand-northwind", name: "Northwind Supply", slug: "northwind-supply", status: "active" as const, description: "Workwear-grade denim and cotton outerwear since 1987." },
+  { id: "demo-brand-atelier-vera", name: "Atelier Vera", slug: "atelier-vera", status: "active" as const, description: "Small-run knitwear cut and finished in Porto." },
+  { id: "demo-brand-kinfolk", name: "Kinfolk Threads", slug: "kinfolk-threads", status: "active" as const, description: "Linen and everyday shirting, pre-shrunk and garment-dyed." },
+  { id: "demo-brand-cobalt", name: "Cobalt Audio", slug: "cobalt-audio", status: "active" as const, description: "Headphones tuned for rooms, not showrooms." },
+  { id: "demo-brand-mora", name: "Mora Home", slug: "mora-home", status: "active" as const, description: "Glaze-tested ceramics thrown in small batches." },
+  { id: "demo-brand-sylvie", name: "Sylvie Skincare", slug: "sylvie-skincare", status: "active" as const, description: "Short ingredient lists, fully disclosable sourcing." },
 ];
 
+/**
+ * All six seeded categories, with their real slugs and committed category art.
+ *
+ * The first version carried only Apparel and Shoes while the footer linked to
+ * all five, so four of them rendered "Category not found" during an outage — a
+ * shopper clicking "Home & Living" got a 404 face instead of the shop. The four
+ * categories with no committed product art carry no rows rather than invented
+ * ones: the page exists, the filter applies, and the grid says nothing is listed
+ * there yet, which is the truth.
+ */
 export const DEMO_CATEGORIES: readonly CatalogCategory[] = [
   {
-    id: "demo-cat-1",
+    id: "demo-cat-apparel",
     name: "Apparel",
     slug: "apparel",
     status: "active" as const,
-    description: "Everyday clothes built to last.",
+    description: "Everyday clothes built to last: linen, merino, denim.",
     imageUrl: "/media/seed/categories/apparel.png",
   },
   {
-    id: "demo-cat-2",
+    id: "demo-cat-shoes",
     name: "Shoes",
     slug: "shoes",
     status: "active" as const,
-    description: "Court sneakers, loafers and boots.",
+    description: "Runners, loafers and boots from partners we audit yearly.",
     imageUrl: "/media/seed/categories/shoes.png",
+  },
+  {
+    id: "demo-cat-accessories",
+    name: "Accessories",
+    slug: "accessories",
+    status: "active" as const,
+    description: "Bags, belts and the small things that finish an outfit.",
+    imageUrl: "/media/seed/categories/accessories.png",
+  },
+  {
+    id: "demo-cat-home-living",
+    name: "Home & Living",
+    slug: "home-living",
+    status: "active" as const,
+    description: "Ceramics, textiles and light for a calm interior.",
+    imageUrl: "/media/seed/categories/home.png",
+  },
+  {
+    id: "demo-cat-beauty-wellness",
+    name: "Beauty & Wellness",
+    slug: "beauty-wellness",
+    status: "active" as const,
+    description: "Short-ingredient-list skincare and wellness tools.",
+    imageUrl: "/media/seed/categories/beauty.png",
+  },
+  {
+    id: "demo-cat-electronics",
+    name: "Electronics",
+    slug: "electronics",
+    status: "active" as const,
+    description: "Quiet tech: headphones and speakers we actually use.",
+    imageUrl: "/media/seed/categories/electronics.png",
   },
 ];
 
