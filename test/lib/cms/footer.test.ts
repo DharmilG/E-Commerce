@@ -4,8 +4,13 @@
  *
  * The behaviour under test is "the global shell never disappears and never
  * invents content": live document → CMS face, outage after a success → stale
- * document, outage with nothing cached → `null` (the minimal face), and auth
- * routes → no footer at all.
+ * document, no document at all → `null` (the minimal face), and auth routes →
+ * no footer at all.
+ *
+ * sf-116 note: a *dead cms-svc* no longer reaches this file — the client root
+ * answers it with the committed demo footer document
+ * (`test/lib/cms/fallback.test.ts`). What still reaches here is a read with no
+ * document, which is what the cases below drive.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryCache } from "@/lib/cms/cache";
@@ -104,7 +109,7 @@ describe("fetchFooter", () => {
 });
 
 describe("createCmsFooterSource", () => {
-  it("unwraps the { footer, version } envelope, and passes null through", async () => {
+  it("unwraps the { footer, version } envelope", async () => {
     const ok = createCmsFooterSource(
       createCmsClient({
         baseUrl: "http://cms.test",
@@ -115,14 +120,22 @@ describe("createCmsFooterSource", () => {
       }),
     );
     expect(await ok.fetchFooter()).toEqual(LIVE);
+  });
 
+  it("substitutes the demo footer when cms-svc is down, so the shell keeps its columns", async () => {
+    // sf-116: the outage is answered at the client root with the committed demo
+    // document, so this reader — and the minimal shell behind it — is only what
+    // a document-less read sees.
     const down = createCmsFooterSource(
       createCmsClient({
         baseUrl: "http://cms.test",
         fetchFn: (async () => new Response(null, { status: 503 })) as unknown as typeof fetch,
       }),
     );
-    expect(await down.fetchFooter()).toBeNull();
+    const footer = await down.fetchFooter();
+    expect(footer).not.toBeNull();
+    expect(footer?.wordmark).toBe("Next.7");
+    expect(footer?.columns?.length).toBe(4);
   });
 
   it("refuses a body the contracts schema rejects — a bad footer is an outage, not a render", async () => {

@@ -22,6 +22,14 @@
  * 2 s: a slow CMS is a slow render, and a shopper would rather see yesterday's
  * navbar than a blank one.
  *
+ * sf-116: the content reads (sections, footer, blogs, blog, page) substitute
+ * the committed demo documents from `lib/fallback/demoCms.ts` when cms-svc is
+ * unreachable, so home, journal, legal pages and footer stay browsable during
+ * an outage. The rule is the same one `lib/resilience/withFallback.ts` owns for
+ * the other services: **only an outage substitutes** — a genuine 404 stays a
+ * 404 (I-02), a 400 stays a 400 (our own bad key), and a preview token never
+ * substitutes because an admin reading a draft must not be shown a demo.
+ *
  * Note on validation: the settings readers keep the historical envelope guard
  * (`version` is a number, the payload is an object) because their fallbacks
  * already treat a wrong-typed field as a miss. The sf-060 readers
@@ -48,6 +56,13 @@ import {
   themeResponseSchema,
 } from "@ecom/contracts";
 import type { AuthSettings } from "@/lib/auth/settings";
+import {
+  DEMO_BLOGS,
+  DEMO_FOOTER,
+  DEMO_HOME_SECTIONS,
+  demoBlog,
+  demoPage,
+} from "@/lib/fallback/demoCms";
 import type { ThemeSettings } from "@/lib/cms/themeSettings";
 import { serviceUrl } from "@/lib/services/urls";
 import type { NavSettings } from "@/lib/shell/navSettings";
@@ -57,6 +72,20 @@ import { cmsTag, isPageKey } from "./tags";
 export { CMS_REVALIDATE_SECONDS } from "./cachePolicy";
 
 export const CMS_TIMEOUT_MS = 2000;
+
+/** The page key whose offline content is committed in `lib/fallback/demoCms.ts`. */
+const DEMO_HOME_KEY = "homepage";
+
+/**
+ * The outage test every substitution shares: the read produced no body *and*
+ * the reason was not an answer. A 404 is an answer (the document is absent), a
+ * 400 is our own bad key, and only a network failure or a 5xx is the service
+ * being down. Mirrors `lib/resilience/withFallback.ts`, which owns the same
+ * rule for every other service.
+ */
+function isOutage(read: CmsRead<unknown>): boolean {
+  return read.data === null && (read.status === 0 || read.status >= 500);
+}
 
 /**
  * I-02: distinguish "the service answered" from "the service failed" and from
@@ -153,6 +182,16 @@ export function createCmsClient(options: CmsClientOptions): CmsClient {
     }
   }
 
+  /**
+   * The committed demo body for an outage read, or `null` to keep the failure.
+   * A preview never substitutes: an admin looking at a draft must be told the
+   * service is down, not shown the demo document.
+   */
+  function demoOnOutage(read: CmsRead<unknown>, demo: () => unknown): unknown | null {
+    if (options.previewToken) return null;
+    return isOutage(read) ? demo() : null;
+  }
+
   return {
     async getPageSettings(pageKey) {
       // A bad key would become a path segment — refuse before the request.
@@ -182,11 +221,22 @@ export function createCmsClient(options: CmsClientOptions): CmsClient {
         `/api/v1/cms/sections?pageKey=${encodeURIComponent(pageKey)}`,
         cmsTag.sections(pageKey),
       );
-      if (read.data === null) return cmsMissing(read.status, read.code);
+      // Only the home page has committed offline content. A PDP page key must
+      // keep its outage: the route builds the product's own fallback sections
+      // from the catalog row, and home content on a PDP would be a different
+      // page wearing the same layout.
+      const raw = read.data ?? (pageKey === DEMO_HOME_KEY
+        ? demoOnOutage(read, () => ({
+            sections: DEMO_HOME_SECTIONS,
+            version: 0,
+            state: "published",
+          }))
+        : null);
+      if (raw === null || raw === undefined) return cmsMissing(read.status, read.code);
       // Tolerant parse: validate the outer envelope, then each section.
       // One unknown/invalid section must not blank the page — it is reported
       // in `skipped` so the route can say why, not silently disappear (I-17).
-      const envelope = sectionListEnvelopeSchema.safeParse(read.data);
+      const envelope = sectionListEnvelopeSchema.safeParse(raw);
       if (!envelope.success) return cmsMissing(read.status, "CONTRACT_MISMATCH");
       const skipped: SectionSkip[] = [];
       const sections = envelope.data.sections.flatMap((raw, index) => {
@@ -214,8 +264,13 @@ export function createCmsClient(options: CmsClientOptions): CmsClient {
 
     async getFooter() {
       const read = await get("/api/v1/cms/footer", cmsTag.footer);
-      if (read.data === null) return cmsMissing(read.status, read.code);
-      const parsed = footerResponseSchema.safeParse(read.data);
+      const raw = read.data ?? demoOnOutage(read, () => ({
+        footer: DEMO_FOOTER,
+        version: 0,
+        configured: true,
+      }));
+      if (raw === null || raw === undefined) return cmsMissing(read.status, read.code);
+      const parsed = footerResponseSchema.safeParse(raw);
       return parsed.success
         ? cmsFound(parsed.data)
         : cmsMissing(read.status, "CONTRACT_MISMATCH");
@@ -229,8 +284,12 @@ export function createCmsClient(options: CmsClientOptions): CmsClient {
       const qs = params.toString();
       const path = `/api/v1/cms/blogs${qs ? `?${qs}` : ""}`;
       const read = await get(path, cmsTag.blogs);
-      if (read.data === null) return cmsMissing(read.status, read.code);
-      const parsed = blogListResponseSchema.safeParse(read.data);
+      const raw = read.data ?? demoOnOutage(read, () => ({
+        data: DEMO_BLOGS,
+        nextCursor: null,
+      }));
+      if (raw === null || raw === undefined) return cmsMissing(read.status, read.code);
+      const parsed = blogListResponseSchema.safeParse(raw);
       return parsed.success
         ? cmsFound(parsed.data)
         : cmsMissing(read.status, "CONTRACT_MISMATCH");
@@ -242,15 +301,22 @@ export function createCmsClient(options: CmsClientOptions): CmsClient {
         `/api/v1/cms/blogs/${encodeURIComponent(slug)}`,
         cmsTag.blogs,
       );
-      if (read.data === null) return cmsMissing(read.status, read.code);
-      const blog =
-        typeof read.data === "object" && read.data !== null && "blog" in read.data
-          ? (read.data as { blog: unknown }).blog
-          : read.data;
-      const parsed = blogSchema.safeParse(blog);
-      return parsed.success
-        ? cmsFound(parsed.data)
-        : cmsMissing(read.status, "CONTRACT_MISMATCH");
+      if (read.data !== null) {
+        // The controller wraps the post in `{ blog }`; unwrap before parsing.
+        const blog =
+          typeof read.data === "object" && read.data !== null && "blog" in read.data
+            ? (read.data as { blog: unknown }).blog
+            : read.data;
+        const parsed = blogSchema.safeParse(blog);
+        return parsed.success ? cmsFound(parsed.data) : cmsMissing(read.status, "CONTRACT_MISMATCH");
+      }
+      // Outage: the offline journal answers for its own three slugs. Any other
+      // slug is a 404, exactly as a product the showcase lacks is (sf-112).
+      if (isOutage(read) && !options.previewToken) {
+        const post = demoBlog(slug);
+        return post === null ? cmsMissing(404, "NOT_FOUND") : cmsFound(post);
+      }
+      return cmsMissing(read.status, read.code);
     },
 
     async getPage(slug) {
@@ -259,16 +325,21 @@ export function createCmsClient(options: CmsClientOptions): CmsClient {
         `/api/v1/cms/pages/${encodeURIComponent(slug)}`,
         cmsTag.pages(slug),
       );
-      if (read.data === null) return cmsMissing(read.status, read.code);
-      // The controller wraps the page in `{ page }`; unwrap before parsing.
-      const page =
-        typeof read.data === "object" && read.data !== null && "page" in read.data
-          ? (read.data as { page: unknown }).page
-          : read.data;
-      const parsed = pageSchema.safeParse(page);
-      return parsed.success
-        ? cmsFound(parsed.data)
-        : cmsMissing(read.status, "CONTRACT_MISMATCH");
+      if (read.data !== null) {
+        // The controller wraps the page in `{ page }`; unwrap before parsing.
+        const page =
+          typeof read.data === "object" && read.data !== null && "page" in read.data
+            ? (read.data as { page: unknown }).page
+            : read.data;
+        const parsed = pageSchema.safeParse(page);
+        return parsed.success ? cmsFound(parsed.data) : cmsMissing(read.status, "CONTRACT_MISMATCH");
+      }
+      // Same rule as getBlog: the offline pages are about/privacy/terms.
+      if (isOutage(read) && !options.previewToken) {
+        const page = demoPage(slug);
+        return page === null ? cmsMissing(404, "NOT_FOUND") : cmsFound(page);
+      }
+      return cmsMissing(read.status, read.code);
     },
   };
 }

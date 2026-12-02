@@ -2,17 +2,18 @@
  * Footer read — sf-062
  * (plan §7; `components/shell-cart.md` §5)
  *
- * The same cascade as `lib/cms/navigation.ts` — source → in-process stale cache
- * → fallback — with one deliberate difference: there is no builtin footer to
- * fall back to. `navigation` can render `DEMO_NAV_INPUT` because the navbar is
- * chrome and a demo link is a design decision; a footer's columns *are* content
- * (which pages exist, which contact is real), so inventing them would be the
- * thing this wave refuses. The fallback is therefore `null`, and
- * `components/shell/Footer.tsx` renders its documented minimal face — four links
- * that are all real routes.
+ * Cascade: source → in-process stale cache → fallback.
+ *
+ * sf-116 moved the outage case up a layer. `createCmsClient` now answers a dead
+ * cms-svc with the committed demo footer document
+ * (`lib/fallback/demoCms.ts`), so this reader only sees `null` for a read that
+ * genuinely has no document — the client root owns the outage, this file owns
+ * the stale window and the empty document. That split is deliberate: the
+ * transport knows what a request is for, and the cascade knows what this
+ * process has seen.
  *
  * The stale layer still earns its keep: cms-svc going down after one successful
- * read should cost the site yesterday's footer, not the minimal shell. The Next
+ * read should cost the site yesterday's footer, not the demo one. The Next
  * Data Cache (`cms:footer`, 300 s) is the cross-deploy layer; this map is the
  * within-process one.
  */
