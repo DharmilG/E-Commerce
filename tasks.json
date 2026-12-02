@@ -2,14 +2,14 @@
   "version": 2,
   "updatedAt": "2026-12-02",
   "summary": {
-    "total": 254,
-    "done": 248,
+    "total": 255,
+    "done": 249,
     "in_progress": 0,
     "backlog": 6,
     "byRepo": {
       "storefront-ui": {
-        "total": 116,
-        "done": 115,
+        "total": 117,
+        "done": 116,
         "in_progress": 0,
         "backlog": 1
       },
@@ -3552,6 +3552,38 @@
             "A test asserts no rendered copy mentions offline/demo/placeholder/unavailable.",
             "/api/search/suggest answers from the demo catalogue; /api/search/trending stays 503.",
             "267 files / 1775 tests, tsc clean, build green."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "sf-117",
+          "title": "storefront: the outage shell is this shop, with a megamenu",
+          "status": "done",
+          "owner": "agent",
+          "started": "2026-12-02",
+          "finished": "2026-12-02",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "fix",
+          "transport": "none",
+          "dependsOn": [
+            "sf-116"
+          ],
+          "log": "TASKS/done/sf-117-outage-shell-is-this-shop.md",
+          "key_decisions": [
+            "The header brand comes from SITE_NAME, in the resolver builtin and in the fallback nav. Reason: the demo seed has no navigation document, so the builtin is what every install paints, and a header that disagrees with the footer is a drift bug; rejected: changing only the fallback nav, which leaves the builtin wrong for any install that seeds a nav without a logo.",
+            "The fallback nav links only at routes app/ mounts. Reason: a link to /brands is a 404 face, which is what the user actually reported; rejected: keeping the generic links and adding the missing routes.",
+            "The megamenu reuses the shipped MegaMenu, megaMenuModel and Navbar wiring. Reason: the renderer, model and normalisation already existed; the fallback simply supplied no groups.",
+            "Four categories carry no rows rather than invented products. Reason: the honest empty state beats a wrong photograph; rejected: filling them with the other nine seeded products and reusing the seven committed photos.",
+            "No brand logoUrl in the offline catalogue. Reason: the seeded marks are Iconify CDN URLs and an offline fallback must not depend on a CDN, so the strip renders nothing instead of a broken image."
+          ],
+          "acceptance": [
+            "Header wordmark is Next.7 in both the resolver builtin and the fallback.",
+            "Every fallback nav href resolves, proven by a route allowlist rather than a snapshot.",
+            "Clicking a grouped nav link opens a real megamenu with cms-svc down.",
+            "All six seeded category slugs resolve; the four without committed product art show the honest empty state, not a 404.",
+            "268 files / 1782 tests, tsc clean, build green."
           ],
           "verified": true,
           "follow_ups": []
