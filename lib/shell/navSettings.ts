@@ -419,7 +419,10 @@ export const DEFAULT_NAV_SETTINGS: ResolvedNavSettings = {
     cart: true,
     badge: true,
   },
-  logo: { imageUrl: "", height: 24, position: "center", wordmark: "SHOP" },
+  // The shop's own name, not a generic label: the header and the footer must
+  // agree, and this builtin is what both paint whenever no CMS navigation
+  // document exists — which is every fresh install.
+  logo: { imageUrl: "", height: 24, position: "left", wordmark: "Next.7" },
   bar: { height: 64, sticky: "always", shadow: "border" },
   colors: {
     bg: "#ffffff",

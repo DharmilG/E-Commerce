@@ -87,10 +87,10 @@ describe("catalog fallback wiring", () => {
         listCategories: async () => ({ ok: true as const, fallback: true, data: [] }),
         listBrands: async () => ({ ok: true as const, fallback: true, data: [] }),
         getCategory: async (requested: string) => (requested === slug
-          ? { ok: true as const, fallback: true, data: { id: "demo-cat-2", name: "Shoes", slug: "shoes" } }
+          ? { ok: true as const, fallback: true, data: { id: "demo-cat-shoes", name: "Shoes", slug: "shoes" } }
           : missing),
         getBrand: async (requested: string) => (requested === slug
-          ? { ok: true as const, fallback: true, data: { id: "demo-brand-2", name: "Fieldnotes", slug: "fieldnotes" } }
+          ? { ok: true as const, fallback: true, data: { id: "demo-brand-atelier-vera", name: "Atelier Vera", slug: "atelier-vera" } }
           : missing),
       };
     }
@@ -116,16 +116,18 @@ describe("catalog fallback wiring", () => {
     });
 
     it("keeps an unknown category a 404 instead of crashing or substituting", async () => {
-      const listing = await load({ category: "home-living" }, "shoes");
+      // A slug outside the whole seeded taxonomy, not merely one the showcase
+      // lacks: since sf-117 the offline catalogue carries all six categories.
+      const listing = await load({ category: "kitchen-sinks" }, "shoes");
       expect(listing.ok).toBe(false);
       if (listing.ok) return;
       expect(listing.kind).toBe("not-found");
       expect(listing.scope).toBe("category");
-      expect(listing.slug).toBe("home-living");
+      expect(listing.slug).toBe("kitchen-sinks");
     });
 
     it("keeps an unknown brand a 404", async () => {
-      const listing = await load({ brand: "no-such-brand" }, "fieldnotes");
+      const listing = await load({ brand: "no-such-brand" }, "atelier-vera");
       expect(listing.ok).toBe(false);
       if (listing.ok) return;
       expect(listing.kind).toBe("not-found");
@@ -133,11 +135,11 @@ describe("catalog fallback wiring", () => {
     });
 
     it("serves the offline showcase for a brand the demo catalogue carries", async () => {
-      const listing = await load({ brand: "fieldnotes" }, "fieldnotes");
+      const listing = await load({ brand: "atelier-vera" }, "atelier-vera");
       expect(listing.ok).toBe(true);
       if (!listing.ok) return;
       expect(listing.fallback).toBe(true);
-      expect(listing.data.title).toBe("Fieldnotes");
+      expect(listing.data.title).toBe("Atelier Vera");
       const urls = listing.data.items.map((item) => item.url);
       expect(urls).toContain("/products/loafer");
       expect(urls).not.toContain("/products/linen-shirt");

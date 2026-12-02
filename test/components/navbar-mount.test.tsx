@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import NavbarMount from "@/app/_components/NavbarMount";
 import { DEFAULT_NAV_SETTINGS } from "@/lib/shell/navSettings";
+import { SITE_NAME } from "@/lib/site";
 
 const ANNOUNCED_NAV = {
   ...DEFAULT_NAV_SETTINGS,
@@ -62,7 +63,9 @@ describe("NavbarMount", () => {
   it("renders navbar chrome on shop paths", () => {
     render(<NavbarMount nav={DEFAULT_NAV_SETTINGS} />);
     expect(screen.getByRole("button", { name: "Search" })).not.toBeNull();
-    expect(screen.getByRole("link", { name: "SHOP" })).not.toBeNull();
+    // The builtin wordmark is the shop's own name, so the header and the footer
+    // agree. This used to assert "SHOP", which is the drift sf-117 corrected.
+    expect(screen.getByRole("link", { name: SITE_NAME })).not.toBeNull();
   });
 
   it("renders on auth paths (navbar chrome retained)", () => {
