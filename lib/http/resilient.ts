@@ -97,6 +97,9 @@ const RESOURCE_WORDS: ReadonlySet<string> = new Set([
   "blogs",
   "pages",
   "search",
+  // A resource in its own right, not a child of one: `/search/suggest` keys as
+  // `suggest`, the same way `/products/facets` keys as `facets`.
+  "suggest",
 ]);
 
 /** API-versioning and service prefixes carry no method meaning. */
