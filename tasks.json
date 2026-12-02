@@ -1,15 +1,15 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-01",
+  "updatedAt": "2026-12-02",
   "summary": {
-    "total": 253,
-    "done": 247,
+    "total": 254,
+    "done": 248,
     "in_progress": 0,
     "backlog": 6,
     "byRepo": {
       "storefront-ui": {
-        "total": 115,
-        "done": 114,
+        "total": 116,
+        "done": 115,
         "in_progress": 0,
         "backlog": 1
       },
@@ -3517,6 +3517,41 @@
             "No `!ok && isFallbackResult(...)` shape remains in lib/catalog/listingPage.ts.",
             "/products?category=<unknown slug> renders the route's dead-filter face instead of crashing.",
             "fallback-wiring.test.ts grows from 2 to 7 cases; 263 files / 1743 tests, tsc clean, build green."
+          ],
+          "verified": true,
+          "follow_ups": []
+        },
+        {
+          "id": "sf-116",
+          "title": "storefront: demo content so every browsable route survives an outage",
+          "status": "done",
+          "owner": "agent",
+          "started": "2026-12-02",
+          "finished": "2026-12-02",
+          "phase": "P6",
+          "priority": "P1",
+          "kind": "feature",
+          "transport": "none",
+          "dependsOn": [
+            "sf-112",
+            "sf-113",
+            "sf-115"
+          ],
+          "log": "TASKS/done/sf-116-demo-content-every-browsable-route.md",
+          "key_decisions": [
+            "The substitution lives at the client root, once per service. Reason: the same seam already owns the health probe; rejected: per-page fallbacks, which drift and which a new route forgets.",
+            "Only an outage substitutes: a 404 stays a 404, a 400 stays a 400, a contract mismatch stays a mismatch. Reason: the 404-vs-outage distinction is a decision written once in withFallback; rejected: substituting on any failure, which hides real absence.",
+            "A preview token never substitutes. Reason: an admin reading a draft must be told the service is down, not shown a demo and left believing a draft is published.",
+            "Theme and navigation keep their existing cascades (DEFAULT_THEME, DEMO_NAV_INPUT). Reason: a second demo layer is two places to keep in sync; rejected: substituting there too for uniformity.",
+            "The fallback is silent, and a test enforces it by walking rendered text rather than ids. Reason: a shopper browsing the offline storefront is never told anything is a substitute.",
+            "An id-named read (cart hydration, compare, wishlist) is answered only when the showcase carries every id. Reason: a partial answer drops rows and a demo id must never reach a real cart; rejected: serving what matches.",
+            "Cart, checkout, account, orders, wishlist and the auth forms keep their error faces. Reason: inventing a cart, an order or a session is worse than an honest outage."
+          ],
+          "acceptance": [
+            "Home, listing, PDP, journal, post, about, privacy and terms all render demo content with every service down, with no visible 'temporarily unavailable' face.",
+            "A test asserts no rendered copy mentions offline/demo/placeholder/unavailable.",
+            "/api/search/suggest answers from the demo catalogue; /api/search/trending stays 503.",
+            "267 files / 1775 tests, tsc clean, build green."
           ],
           "verified": true,
           "follow_ups": []
