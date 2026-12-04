@@ -1,0 +1,6217 @@
+@import "tailwindcss";
+
+/* Oceanic Blue v1.0 — storefront tokens (Documentation/design-system/storefront.md §3.2) */
+:root {
+  /* sf-084 semantic mirrors of DEFAULT_PALETTE. The layout emits these names
+     on <body> from the resolved palette; these keep every token defined before
+     that read. Component defaults below are references, never a second copy. */
+  /* Skeleton tokens mirror DEFAULT_SKELETON and the shared surfaces. */
+  --sf-skeleton-bg: var(--color-section-bg);
+  --sf-skeleton-shine: var(--color-surface);
+  --sf-color-brand: #0077B6;
+  --sf-color-brand-hover: #023E8A;
+  --sf-color-on-brand: #FFFFFF;
+  --sf-color-brand-wash: #E6F7FB;
+  --sf-color-ink: #0A2540;
+  --sf-color-muted: #5B7286;
+  --sf-color-border: #DCE8EE;
+  --sf-color-surface: #FFFFFF;
+  --sf-color-surface-sunken: #F5FAFC;
+  --sf-color-surface-raised: #FFFFFF;
+  --sf-color-image-placeholder: #CAF0F8;
+  --sf-color-sale-fill: #FF6B4A;
+  --sf-color-sale-text: #B9381C;
+  --sf-color-sale-wash: #FFEDE6;
+  --sf-color-on-sale: #0A2540;
+  --sf-color-success: #0E9F6E;
+  --sf-color-success-fg: #067647;
+  --sf-color-success-bg: #ECFDF3;
+  --sf-color-success-border: #ABEFC6;
+  --sf-color-on-success: #FFFFFF;
+  --sf-color-warning: #F79009;
+  --sf-color-warning-fg: #B54708;
+  --sf-color-warning-bg: #FFFAEB;
+  --sf-color-warning-border: #FEDF89;
+  --sf-color-on-warning: #FFFFFF;
+  --sf-color-error: #D92D20;
+  --sf-color-error-fg: #B42318;
+  --sf-color-error-bg: #FEF3F2;
+  --sf-color-error-border: #FECDCA;
+  --sf-color-on-error: #FFFFFF;
+  --sf-color-navbar-bg: #FFFFFF;
+  --sf-color-navbar-text: #0A2540;
+  --sf-color-navbar-hover: #0077B6;
+  --sf-color-navbar-badge-bg: #0077B6;
+  --sf-color-navbar-badge-text: #FFFFFF;
+  --sf-color-navbar-announce-bg: #0A2540;
+  --sf-color-navbar-announce-text: #FFFFFF;
+  --sf-color-footer-bg: #0A2540;
+  --sf-color-footer-text: #FFFFFF;
+  --sf-color-footer-link: #FFFFFF;
+  --sf-color-footer-hover: #E6F7FB;
+  --sf-color-scrim-soft: rgba(10, 37, 64, 0.25);
+  --sf-color-scrim-panel: rgba(10, 37, 64, 0.45);
+  --sf-color-scrim-strong: rgba(10, 37, 64, 0.72);
+  --sf-state-focus-outline: #0077B6;
+  --sf-state-focus-halo: #0077B633;
+  --sf-state-disabled-bg: #E6ECF1;
+  --sf-state-disabled-text: #5B7286;
+  --sf-state-disabled-border: #DCE8EE;
+  --sf-radius-button: 8px;
+  --sf-radius-card: 12px;
+  --sf-radius-sm: 6px;
+  --sf-radius-md: 10px;
+  --sf-type-font-sans: "Outfit", system-ui, sans-serif;
+  --sf-type-font-display: "Fraunces", serif;
+  --sf-type-fs-display-1: 72px;
+  --sf-type-fs-display-2: 48px;
+  --sf-type-fs-display-3: 32px;
+  --sf-type-fs-body: 15px;
+  --sf-type-fs-caption: 12px;
+  --sf-comp-button-bg: var(--sf-color-brand);
+  --sf-comp-button-text: var(--sf-color-on-brand);
+  --sf-comp-button-hover-bg: var(--sf-color-brand-hover);
+  --sf-comp-button-light-bg: var(--sf-color-surface);
+  --sf-comp-button-light-text: var(--sf-color-brand);
+  --sf-comp-badge-bg: var(--sf-color-brand);
+  --sf-comp-badge-text: var(--sf-color-on-brand);
+  --sf-comp-link: var(--sf-color-ink);
+  --sf-comp-link-hover: var(--sf-color-navbar-hover);
+  --sf-comp-panel: var(--sf-color-surface-raised);
+  --sf-comp-panel-text: var(--sf-color-ink);
+  --sf-comp-panel-border: var(--sf-color-border);
+  --sf-comp-announce-bg: var(--sf-color-navbar-announce-bg);
+  --sf-comp-announce-text: var(--sf-color-navbar-announce-text);
+  --sf-comp-footer-bg: var(--sf-color-footer-bg);
+  --sf-comp-footer-text: var(--sf-color-footer-text);
+  --sf-comp-footer-link: var(--sf-color-footer-link);
+  --sf-comp-footer-hover: var(--sf-color-footer-hover);
+  /* sf-089 shell hover language: squarish borders, wash on hover/active. */
+  --sf-nav-hover-bg: var(--sf-color-brand-wash);
+  --sf-nav-hover-border: var(--sf-color-border);
+  --sf-nav-hover-fg: var(--sf-color-navbar-hover);
+  --sf-nav-sale-hover-bg: var(--sf-color-sale-wash);
+  --sf-nav-sale-hover-border: var(--sf-color-sale-text);
+  --sf-nav-icon-bg: var(--sf-color-surface);
+  --sf-nav-icon-fg: var(--sf-color-ink);
+  --sf-nav-icon-border: var(--sf-color-border);
+  --sf-shadow-nav: 0 12px 32px rgba(10, 37, 64, 0.12);
+  /* sf-084 component-group mirrors: nav, filter rail, drawer, strip, cards.
+     Values match the shipped var() fallbacks, so these declarations change no
+     pixels; only admin retunes them. --grid-gap/--marquee-duration stay absent
+     here: sections carry their own section-size fallbacks. */
+  --nb-height: 64px;
+  --nb-bg: var(--sf-color-navbar-bg);
+  --nb-text: var(--sf-color-navbar-text);
+  --nb-hover: var(--sf-color-navbar-hover);
+  --nb-badge-bg: var(--sf-color-navbar-badge-bg);
+  --nb-badge-text: var(--sf-color-navbar-badge-text);
+  --nb-announce-bg: var(--sf-color-navbar-announce-bg);
+  --nb-announce-text: var(--sf-color-navbar-announce-text);
+  --facet-bg: var(--sf-color-navbar-bg);
+  --facet-border: var(--sf-color-border);
+  --facet-title: var(--sf-color-ink);
+  --facet-label: var(--sf-color-ink);
+  --facet-gap: 20px;
+  --facet-pad: 16px;
+  --facet-radius: 10px;
+  --facet-action-gap: 8px;
+  --facet-max-height: 320px;
+  --facet-head-gap: 8px;
+  --facet-title-size: 18px;
+  --facet-inner-gap: 8px;
+  --facet-label-size: 14px;
+  --facet-price-gap: 8px;
+  --facet-tag-gap: 6px;
+  --facet-tag-max: 220px;
+  --minicart-bg: var(--sf-color-surface);
+  --minicart-title: var(--sf-color-ink);
+  --minicart-subtotal: var(--sf-color-ink);
+  --minicart-border: var(--sf-color-border);
+  --minicart-scrim: var(--sf-color-scrim-panel);
+  --minicart-width: 380px;
+  --minicart-pad: 20px;
+  --minicart-duration: 240ms;
+  --minicart-motion: slide;
+  --strip-cell-bg: var(--sf-color-surface);
+  --strip-cell-border: var(--sf-color-border);
+  --strip-wordmark: var(--sf-color-ink);
+  --strip-cell-radius: var(--sf-radius-card);
+  --marquee-direction: normal;
+  --marquee-play-state: paused;
+  --pc-cta-bg: var(--sf-color-surface);
+  --pc-cta-text: var(--sf-color-ink);
+  --pc-cta-border: var(--sf-color-border);  --color-navbar-bg: var(--sf-color-navbar-bg);
+  --color-navbar-text: var(--sf-color-navbar-text);
+  --color-ink: var(--sf-color-ink);
+  --color-accent: var(--sf-color-brand);
+  --color-accent-hover: var(--sf-color-brand-hover);
+  --color-accent-50: var(--sf-color-brand-wash);
+  --color-button-bg: var(--sf-color-brand);
+  --color-button-text: var(--sf-color-on-brand);
+  --color-button-light-bg: var(--sf-color-surface);
+  --color-button-light-text: var(--sf-color-brand);
+  --color-section-bg: var(--sf-color-surface-sunken);
+  --color-image-bg: var(--sf-color-image-placeholder);
+  --color-sale: var(--sf-color-sale-fill);
+  --color-sale-soft: var(--sf-color-sale-wash);
+  /* Sale on light chrome is text, not a surface: coral is only 2.82:1 on white
+     (axe color-contrast); this dark counterpart reaches 5.76:1 and keeps the cue. */
+  --color-sale-text: var(--sf-color-sale-text);
+  --color-success: var(--sf-color-success);
+  --color-success-bg: var(--sf-color-success-bg);
+  --color-success-border: var(--sf-color-success-border);
+  --color-warning: var(--sf-color-warning);
+  --color-warning-bg: var(--sf-color-warning-bg);
+  --color-warning-border: var(--sf-color-warning-border);
+  --color-error: var(--sf-color-error);
+  --color-error-bg: var(--sf-color-error-bg);
+  --color-error-border: var(--sf-color-error-border);
+  /* Lilac trio (sf-023 editorial "Trending" badge — photo lavender). :root
+     is the token home; components read these through Badge, never raw. */
+  --color-lilac: #6941c6;
+  --color-lilac-bg: #f4f0ff;
+  --color-lilac-border: #d9d0ff;
+  --border: var(--sf-color-border);
+  --text-muted: var(--sf-color-muted);
+  --focus-ring: var(--sf-state-focus-halo);
+  --radius-button: var(--sf-radius-button);
+  --radius-card: var(--sf-radius-card);
+  --font-sans: "Outfit", system-ui, sans-serif;
+  --font-display: "Fraunces", serif;
+  /* Page-shell gutter (sf-060, design-system §4/§8). Full-bleed pages carry no
+     max-width; this single token is the only horizontal edge gap. On desktop it
+     is padding-only and never exceeds 50px; on narrow viewports the 4vw clamp
+     keeps a sane floor above 16px. Navbar, Footer and every (shop) page share it
+     so the shell and the pages align on one gutter. */
+  --sf-page-pad: clamp(16px, 4vw, 50px);
+  /* A24: disabled faces are explicit solids — transparency destroys contrast. */
+  --surface-disabled: var(--sf-state-disabled-bg);
+  --text-disabled: var(--sf-state-disabled-text);
+  /* sf-078 canonical aliases. One definition per family, each pointing at an
+     existing token, so an admin retunes the family here instead of in every
+     consumer. Rejected: per-component fallbacks - they compile today but drift
+     from the token the moment the theme changes. The scrim is the one value
+     that cannot be derived from an opaque surface: the page behind it must
+     show through. Radii mirror the fallbacks already shipped, so defining the
+     token changes no pixels. */
+  --color-surface: var(--sf-color-surface);
+  --color-navy: var(--sf-color-ink);
+  --color-on-navy: var(--sf-color-on-brand);
+  --color-on-success: var(--sf-color-on-success);
+  --surface-base: var(--sf-color-surface-sunken);
+  --surface-raised: var(--sf-color-surface-raised);
+  --surface-hover: var(--sf-color-brand-wash);
+  --surface-muted: var(--sf-color-image-placeholder);
+  --scrim: var(--sf-color-scrim-panel);
+  /* sf-090 shell aliases: the footer's dark oceanic face and the compare tray
+     share the same locked radii/scrim as the navbar and drawers. */
+  --footer-bg: var(--sf-color-footer-bg);
+  --footer-text: var(--sf-color-footer-text);
+  --footer-link: var(--sf-color-footer-link);
+  --footer-link-hover: var(--sf-color-footer-hover);
+  --compare-radius: var(--sf-radius-button);
+  --sf-drawer-z: 80;
+  --sf-toast-z: 95;
+  --radius-sm: var(--sf-radius-sm);
+  --radius-md: var(--sf-radius-md);
+  /* Stacking scale: sticky chrome < its dropdown < sheets < toasts. Values
+     mirror today's literals, so this is a rename, not a layering change. */
+  --z-base: 0;
+  --z-dropdown: 20;
+  --z-sticky: 40;
+  --z-menu: 40;
+  --z-menu-above: 45;
+  --z-overlay: 50;
+  --z-toast: 60;
+  /* Type scale mirrors the display sizes the sections already use. */
+  --fs-display-1: clamp(40px, 6vw, 72px);
+  --fs-display-2: clamp(28px, 5vw, 48px);
+  --fs-display-3: clamp(22px, 3vw, 32px);
+  --fs-body: 15px;
+  --fs-caption: 12px;
+}
+
+@theme inline {
+  --color-primary: var(--sf-color-brand);
+  --color-card: var(--sf-color-surface);
+  --color-muted: var(--sf-color-muted);
+  --radius-button: var(--radius-button);
+  --radius-card: var(--radius-card);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+}
+
+body {
+  background: var(--color-section-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Wave button — variable-driven, full-coverage rise (storefront.md §7.1 + §6)
+   Knobs (inline vars from Button.tsx, resolved from ctas[].animation later):
+   --wave-bg/--wave-text/--wave-border, --wave-duration, --wave-delay,
+   --wave-easing, --wave-peak. Geometry via data-wave-origin/peaks/anim-kind.
+   Technique: ::before is a solid wave-bg layer taller than the button whose
+    top strip is a multi-peak SVG mask (transparent valleys). It parks fully
+    below (translate 100% + 8px buffer — a bare 101% park leaves only ~0.5px
+    of hiding margin, which subpixel rounding eats at some zooms, bleeding a
+    1px sliver at rest) and rises to 0, leaving the wave strip clipped above
+   the top edge by overflow:hidden → solid full coverage at rest, any width,
+   any radius (CMS 0-24/pill), any height (sm 36/md 44/lg 52). */
+.sf-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border: var(--btn-bw, 1px) solid var(--btn-border);
+  border-radius: var(--btn-radius, 8px);
+  transition:
+    color 0.16s ease var(--wave-delay, 200ms),
+    border-color 0.16s ease var(--wave-delay, 200ms),
+    background-color 0.16s ease var(--wave-delay, 200ms),
+    transform 0.12s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+/* Base travelling layer — bottom origin, wave-rise. Other origins override
+   anchoring/transform below; fade kinds override to opacity cross-fade. */
+.sf-btn::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: calc(100% + var(--wave-peak, 12px));
+  /* Park buffer: 100% of own height + 8px. A bare 101% park leaves only a
+     ~0.5px hiding margin, which subpixel rounding at some zooms/DPRs eats,
+     bleeding a 1px wave sliver at rest. 8px survives any rounding. */
+  transform: translateY(calc(100% + 8px));
+  background: var(--wave-bg);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  transition: transform var(--wave-duration, 360ms) var(--wave-easing, cubic-bezier(0.32, 0.72, 0.32, 1));
+  pointer-events: none;
+}
+/* Bottom-origin masks: wavy top edge, solid body (1/2/3 peaks). */
+.sf-btn[data-wave-origin="bottom"][data-peaks="1"]::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M0 14 Q50 -2 100 14 L100 60 L0 60 Z' fill='%23fff'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M0 14 Q50 -2 100 14 L100 60 L0 60 Z' fill='%23fff'/%3E%3C/svg%3E");
+}
+.sf-btn[data-wave-origin="bottom"][data-peaks="2"]::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M0 14 Q25 2 50 14 T100 14 L100 60 L0 60 Z' fill='%23fff'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M0 14 Q25 2 50 14 T100 14 L100 60 L0 60 Z' fill='%23fff'/%3E%3C/svg%3E");
+}
+.sf-btn[data-wave-origin="bottom"][data-peaks="3"]::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M0 14 Q16.7 4 33.3 14 T66.7 14 T100 14 L100 60 L0 60 Z' fill='%23fff'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M0 14 Q16.7 4 33.3 14 T66.7 14 T100 14 L100 60 L0 60 Z' fill='%23fff'/%3E%3C/svg%3E");
+}
+/* Top origin: layer hangs from top, wavy bottom edge, parks above. */
+.sf-btn[data-wave-origin="top"]::before {
+  top: 0;
+  bottom: auto;
+  transform: translateY(calc(-100% - 8px));
+}
+.sf-btn[data-wave-origin="top"][data-peaks="1"]::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L100 0 L100 46 Q50 62 0 46 Z' fill='%23fff'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L100 0 L100 46 Q50 62 0 46 Z' fill='%23fff'/%3E%3C/svg%3E");
+}
+.sf-btn[data-wave-origin="top"][data-peaks="2"]::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L100 0 L100 46 Q75 58 50 46 T0 46 Z' fill='%23fff'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L100 0 L100 46 Q75 58 50 46 T0 46 Z' fill='%23fff'/%3E%3C/svg%3E");
+}
+.sf-btn[data-wave-origin="top"][data-peaks="3"]::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L100 0 L100 46 Q83.3 56 66.7 46 T33.3 46 T0 46 Z' fill='%23fff'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L100 0 L100 46 Q83.3 56 66.7 46 T33.3 46 T0 46 Z' fill='%23fff'/%3E%3C/svg%3E");
+}
+/* Left origin: layer anchored left, wavy right edge, parks off-canvas left. */
+.sf-btn[data-wave-origin="left"]::before {
+  left: 0;
+  right: auto;
+  top: 0;
+  bottom: 0;
+  width: calc(100% + var(--wave-peak, 12px));
+  height: 100%;
+  transform: translateX(calc(-100% - 8px));
+}
+.sf-btn[data-wave-origin="left"][data-peaks="1"]::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L46 0 Q62 50 46 100 L0 100 Z' fill='%23fff'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L46 0 Q62 50 46 100 L0 100 Z' fill='%23fff'/%3E%3C/svg%3E");
+}
+.sf-btn[data-wave-origin="left"][data-peaks="2"]::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L46 0 Q58 25 46 50 T46 100 L0 100 Z' fill='%23fff'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L46 0 Q58 25 46 50 T46 100 L0 100 Z' fill='%23fff'/%3E%3C/svg%3E");
+}
+.sf-btn[data-wave-origin="left"][data-peaks="3"]::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L46 0 Q56 16.7 46 33.3 T46 66.7 T46 100 L0 100 Z' fill='%23fff'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L46 0 Q56 16.7 46 33.3 T46 66.7 T46 100 L0 100 Z' fill='%23fff'/%3E%3C/svg%3E");
+}
+/* Right origin: mirrored — anchored right, wavy left edge. */
+.sf-btn[data-wave-origin="right"]::before {
+  left: auto;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(100% + var(--wave-peak, 12px));
+  height: 100%;
+  transform: translateX(calc(100% + 8px));
+}
+.sf-btn[data-wave-origin="right"][data-peaks="1"]::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M60 0 L14 0 Q-2 50 14 100 L60 100 Z' fill='%23fff'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M60 0 L14 0 Q-2 50 14 100 L60 100 Z' fill='%23fff'/%3E%3C/svg%3E");
+}
+.sf-btn[data-wave-origin="right"][data-peaks="2"]::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M60 0 L14 0 Q2 25 14 50 T14 100 L60 100 Z' fill='%23fff'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M60 0 L14 0 Q2 25 14 50 T14 100 L60 100 Z' fill='%23fff'/%3E%3C/svg%3E");
+}
+.sf-btn[data-wave-origin="right"][data-peaks="3"]::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M60 0 L14 0 Q4 16.7 14 33.3 T14 66.7 T14 100 L60 100 Z' fill='%23fff'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 100' preserveAspectRatio='none'%3E%3Cpath d='M60 0 L14 0 Q4 16.7 14 33.3 T14 66.7 T14 100 L60 100 Z' fill='%23fff'/%3E%3C/svg%3E");
+}
+/* Hover travel — wave-rise + linear (linear forces linear easing, no delay).
+   Gated off disabled/loading: :hover matches disabled elements, so every
+   hover rule must exclude them or the text/border swap fires on dead buttons. */
+.sf-btn[data-anim-kind="wave-rise"]:not([disabled]):not([aria-disabled="true"]):hover::before,
+.sf-btn[data-anim-kind="linear"]:not([disabled]):not([aria-disabled="true"]):hover::before {
+  transform: translate(0, 0);
+}
+.sf-btn[data-anim-kind="linear"]::before {
+  transition-timing-function: linear;
+}
+.sf-btn[data-anim-kind="linear"] {
+  --wave-delay: 0ms;
+}
+/* Fade kinds: static full-bleed layer cross-fading (no travel). */
+.sf-btn[data-anim-kind="fade"]::before,
+.sf-btn[data-anim-kind="fade-in"]::before,
+.sf-btn[data-anim-kind="fade-out"]::before,
+.sf-btn[data-anim-kind="fade-in-out"]::before {
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 0;
+  transition: opacity var(--wave-duration, 360ms) var(--wave-easing, cubic-bezier(0.32, 0.72, 0.32, 1));
+}
+.sf-btn[data-anim-kind="fade"]:not([disabled]):not([aria-disabled="true"]):hover::before,
+.sf-btn[data-anim-kind="fade-in"]:not([disabled]):not([aria-disabled="true"]):hover::before,
+.sf-btn[data-anim-kind="fade-out"]:not([disabled]):not([aria-disabled="true"]):hover::before,
+.sf-btn[data-anim-kind="fade-in-out"]:not([disabled]):not([aria-disabled="true"]):hover::before {
+  opacity: 1;
+}
+/* Disabled animation (enabled=false / kind=none / useWave=false+wave-rise):
+   no layer — hover swaps palette directly on the button. */
+.sf-btn[data-anim="off"]::before {
+  display: none;
+}
+.sf-btn[data-anim="off"]:not([disabled]):not([aria-disabled="true"]):hover {
+  background: var(--wave-bg);
+  color: var(--wave-text);
+  border-color: var(--wave-border, var(--wave-bg));
+}
+.sf-btn:not([disabled]):not([aria-disabled="true"]):hover {
+  color: var(--wave-text);
+  border-color: var(--wave-border, var(--wave-bg));
+}
+.sf-btn > * {
+  position: relative;
+  z-index: 1;
+}
+.sf-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+/* Disabled + loading (loading renders disabled under the hood) share one
+   universal face across all variants/sizes. Explicit solid colors — never
+   opacity — because fading text and face together toward the page destroys
+   contrast (white on faded blue ≈ 1.5:1). Ink on mist-border ≈ 12:1.
+   transition:none also kills the flash when a button disables mid-hover. */
+.sf-btn[disabled],
+.sf-btn[aria-disabled="true"] {
+  background: var(--btn-disabled-bg, #dce8ee);
+  color: var(--btn-disabled-text, #0a2540);
+  border-color: var(--btn-disabled-border, #dce8ee);
+  border-width: var(--btn-disabled-bw, 1px);
+  opacity: 1;
+  cursor: not-allowed;
+  transition: none;
+}
+/* Opt-in only (admin `disabled.hoverEnabled`, default off): a palette swap
+   on disabled hover — never the travelling wave, which stays display:none
+   above regardless. */
+.sf-btn[data-disabled-hover="on"][disabled]:hover,
+.sf-btn[data-disabled-hover="on"][aria-disabled="true"]:hover {
+  color: var(--wave-text);
+  border-color: var(--wave-border, var(--wave-bg));
+}
+/* Pressed effect — off unless admin enables it (data-pressed="on").
+   Gated off disabled like every other interaction rule. */
+.sf-btn[data-pressed="on"]:not([disabled]):not([aria-disabled="true"]):active {
+  transform: translateY(var(--pressed-translate, 0px)) scale(var(--pressed-scale, 1));
+  box-shadow: var(--pressed-shadow, none);
+}
+.sf-btn[disabled]::before,
+.sf-btn[aria-disabled="true"]::before {
+  display: none;
+}
+.sf-btn__spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: sf-spin 0.7s linear infinite;
+}
+@keyframes sf-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Range slider — track #DCE8EE, thumb accent */
+.sf-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--border);
+  outline: none;
+}
+.sf-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(10, 37, 64, 0.25);
+  cursor: pointer;
+}
+.sf-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  border: 2px solid #fff;
+  cursor: pointer;
+}
+.sf-slider:focus-visible {
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-btn::before,
+  .sf-btn {
+    transition: none;
+  }
+  .sf-btn::before {
+    display: none;
+  }
+  .sf-tip__bubble {
+    transition: none;
+  }
+  .sf-announce-collapse {
+    transition: none;
+  }
+}
+
+/* Tooltip — zero-JS positioning (components/tooltip.md).
+   Ink bubble + white text: readable on page surfaces AND product images.
+   Show: wrapper :hover / :focus-within, or data-tip-open="on" (controlled).
+   Hide is immediate; show waits var(--tip-delay) so passing hovers stay quiet. */
+.sf-tip {
+  position: relative;
+  display: inline-flex;
+}
+.sf-tip__bubble {
+  position: absolute;
+  z-index: 60;
+  max-width: var(--tip-max-width, 240px);
+  width: max-content;
+  background: var(--tip-bg, var(--color-ink));
+  color: var(--tip-text, #ffffff);
+  border: var(--tip-border-width, 0px) solid var(--tip-border-color, transparent);
+  font-size: var(--tip-font-size, 12px);
+  font-weight: var(--tip-font-weight, 500);
+  line-height: 1.4;
+  text-align: center;
+  padding: 6px 10px;
+  border-radius: var(--tip-radius, 8px);
+  box-shadow: 0 4px 16px rgba(10, 37, 64, 0.25);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--tip-duration, 160ms) ease,
+    transform var(--tip-duration, 160ms) ease,
+    visibility 0s linear var(--tip-duration, 160ms);
+}
+.sf-tip__bubble[data-tip-anim="none"] {
+  transition: none;
+}
+.sf-tip:hover > .sf-tip__bubble,
+.sf-tip:focus-within > .sf-tip__bubble,
+.sf-tip[data-tip-open="on"] > .sf-tip__bubble {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: var(--tip-delay, 200ms);
+}
+.sf-tip[data-tip-open="off"] > .sf-tip__bubble {
+  display: none;
+}
+/* Placement: bubble sits one offset off the trigger edge. Base = visible
+   transform (fade/none: opacity only); slide adds a 4px rest drift below. */
+.sf-tip__bubble[data-placement="top"] {
+  bottom: calc(100% + var(--tip-offset, 8px));
+  left: 50%;
+  transform: translate(-50%, 0);
+}
+.sf-tip__bubble[data-tip-anim="slide"][data-placement="top"] {
+  transform: translate(-50%, 4px);
+}
+.sf-tip:hover > .sf-tip__bubble[data-placement="top"],
+.sf-tip:focus-within > .sf-tip__bubble[data-placement="top"],
+.sf-tip[data-tip-open="on"] > .sf-tip__bubble[data-placement="top"] {
+  transform: translate(-50%, 0);
+}
+.sf-tip__bubble[data-placement="bottom"] {
+  top: calc(100% + var(--tip-offset, 8px));
+  left: 50%;
+  transform: translate(-50%, 0);
+}
+.sf-tip__bubble[data-tip-anim="slide"][data-placement="bottom"] {
+  transform: translate(-50%, -4px);
+}
+.sf-tip:hover > .sf-tip__bubble[data-placement="bottom"],
+.sf-tip:focus-within > .sf-tip__bubble[data-placement="bottom"],
+.sf-tip[data-tip-open="on"] > .sf-tip__bubble[data-placement="bottom"] {
+  transform: translate(-50%, 0);
+}
+.sf-tip__bubble[data-placement="left"] {
+  right: calc(100% + var(--tip-offset, 8px));
+  top: 50%;
+  transform: translate(0, -50%);
+}
+.sf-tip__bubble[data-tip-anim="slide"][data-placement="left"] {
+  transform: translate(4px, -50%);
+}
+.sf-tip:hover > .sf-tip__bubble[data-placement="left"],
+.sf-tip:focus-within > .sf-tip__bubble[data-placement="left"],
+.sf-tip[data-tip-open="on"] > .sf-tip__bubble[data-placement="left"] {
+  transform: translate(0, -50%);
+}
+.sf-tip__bubble[data-placement="right"] {
+  left: calc(100% + var(--tip-offset, 8px));
+  top: 50%;
+  transform: translate(0, -50%);
+}
+.sf-tip__bubble[data-tip-anim="slide"][data-placement="right"] {
+  transform: translate(-4px, -50%);
+}
+.sf-tip:hover > .sf-tip__bubble[data-placement="right"],
+.sf-tip:focus-within > .sf-tip__bubble[data-placement="right"],
+.sf-tip[data-tip-open="on"] > .sf-tip__bubble[data-placement="right"] {
+  transform: translate(0, -50%);
+}
+/* Arrow nub: 8px rotated square straddling the bubble edge. */
+.sf-tip__bubble[data-arrow="on"]::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--tip-bg, var(--color-ink));
+  transform: rotate(45deg);
+}
+.sf-tip__bubble[data-arrow="on"][data-placement="top"]::after {
+  bottom: -4px;
+  left: 50%;
+  margin-left: -4px;
+}
+.sf-tip__bubble[data-arrow="on"][data-placement="bottom"]::after {
+  top: -4px;
+  left: 50%;
+  margin-left: -4px;
+}
+.sf-tip__bubble[data-arrow="on"][data-placement="left"]::after {
+  right: -4px;
+  top: 50%;
+  margin-top: -4px;
+}
+.sf-tip__bubble[data-arrow="on"][data-placement="right"]::after {
+  left: -4px;
+  top: 50%;
+  margin-top: -4px;
+}
+
+/* Auth page — composed dumb blocks (components/auth/*).
+   Every paint value resolves through an --auth-* var emitted by
+   lib/auth/cssVars.ts; fallbacks below mirror DEFAULT_AUTH_SETTINGS.
+   Status tokens (var(--color-*)) are theme-controlled, not literals. */
+.sf-auth {
+  font-family: var(--auth-font, var(--font-sans));
+  animation: sf-auth-in var(--auth-page-fade, 200ms) ease;
+}
+/* Split pages get a bounded shell: the form column must stay inside the
+   resolver's formWidth limit even on a very wide viewport. */
+.sf-auth[data-mode="split"] {
+  max-width: var(--auth-page-width, 1120px);
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+.sf-navlinks a {
+  color: var(--nb-text, #0a2540);
+}
+/* sf-089: nav cells paint a squarish border on hover/active, matching the
+   prototype's hover language. State reaches CSS only via data/aria attrs. */
+.sf-navlinks :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--sf-radius-button, 8px);
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+/* Keyboard parity (AGENTS §3.6): focus shows the same wash hover shows, plus
+   the fixed ring. Gate the wash off aria-disabled, as the hover branch is. */
+.sf-navlinks :is(a, button):not([aria-disabled="true"]):hover,
+.sf-navlinks :is(a, button):not([aria-disabled="true"]):focus-visible,
+.sf-navlinks :is(a, button)[aria-expanded="true"],
+.sf-navlinks :is(a, button)[data-current="true"] {
+  background: var(--sf-nav-hover-bg);
+  border-color: var(--sf-nav-hover-border);
+  color: var(--sf-nav-hover-fg);
+}
+.sf-navlinks :is(a, button):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.sf-navlinks :is(a, button)[data-highlight="sale"] {
+  color: var(--color-sale-text);
+  font-weight: 700;
+}
+.sf-navlinks :is(a, button)[data-highlight="sale"]:hover,
+.sf-navlinks :is(a, button)[data-highlight="sale"]:focus-visible {
+  background: var(--sf-nav-sale-hover-bg);
+  border-color: var(--sf-nav-sale-hover-border);
+  color: var(--color-sale-text);
+}
+.sf-navlinks a:hover,
+.sf-navlinks a:focus-visible {
+  color: var(--nb-hover, #0077b6);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sf-navlinks a[data-highlight="sale"] {
+  color: var(--color-sale-text);
+  font-weight: 700;
+}
+.sf-navlinks a[data-highlight="sale"]:hover {
+  color: var(--color-sale-text);
+}
+.sf-navlinks a[data-highlight="bold"] {
+  font-weight: 700;
+}
+.sf-navlinks a[data-highlight="accent"] {
+  color: var(--nb-hover, #0077b6);
+}
+.sf-navlinks__badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--nb-badge-bg, #0077b6);
+  color: var(--nb-badge-text, #ffffff);
+  margin-left: 6px;
+}
+/* sf-089 icon triggers: squarish border, accent wash on hover (gated off
+   disabled), focus ring fixed by the shared a11y contract. */
+.sf-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--sf-nav-icon-border);
+  border-radius: var(--sf-radius-button, 8px);
+  background: var(--sf-nav-icon-bg);
+  color: var(--sf-nav-icon-fg);
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.sf-iconbtn:not([disabled]):not([aria-disabled="true"]):hover {
+  background: var(--sf-nav-hover-bg);
+  border-color: var(--sf-nav-hover-fg);
+  color: var(--sf-nav-hover-fg);
+}
+.sf-iconbtn:focus-visible {
+  outline: 2px solid var(--sf-state-focus-outline);
+  outline-offset: 2px;
+}
+.sf-iconbtn[disabled],
+.sf-iconbtn[aria-disabled="true"] {
+  cursor: not-allowed;
+  border-color: var(--sf-state-disabled-border);
+  background: var(--sf-state-disabled-bg);
+  color: var(--sf-state-disabled-text);
+}
+/* Announcement bar — single-line promo carousel shell. Paint resolves
+   through --nb-announce-* vars; fallbacks mirror DEFAULT_NAV_SETTINGS. */
+/* Collapse wrapper: grid-rows animation lets the section below slide up
+   smoothly on dismiss. Instant when reduced-motion is preferred. */
+.sf-announce-collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 220ms ease,
+    opacity 220ms ease;
+}
+.sf-announce-collapse[data-collapsed="true"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.sf-announce-collapse > .sf-announce {
+  overflow: hidden;
+  min-height: 0;
+}
+.sf-announce {
+  position: relative;
+  height: 36px;
+  background: var(--nb-announce-bg, #0a2540);
+  color: var(--nb-announce-text, #ffffff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 72px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+/* Edge controls: prev pinned left, next + dismiss pinned right, content
+   stays centered regardless of which controls render. */
+/* Edge controls pin via top/bottom + auto margins (vertical centering
+   WITHOUT translateY(-50%) — bare-percentage translates trip the
+   wave-park guard, which owns that syntax for wave layers only). */
+.sf-announce__arrow:first-of-type {
+  position: absolute;
+  left: 8px;
+  top: 0;
+  bottom: 0;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+.sf-announce__text + .sf-announce__arrow {
+  position: absolute;
+  right: 40px;
+  top: 0;
+  bottom: 0;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+.sf-announce__dismiss {
+  position: absolute;
+  right: 8px;
+  top: 0;
+  bottom: 0;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+.sf-announce__text {
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sf-announce__cta {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.sf-announce__count {
+  opacity: 0.85;
+  margin-left: 8px;
+}
+.sf-announce__arrow,
+.sf-announce__dismiss {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 999px;
+}
+.sf-announce__dismiss {
+  border: 1px solid color-mix(in srgb, var(--nb-announce-text, #ffffff) 35%, transparent);
+}
+.sf-announce__arrow:focus-visible,
+.sf-announce__dismiss:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Navbar chrome (components/shell/Navbar + triggers + drawer). Bar
+   geometry/stickiness via --nb-* vars (resolver inlines); state through
+   data-* hooks only. Paint var-only; fallbacks mirror DEFAULT_NAV_SETTINGS. */
+.sf-navbar {
+  position: relative;
+  background: var(--nb-bg, #ffffff);
+  color: var(--nb-text, #0a2540);
+  height: var(--nb-height, 64px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  /* Shares the page-shell gutter so the bar aligns with every (shop) page
+     (design-system §8). Geometry only; paint stays through --nb-* vars. */
+  padding: 0 var(--sf-page-pad);
+  border-bottom: 1px solid var(--border);
+}
+.sf-navbar[data-sticky="always"] {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+.sf-navbar[data-shadow="float"] {
+  border-bottom: 0;
+  box-shadow: 0 8px 32px rgba(10, 37, 64, 0.12);
+}
+.sf-navbar[data-shadow="none"] {
+  border-bottom: 0;
+}
+/* Hide-on-scroll: mount slides the bar away (transitioned, instant
+   under reduced-motion via the sheet-style guard pattern below). */
+.sf-navbar[data-hidden="true"] {
+  /* Buffered travel (wave-park physics — bare -100% bleeds at zoom). */
+  transform: translateY(calc(-100% - 8px));
+  transition: transform 200ms ease-out;
+}
+.sf-navbar__spacer {
+  flex: 1 1 auto;
+  min-width: 8px;
+}
+/* Trigger row: links read as a row, actions as a tight icon group. */
+.sf-navlinks {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.sf-navbar__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Account dropdown (sf-072). Positioning is layout; paint/state/motion stay
+   var-only and data-driven so the style contract can read them. */
+.sf-accountmenu__anchor {
+  position: relative;
+  display: inline-flex;
+}
+.sf-accountmenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 45;
+  min-width: 180px;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  background: var(--surface-raised, var(--surface));
+  color: var(--color-ink);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 10px);
+  animation: sf-accountmenu-in 160ms ease-out;
+}
+.sf-accountmenu[hidden],
+.sf-accountmenu[data-open="false"] {
+  display: none;
+}
+.sf-accountmenu__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sf-accountmenu__link,
+.sf-accountmenu__signout {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.sf-accountmenu__link:not([aria-disabled="true"]):hover,
+.sf-accountmenu__signout:not([disabled]):hover {
+  background: var(--surface-hover);
+}
+.sf-accountmenu__link:focus-visible,
+.sf-accountmenu__signout:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+@keyframes sf-accountmenu-in {
+  from {
+    transform: translateY(calc(-8px - 2px));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-accountmenu,
+  [data-open] .sf-accountmenu {
+    animation: none;
+  }
+}
+/* Guest wishlist prompt (sf-056). Paint and motion stay var-driven;
+   the hover/focus contract is mirrored in the style-contract test. */
+.sf-wishlist-prompt {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.sf-wishlist-prompt__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim, rgba(10, 37, 64, 0.45));
+}
+.sf-wishlist-prompt__panel {
+  position: relative;
+  width: min(100%, 420px);
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  background: var(--surface-raised, var(--surface));
+  color: var(--color-ink);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 10px);
+  animation: sf-wishlist-prompt-in 180ms ease-out;
+}
+.sf-wishlist-prompt__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.sf-wishlist-prompt__body {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.sf-wishlist-prompt__item {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.sf-wishlist-prompt__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sf-wishlist-prompt__signin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--color-navy);
+  color: var(--color-on-navy, #fff);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.sf-wishlist-prompt__signin:focus-visible,
+.sf-wishlist-prompt__panel button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+@keyframes sf-wishlist-prompt-in {
+  from {
+    transform: translateY(calc(8px + 2px));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-wishlist-prompt__panel {
+    animation: none;
+  }
+}
+/* Checkout progress chrome (sf-058). State is data-driven; paint via vars. */
+.sf-checkoutsteps {
+  color: var(--color-ink);
+}
+.sf-checkoutsteps__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sf-checkoutsteps__step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 6px);
+  color: var(--text-muted);
+}
+.sf-checkoutsteps__index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.sf-checkoutsteps__step[data-state="active"] {
+  border-color: var(--color-navy);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.sf-checkoutsteps__step[data-state="active"] .sf-checkoutsteps__index {
+  background: var(--color-navy);
+  color: var(--color-on-navy, #fff);
+}
+.sf-checkoutsteps__step[data-state="done"] .sf-checkoutsteps__index {
+  background: var(--color-success);
+  color: var(--color-on-success, #fff);
+}
+.sf-checkoutsteps__step:focus-within {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.sf-navlogo {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--nb-text, #0a2540);
+  font-weight: 700;
+}
+.sf-navlogo__img {
+  display: block;
+  width: auto;
+}
+/* Count badge shared by cart + wishlist triggers (explicit solids). */
+.sf-navcart {
+  position: relative;
+  display: inline-flex;
+}
+.sf-navcart__badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--nb-badge-bg, #0077b6);
+  color: var(--nb-badge-text, #ffffff);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+/* Mobile drawer — slide from the anchored side; fade + slide arrival,
+   killed under reduced-motion in the guard below. */
+@keyframes sf-drawer-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-100% - 8px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sf-drawer-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(calc(100% + 8px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.sf-mobiledrawer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: min(320px, 85vw);
+  background: var(--nb-bg, #ffffff);
+  color: var(--nb-text, #0a2540);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+}
+[data-side="left"] .sf-mobiledrawer {
+  left: 0;
+  animation: sf-drawer-in-left 240ms ease-out;
+}
+[data-side="right"] .sf-mobiledrawer {
+  right: 0;
+  animation: sf-drawer-in-right 240ms ease-out;
+}
+.sf-mobiledrawer__x {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nb-text, #0a2540);
+  cursor: pointer;
+}
+.sf-mobiledrawer__x:not([disabled]):hover {
+  background: var(--color-section-bg);
+}
+.sf-mobiledrawer__x:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+@keyframes sf-auth-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.sf-auth__center {
+  max-width: var(--auth-form-width, 400px);
+  margin: 0 auto;
+}
+.sf-auth__card {
+  background: var(--auth-form-bg, #ffffff);
+  border: var(--auth-form-border, 1px solid #dce8ee);
+  border-radius: var(--auth-form-radius, 12px);
+  box-shadow: var(--auth-form-shadow, none);
+  padding: 28px;
+}
+/* In a split, the grid card is the only frame — flatten the inner card so
+   the form column doesn't double-border/double-shadow inside it. */
+.sf-auth__split .sf-auth__card {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+  width: min(100%, var(--auth-form-width, 400px));
+}
+.sf-auth__fields {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+/* Input placeholder follows the theme (ui/Input fixes its own muted tone). */
+.sf-auth input::placeholder {
+  color: var(--auth-input-placeholder, var(--text-muted));
+}
+.sf-auth__split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  min-height: min(640px, calc(100vh - 180px));
+  background: var(--auth-form-bg, #ffffff);
+  border: var(--auth-form-border, 1px solid #dce8ee);
+  border-radius: var(--auth-form-radius, 12px);
+  box-shadow: var(--auth-form-shadow, none);
+  overflow: hidden;
+}
+.sf-auth__split[data-ratio="60-40"] {
+  grid-template-columns: 60% 40%;
+}
+.sf-auth__split[data-ratio="40-60"] {
+  grid-template-columns: 40% 60%;
+}
+.sf-auth__split[data-side="right"] .sf-auth__panel-wrap {
+  order: 2;
+}
+/* The grid row is as tall as the form; the panel wrapper must pass that
+   height to its child or the hero image stops halfway and leaves a gap. */
+.sf-auth__panel-wrap {
+  display: flex;
+  min-width: 0;
+}
+.sf-auth__form-wrap {
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.sf-auth__panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  background-color: var(--color-ink);
+  background-image: var(--auth-panel-bg);
+  background-size: var(--auth-panel-image-fit, cover);
+  background-position: var(--auth-panel-image-position, center);
+  background-repeat: no-repeat;
+  padding: 40px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  overflow: hidden;
+}
+/* Legibility veil over image backgrounds; strength is admin-controlled. */
+.sf-auth__overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--color-ink);
+  opacity: var(--auth-panel-overlay-opacity, 0);
+  pointer-events: none;
+}
+.sf-auth__panel > *:not(.sf-auth__overlay) {
+  position: relative;
+}
+.sf-auth__logo {
+  height: var(--auth-panel-logo-height, 28px);
+  width: auto;
+  align-self: flex-start;
+}
+.sf-auth__headline {
+  font-family: var(--font-display);
+  font-size: var(--auth-headline-size, 30px);
+  font-weight: var(--auth-headline-weight, 700);
+  color: var(--auth-headline-color, #ffffff);
+  text-align: var(--auth-headline-align, left);
+  margin: 0;
+  line-height: 1.15;
+}
+.sf-auth__sub {
+  font-size: var(--auth-sub-size, 14px);
+  font-weight: var(--auth-sub-weight, 400);
+  color: var(--auth-sub-color, #ffffff);
+  text-align: var(--auth-sub-align, left);
+  margin: 0;
+  opacity: 0.85;
+}
+.sf-auth__bullets {
+  font-size: var(--auth-bullets-size, 13px);
+  font-weight: var(--auth-bullets-weight, 400);
+  color: var(--auth-bullets-color, #ffffff);
+  text-align: var(--auth-bullets-align, left);
+  display: grid;
+  gap: 8px;
+}
+/* Admin bullets arrive as allowlisted <ul><li>. Give them foam check markers
+   (Tailwind preflight strips default list-style) so the panel reads as value
+   props rather than bare text. */
+.sf-auth__bullets ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sf-auth__bullets li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.sf-auth__bullets li::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 9999px;
+  background: var(--color-accent-50) center / 12px no-repeat;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230077b6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+}
+.sf-auth__quote {
+  font-size: var(--auth-quote-size, 13px);
+  font-weight: var(--auth-quote-weight, 400);
+  color: var(--auth-quote-color, #ffffff);
+  text-align: var(--auth-quote-align, left);
+  border-left: 3px solid var(--auth-quote-color, #ffffff);
+  padding-left: 12px;
+  font-style: italic;
+  opacity: 0.9;
+}
+.sf-auth__microcopy {
+  font-size: 11px;
+  color: var(--auth-sub-color, rgba(255, 255, 255, 0.75));
+  margin-top: 10px;
+  opacity: 0.85;
+}
+.sf-auth__form-title {
+  /* The form title is a display heading in the prototype; the admin owns its
+     size/weight/colour, the font family is a fixed code decision. */
+  font-family: var(--font-display);
+  font-size: var(--auth-form-title-size, 14px);
+  font-weight: var(--auth-form-title-weight, 600);
+  color: var(--auth-form-title-color, #0a2540);
+  text-align: var(--auth-form-title-align, left);
+  margin: 0;
+}
+.sf-auth label.sf-auth__label {
+  font-size: var(--auth-labels-size, 12px);
+  font-weight: var(--auth-labels-weight, 600);
+  color: var(--auth-labels-color, #0a2540);
+  text-align: var(--auth-labels-align, left);
+}
+.sf-auth__err-banner {
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
+  color: var(--color-error);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin: 0;
+}
+.sf-auth__err-banner code,
+.sf-auth__err-inline code {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.sf-auth__err-inline {
+  color: var(--color-error);
+  font-size: 13px;
+  margin: 0;
+}
+.sf-auth__ok {
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
+  color: var(--color-success);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin: 0;
+}
+.sf-auth__footer {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .sf-auth__split[data-mobile="stacked"] {
+    grid-template-columns: 1fr;
+  }
+  .sf-auth__split[data-mobile="stacked"] .sf-auth__panel-wrap {
+    min-height: 320px;
+  }
+  .sf-auth__split[data-mobile="hidden-panel"] .sf-auth__panel-wrap {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-auth {
+    animation: none;
+  }
+  .sf-searchsheet,
+  [data-motion] .sf-searchsheet {
+    animation: none;
+    transition: none;
+  }
+  .sf-editorial__panel,
+  [data-motion] .sf-editorial__panel {
+    animation: none;
+    transition: none;
+  }
+  .sf-toast {
+    animation: none;
+  }
+  .sf-select__list {
+    animation: none;
+  }
+  .sf-mobiledrawer,
+  [data-side] .sf-mobiledrawer {
+    animation: none;
+  }
+  .sf-navbar[data-hidden="true"] {
+    transform: none;
+    transition: none;
+  }
+  /* Every transition ships an instant counterpart (SKILL-MOTION rule 4); the
+     focus-painted controls below were the uncovered ones. */
+  .sf-navlinks :is(a, button),
+  .sf-iconbtn {
+    transition: none;
+  }
+  .sf-productcard__hoverimg,
+  .sf-productcard__ctas,
+  .sf-productcard__img-nav,
+  .sf-productcard__media-hover-top,
+  .sf-productcard[data-hover="zoom"] .sf-productcard__cover {
+    transition: none;
+    transform: none;
+  }
+  .sf-productcard__img-arrow,
+  .sf-productcard__swatch,
+  .sf-productcard__indicator-dot,
+  .sf-productcard__indicator-bar {
+    transition: none;
+    transform: none;
+  }
+  .sf-productcard__pill {
+    transition: none;
+  }
+  .sf-productcard[data-hover="image"] .sf-productcard__media:hover .sf-productcard__hoverimg {
+    opacity: 1;
+  }
+  /* In-guard (sf-033 fix): these lines sat orphaned outside the query
+     with a stray brace — the palette animation was dead unconditionally.
+     Now the arrival plays, and reduced-motion kills it as designed. */
+  .sf-searchpalette__card,
+  [data-motion] .sf-searchpalette__card {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Search sheet — overlay variant "sheet" (components/shell/SearchSheet).
+   Top slide-down panel. Paint resolves through vars; fallbacks mirror
+   DEFAULT_NAV_SETTINGS + Oceanic tokens. State via data-* hooks only.
+   Motion (enter keyframes + exit transition) is var-driven per-variant
+   (--searchsheet-duration/--searchsheet-easing, inlined from resolved
+   motion); data-motion="off" renders both instant. Pure slide — zero
+   opacity anywhere in this block by design decision. */
+@keyframes sf-sheet-in {
+  from {
+    transform: translateY(calc(-100% - 8px));
+  }
+  to {
+    transform: none;
+  }
+}
+.sf-searchsheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: var(--nb-bg, #ffffff);
+  color: var(--nb-text, #0a2540);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 8px 32px rgba(10, 37, 64, 0.12);
+  padding: 20px 24px 24px;
+}
+[data-motion="on"] .sf-searchsheet {
+  animation: sf-sheet-in var(--searchsheet-duration, 240ms) var(--searchsheet-easing, ease-out);
+  transition: transform var(--searchsheet-duration, 240ms) var(--searchsheet-easing, ease-out);
+}
+[data-motion="off"] .sf-searchsheet {
+  animation: none;
+  transition: none;
+}
+[data-closing="true"] .sf-searchsheet {
+  transform: translateY(calc(-100% - 8px));
+}
+.sf-searchsheet__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+.sf-searchsheet__bar {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--color-section-bg);
+  color: var(--text-muted);
+}
+.sf-searchsheet__bar input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 15px;
+  color: var(--color-ink);
+}
+.sf-searchsheet__bar input::placeholder {
+  color: var(--text-muted);
+}
+.sf-searchsheet__cancel {
+  flex: none;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--nb-bg, #ffffff);
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+/* Hover was bare — :hover also matches disabled buttons, so gate it. Focus
+   mirrors the same paint and adds the fixed ring (AGENTS §3.6). */
+.sf-searchsheet__cancel:not([disabled]):hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.sf-searchsheet__cancel:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.sf-searchsheet__depts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 960px;
+  margin: 14px auto 0;
+}
+.sf-searchsheet__depts-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+.sf-searchsheet__depts button {
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--color-section-bg);
+  color: var(--text-muted);
+}
+.sf-searchsheet__depts button[data-active="true"] {
+  background: var(--color-ink);
+  color: var(--nb-badge-text, #ffffff);
+}
+.sf-searchsheet__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  max-width: 960px;
+  margin: 16px auto 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.sf-searchsheet__hint {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.sf-searchsheet__empty {
+  max-width: 960px;
+  margin: 18px auto 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.sf-searchsheet__error,
+.sf-editorial__error,
+.sf-searchpalette__error {
+  color: var(--color-error, #d92d20);
+}
+.sf-searchsheet__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+  max-width: 960px;
+  margin: 14px auto 0;
+}
+.sf-searchsheet__cards > button {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--nb-bg, #ffffff);
+  padding: 0 0 12px;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  color: var(--color-ink);
+}
+.sf-searchsheet__cards > button[data-active="true"] {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+.sf-searchsheet__thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 120px;
+  background: var(--color-image-bg);
+  color: var(--color-ink);
+  font-size: 32px;
+  font-weight: 700;
+}
+.sf-searchsheet__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sf-searchsheet__name {
+  display: block;
+  padding: 10px 12px 0;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sf-searchsheet__pricerow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 4px 12px 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.sf-searchsheet__tag {
+  font-weight: 500;
+  color: var(--color-success);
+}
+
+/* Search editorial — overlay variant "editorial"
+   (components/shell/SearchEditorial). Scrollable full-screen takeover.
+   Paint resolves through --ed-* vars (inlined from resolved editorial
+   settings); fallbacks mirror DEFAULT_NAV_SETTINGS.search.editorial.
+   State via data-* hooks only. Wash: solid fallback first, color-mix
+   alpha second (progressive enhancement — older browsers keep the solid
+   wash, never transparent text soup). Motion is fade + small rise: a
+   takeover covers the screen, so a sheet-slide would misread as a panel;
+   reduced-motion kills it in the guard above. */
+.sf-editorial {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow-y: auto;
+  background: var(--ed-bg, #f5fafc);
+  background: color-mix(in srgb, var(--ed-bg, #f5fafc) var(--ed-alpha, 100%), transparent);
+  color: var(--ed-title, #0a2540);
+}
+.sf-editorial[data-blur="true"] {
+  backdrop-filter: blur(var(--ed-blur-px, 8px));
+  -webkit-backdrop-filter: blur(var(--ed-blur-px, 8px));
+}
+@keyframes sf-editorial-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.sf-editorial__panel {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 48px 64px;
+}
+[data-motion="on"] .sf-editorial__panel {
+  animation: sf-editorial-in var(--ed-duration, 320ms) var(--ed-easing, cubic-bezier(0.32, 0.72, 0.32, 1));
+  transition:
+    opacity var(--ed-duration, 320ms) var(--ed-easing, cubic-bezier(0.32, 0.72, 0.32, 1)),
+    transform var(--ed-duration, 320ms) var(--ed-easing, cubic-bezier(0.32, 0.72, 0.32, 1));
+}
+[data-motion="off"] .sf-editorial__panel {
+  animation: none;
+  transition: none;
+}
+[data-closing="true"] .sf-editorial__panel {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.sf-editorial__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+.sf-editorial__eyebrow {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ed-eyebrow, #5b7286);
+}
+.sf-editorial__close-cluster {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sf-editorial__esc {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ed-muted, #5b7286);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: transparent;
+}
+.sf-editorial__body {
+  padding-top: 48px;
+}
+.sf-editorial__archive {
+  margin: 0 0 16px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ed-archive, #0077b6);
+}
+.sf-editorial__input {
+  width: 100%;
+  border: 0;
+  border-bottom: 2px solid var(--ed-underline, #0a2540);
+  background: transparent;
+  outline: 0;
+  font-family: var(--font-display);
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--ed-input, #0a2540);
+  padding: 0 0 16px;
+}
+/* The underline IS the focus indicator (persistent, 2px ink on pale —
+   an extra ring would break the photo). It thickens on focus so the
+   focus state reads as a change, not a restyle. */
+.sf-editorial__input:focus-visible {
+  border-bottom-width: 3px;
+  padding-bottom: 15px;
+}
+.sf-editorial__input::placeholder {
+  color: var(--ed-placeholder, #93a3b1);
+  opacity: 1;
+}
+.sf-editorial__curated-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 56px 0 28px;
+}
+.sf-editorial__title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ed-title, #0a2540);
+}
+.sf-editorial__tabs {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.sf-editorial__tabs button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ed-tab, #5b7286);
+}
+/*:hover on the active pill would ink white text invisible — scope the
+   hover recolor to inactive tabs only (bare :hover matches everything). */
+.sf-editorial__tabs button:not([data-active="true"]):hover {
+  color: var(--ed-title, #0a2540);
+}
+/* Pill shape is variant-hooked: later tabShape members add their own
+   [data-tabshape] rules alongside, never inside, this one. */
+.sf-editorial[data-tabshape="pill"] .sf-editorial__tabs button[data-active="true"] {
+  background: var(--ed-tab-bg, #0a2540);
+  color: var(--ed-tab-text, #ffffff);
+  border-radius: 999px;
+  padding: 8px 20px;
+  font-weight: 600;
+}
+.sf-editorial__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 40px 24px;
+}
+/* Photo is 4-up; tablets keep 2-up so cards stay legible, phones go
+   single column rather than shrinking the tall media to a sliver. */
+@media (max-width: 1024px) {
+  .sf-editorial__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .sf-editorial__grid {
+    grid-template-columns: 1fr;
+  }
+  .sf-editorial__panel {
+    padding: 24px 20px 48px;
+  }
+}
+.sf-editorial__card {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.sf-editorial__card:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+.sf-editorial__media {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--ed-radius, 16px);
+  background: var(--color-image-bg);
+  overflow: hidden;
+}
+.sf-editorial__initial {
+  font-family: var(--font-display);
+  font-size: 64px;
+  color: var(--ed-muted, #5b7286);
+}
+.sf-editorial__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.sf-editorial__media .sf-editorial__badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+.sf-editorial__card[data-active="true"] .sf-editorial__media {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+.sf-editorial__dept {
+  display: block;
+  margin-top: 16px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ed-dept, #5b7286);
+}
+.sf-editorial__name {
+  display: block;
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ed-name, #0a2540);
+}
+.sf-editorial__price {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ed-price, #0a2540);
+}
+.sf-editorial__empty {
+  padding: 48px 0;
+  font-size: 15px;
+  color: var(--ed-muted, #5b7286);
+}
+.sf-editorial__count {
+  margin: 40px 0 0;
+  font-size: 13px;
+  color: var(--ed-muted, #5b7286);
+}
+
+/* Pill — the one interactive pill (components/ui/Pill). Paint resolves
+   through --pill-* vars (parent overlays inline their theme; fallbacks
+   mirror Oceanic tokens). State via data-pill/data-active/data-state
+   only. No transitions by design (instant state swap, nothing to kill
+   under reduced-motion). Disabled faces are explicit solids — opacity
+   would destroy contrast (hard-ban). */
+.sf-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  /* 999px = stadium; admin pillRadius retunes (later shape presets ride
+     this var). Sheet/editorial never set it — fallback keeps them. */
+  border-radius: var(--pill-radius, 999px);
+  padding: 8px 18px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--pill-text, #0a2540);
+  white-space: nowrap;
+}
+/* The verified badge is a pill, but not an interactive one. It carries its
+   own class so a second .sf-pill base rule cannot shadow --pill-radius for
+   every pill on the site; the data-pill variants stay untouched. */
+.sf-pill.sf-testimonial__badge {
+  padding: var(--pill-pad, 2px 8px);
+  font-size: var(--pill-size, 12px);
+  font-weight: 600;
+  border-color: var(--pill-border, var(--color-success-border));
+  background: var(--pill-bg, var(--color-success-bg));
+  color: var(--pill-text, var(--color-success));
+}
+.sf-pill:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.sf-pill[data-pill="filter"][data-active="true"] {
+  background: var(--pill-bg, #0a2540);
+  color: var(--pill-active-text, #ffffff);
+  font-weight: 600;
+}
+.sf-pill[data-pill="filter"]:not([data-active="true"]),
+.sf-pill[data-pill="chip"] {
+  border-color: var(--pill-border, var(--border));
+  background: var(--pill-chip-bg, #ffffff);
+}
+/*:hover on the active filter would repaint ink-on-ink — scope hover to
+  everything except the active face (bare :hover matches all). */
+.sf-pill:not([data-active="true"]):not([disabled]):hover {
+  border-color: var(--color-accent);
+}
+.sf-pill[data-pill="action"] {
+  background: var(--pill-action-bg, var(--color-accent-50));
+  color: var(--pill-action-text, #0a2540);
+  font-weight: 600;
+  padding: 8px 16px;
+}
+.sf-pill[data-pill="action"][data-state="added"] {
+  background: var(--pill-added-bg, var(--color-success-bg));
+  color: var(--pill-added-text, var(--color-success));
+}
+.sf-pill[disabled] {
+  cursor: not-allowed;
+  background: var(--color-section-bg);
+  color: var(--text-muted);
+  border-color: var(--border);
+}
+
+/* Toast — bottom-center notification (components/ui/Toast). Paint on
+   tokens (white-surface reuse, never literals); fade + 8px rise, killed
+   under reduced-motion in the guard above. */
+@keyframes sf-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+.sf-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(420px, calc(100vw - 32px));
+  background: var(--color-navbar-bg, #ffffff);
+  color: var(--color-ink);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(10, 37, 64, 0.16);
+  padding: 12px 12px 12px 16px;
+  animation: sf-toast-in 180ms ease-out;
+}
+.sf-toast__text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  display: grid;
+  gap: 2px;
+}
+.sf-toast__text span {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.sf-toast__x {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.sf-toast__x:not([disabled]):hover {
+  background: var(--color-section-bg);
+  color: var(--color-ink);
+}
+.sf-toast__x:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Textarea themed focus (components/ui/Textarea): state through data
+   attr; beats the Tailwind accent default only when custom focus is set
+   (higher specificity, same :focus moment — no double ring). */
+.sf-textarea[data-focus="custom"]:focus {
+  border-color: var(--ta-focus, var(--color-accent));
+}
+
+/* Select (components/ui/Select) — native + custom branches share the
+   wrap/arrow/focus paint; the popup below is custom-only. List-interior
+   faces resolve through --se-* vars (theme feeds; fallbacks mirror
+   DEFAULT_THEME.select). */
+.sf-selectwrap {
+  position: relative;
+}
+/* Arrow layer never intercepts clicks (decorative — control labelled). */
+/* Centering without translate (wave-park guard bans bare-% parks):
+   stretched absolute + flex centers the glyph at any trigger height. */
+.sf-select__arrow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.sf-select__arrow img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  max-width: 20px;
+  max-height: 20px;
+  object-fit: contain;
+  background: var(--color-navbar-bg, #ffffff);
+}
+.sf-select:focus {
+  border-color: var(--se-focus, var(--theme-select-focus-border, var(--color-accent)));
+}
+.sf-select[data-focus="custom"]:focus {
+  border-color: var(--se-focus, var(--color-accent));
+}
+@keyframes sf-select-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.sf-select__list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--color-navbar-bg, #ffffff);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 32px rgba(10, 37, 64, 0.16);
+  --se-selected-bg: var(--theme-select-selected-bg, var(--color-accent-50));
+  --se-selected-text: var(--theme-select-selected-text, var(--color-ink));
+  --se-hover-bg: var(--theme-select-hover-bg, var(--color-section-bg));
+  --se-hover-text: var(--theme-select-hover-text, var(--color-ink));
+  --se-opt-pad-y: var(--theme-select-option-padding-y, 8px);
+  /* borderRadius rides inline (matches the trigger). */
+}
+.sf-select__list[data-motion="on"] {
+  animation: sf-select-in var(--se-list-duration, 180ms) var(--se-list-easing, ease-out);
+}
+.sf-select__list[data-motion="off"] {
+  animation: none;
+}
+.sf-select__option {
+  /* Vertical pad is admin-tunable; horizontal aligns with trigger text. */
+  padding: var(--se-opt-pad-y, 8px) 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--se-opt-text, var(--color-ink));
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sf-select__option[data-active="true"] {
+  background: var(--se-hover-bg, var(--color-section-bg));
+  color: var(--se-hover-text, var(--color-ink));
+}
+.sf-select__option[data-selected="true"] {
+  background: var(--se-selected-bg, var(--color-accent-50));
+  color: var(--se-selected-text, var(--color-ink));
+  font-weight: 600;
+}
+.sf-select__empty {
+  padding: var(--se-opt-pad-y, 8px) 12px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* ProductCard (components/commerce/ProductCard, product.md §1–8).
+   Article root: media (cover + hover swap + badge + CTA layer) + info.
+   Paint resolves through --pc-* vars (theme feeds at build); fallbacks
+   mirror palette-row faces. State via data-* hooks only. Hover layer is
+   hover-only: touch hides CTAs unless data-touch-actions="true". Out of
+   stock disables actions + dims via explicit solids (never opacity). */
+.sf-productcard {
+  display: grid;
+  gap: 12px;
+  background: var(--pc-bg, transparent);
+  border: 1px solid var(--pc-border, transparent);
+  border-radius: var(--pc-radius, 0);
+  padding: var(--pc-pad, 0);
+  text-align: var(--pc-align, left);
+  color: var(--pc-text, inherit);
+  transition: background-color 160ms ease, border-color 160ms ease;
+  overflow: hidden;
+}
+.sf-productcard:hover {
+  background: var(--pc-hover-bg, var(--pc-bg, transparent));
+  border-color: var(--pc-hover-border, var(--pc-border, transparent));
+}
+.sf-productcard__media {
+  position: relative;
+  border-radius: var(--pc-media-radius, var(--pc-radius, 0));
+  overflow: hidden;
+  background: var(--pc-media-bg, var(--color-image-bg));
+  aspect-ratio: var(--pc-ratio, 4 / 5);
+}
+.sf-productcard__open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.sf-productcard__open:disabled {
+  cursor: default;
+}
+.sf-productcard__open:focus-visible,
+.sf-productcard__name:focus-visible,
+.sf-productcard__cta:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.sf-productcard__cover,
+.sf-productcard__hoverimg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: var(--pc-image-fit, cover);
+  mix-blend-mode: var(--pc-image-blend, normal);
+  display: block;
+}
+.sf-productcard__hoverimg {
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+.sf-productcard[data-hover="image"] .sf-productcard__media:hover .sf-productcard__hoverimg {
+  opacity: 1;
+}
+.sf-productcard[data-hover="zoom"] .sf-productcard__cover {
+  transition: transform 220ms ease-out;
+}
+.sf-productcard[data-hover="zoom"] .sf-productcard__media:hover .sf-productcard__cover {
+  transform: scale(1.05);
+}
+.sf-productcard__initial {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 48px;
+  color: var(--text-muted);
+}
+.sf-productcard__badge {
+  position: absolute;
+  top: 12px;
+}
+.sf-productcard[data-badgepos="left"] .sf-productcard__badge {
+  left: 12px;
+}
+.sf-productcard[data-badgepos="right"] .sf-productcard__badge {
+  right: 12px;
+}
+.sf-productcard__badge-list {
+  position: absolute;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 2;
+}
+.sf-productcard[data-badgepos="left"] .sf-productcard__badge-list {
+  left: 12px;
+  align-items: flex-start;
+}
+.sf-productcard[data-badgepos="right"] .sf-productcard__badge-list {
+  right: 12px;
+  align-items: flex-end;
+}
+.sf-productcard__badge-list .sf-productcard__badge {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  line-height: 1.2;
+}
+.sf-productcard__ctas {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 0;
+  bottom: 0;
+  margin: auto;
+  height: max-content;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 160ms ease-out, visibility 160ms ease-out;
+  pointer-events: none;
+  z-index: 5;
+}
+.sf-productcard[data-ctapos="left"] .sf-productcard__ctas {
+  justify-content: flex-start;
+}
+.sf-productcard[data-ctapos="center"] .sf-productcard__ctas {
+  justify-content: center;
+}
+.sf-productcard[data-ctapos="right"] .sf-productcard__ctas {
+  justify-content: flex-end;
+}
+.sf-productcard[data-ctavariant="overlay"] .sf-productcard__media:hover .sf-productcard__ctas,
+.sf-productcard[data-ctavariant="overlay"] .sf-productcard__media:focus-within .sf-productcard__ctas,
+.sf-productcard[data-hover="actions"] .sf-productcard__media:hover .sf-productcard__ctas,
+.sf-productcard[data-hover="actions"] .sf-productcard__media:focus-within .sf-productcard__ctas {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+/* Touch (hover: none): CTAs hide unless the admin opts in — tap opens. */
+@media (hover: none) {
+  .sf-productcard[data-touch-actions="false"] .sf-productcard__ctas {
+    display: none;
+  }
+  .sf-productcard[data-touch-actions="true"] .sf-productcard__ctas {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    position: static;
+    padding: 8px 0 0;
+  }
+}
+.sf-productcard__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  border: 1px solid var(--pc-cta-border, var(--border));
+  border-radius: 999px;
+  background: var(--pc-cta-bg, var(--color-navbar-bg, #ffffff));
+  color: var(--pc-cta-text, var(--color-ink));
+  cursor: pointer;
+}
+.sf-productcard__cta:not([disabled]):hover {
+  border-color: var(--color-accent);
+}
+.sf-productcard__cta[disabled] {
+  cursor: default;
+  background: var(--color-section-bg);
+  color: var(--text-muted);
+}
+.sf-productcard__ctas--below {
+  position: static;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  display: flex;
+  gap: 8px;
+  padding: 0 0 4px;
+}
+.sf-productcard__pricerow-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sf-productcard__ctas--inline {
+  position: static;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  display: flex;
+  gap: 6px;
+}
+.sf-productcard__ctas--inline .sf-productcard__cta {
+  width: 30px;
+  height: 30px;
+}
+.sf-productcard__ctas--footer {
+  position: static;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--pc-border, var(--border));
+}
+.sf-productcard__ctas--footer .sf-productcard__cta {
+  flex: 1;
+  width: auto;
+  border-radius: var(--pc-radius, 6px);
+  height: 36px;
+}
+/* CTA style: icon (horizontal circular buttons) */
+.sf-productcard[data-ctastyle="icon"] .sf-productcard__ctas {
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+}
+/* When icon position is bottom (below part of image) */
+.sf-productcard[data-ctastyle="icon"][data-cta-icon-pos="bottom"] .sf-productcard__ctas {
+  top: auto;
+  bottom: 12px;
+  margin: 0;
+}
+/* When icon position is center */
+.sf-productcard[data-ctastyle="icon"][data-cta-icon-pos="center"] .sf-productcard__ctas {
+  top: 0;
+  bottom: 0;
+  margin: auto;
+}
+.sf-productcard[data-ctastyle="icon"] .sf-productcard__cta {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 9999px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+/* CTA style: label and icon-label (vertical tabs list) */
+.sf-productcard[data-ctastyle="label"] .sf-productcard__ctas,
+.sf-productcard[data-ctastyle="icon-label"] .sf-productcard__ctas {
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  box-sizing: border-box;
+}
+.sf-productcard[data-ctastyle="label"] .sf-productcard__cta,
+.sf-productcard[data-ctastyle="icon-label"] .sf-productcard__cta {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 14px;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--pc-radius, 6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sf-productcard[data-ctastyle="label"] .sf-productcard__cta .sf-btn__label,
+.sf-productcard[data-ctastyle="icon-label"] .sf-productcard__cta .sf-btn__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+.sf-productcard[data-ctastyle="label"][data-ctapos="left"] .sf-productcard__cta,
+.sf-productcard[data-ctastyle="icon-label"][data-ctapos="left"] .sf-productcard__cta,
+.sf-productcard[data-ctastyle="label"][data-ctapos="left"] .sf-productcard__cta .sf-btn__label,
+.sf-productcard[data-ctastyle="icon-label"][data-ctapos="left"] .sf-productcard__cta .sf-btn__label {
+  justify-content: flex-start;
+}
+.sf-productcard[data-ctastyle="label"][data-ctapos="center"] .sf-productcard__cta,
+.sf-productcard[data-ctastyle="icon-label"][data-ctapos="center"] .sf-productcard__cta,
+.sf-productcard[data-ctastyle="label"][data-ctapos="center"] .sf-productcard__cta .sf-btn__label,
+.sf-productcard[data-ctastyle="icon-label"][data-ctapos="center"] .sf-productcard__cta .sf-btn__label {
+  justify-content: center;
+}
+.sf-productcard[data-ctastyle="label"][data-ctapos="right"] .sf-productcard__cta,
+.sf-productcard[data-ctastyle="icon-label"][data-ctapos="right"] .sf-productcard__cta,
+.sf-productcard[data-ctastyle="label"][data-ctapos="right"] .sf-productcard__cta .sf-btn__label,
+.sf-productcard[data-ctastyle="icon-label"][data-ctapos="right"] .sf-productcard__cta .sf-btn__label {
+  justify-content: flex-end;
+}
+.sf-productcard[data-ctastyle="label"] .sf-productcard__ctas--footer .sf-productcard__cta,
+.sf-productcard[data-ctastyle="icon-label"] .sf-productcard__ctas--footer .sf-productcard__cta {
+  flex: none;
+  width: 100%;
+}
+.sf-productcard__cta-label {
+  white-space: nowrap;
+}
+.sf-productcard__options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0;
+}
+.sf-productcard__swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sf-productcard__swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.sf-productcard__swatch:hover {
+  transform: scale(1.15);
+}
+.sf-productcard__swatch:focus-visible,
+.sf-productcard__swatch--active {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.sf-productcard__pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sf-productcard__pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--pc-border, var(--border));
+  /* Opaque chip, not a ghost. These pills sit over the product photo, where a
+     transparent fill read as unreadable text floating on the image. White
+     surface + ink text is the resting face; it inverts to ink + white on hover.
+     Both are vars with token fallbacks, like every other product-card knob. */
+  background: var(--pc-pill-bg, var(--color-surface, #ffffff));
+  color: var(--pc-pill-text, var(--color-ink));
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.sf-productcard__pill:hover {
+  background: var(--pc-pill-hover-bg, var(--color-ink));
+  color: var(--pc-pill-hover-text, var(--color-button-text, #ffffff));
+  border-color: var(--pc-pill-hover-bg, var(--color-ink));
+}
+.sf-productcard__pill:focus-visible,
+.sf-productcard__pill--active {
+  background: var(--color-accent);
+  color: var(--color-button-text, #ffffff);
+  border-color: var(--color-accent);
+}
+.sf-productcard__soldout {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--color-ink);
+  color: var(--color-button-text, #ffffff);
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+.sf-productcard[data-stock="out"] .sf-productcard__cover,
+.sf-productcard[data-stock="out"] .sf-productcard__initial {
+  filter: saturate(0.4);
+}
+
+/* Multi-image carousel navigation */
+.sf-productcard__img-nav {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 160ms ease-out, visibility 160ms ease-out;
+  z-index: 4;
+}
+.sf-productcard[data-imagenav="always"] .sf-productcard__img-nav {
+  opacity: 1;
+  visibility: visible;
+}
+.sf-productcard[data-imagenav="hover"] .sf-productcard__media:hover .sf-productcard__img-nav,
+.sf-productcard[data-imagenav="hover"] .sf-productcard__media:focus-within .sf-productcard__img-nav {
+  opacity: 1;
+  visibility: visible;
+}
+@media (hover: none) {
+  .sf-productcard[data-imagenav="touch"] .sf-productcard__img-nav {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+.sf-productcard__img-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--color-navbar-bg, #ffffff);
+  color: var(--color-ink);
+  cursor: pointer;
+  pointer-events: auto;
+  padding: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+.sf-productcard__img-arrow:not([disabled]):hover {
+  border-color: var(--color-accent);
+  transform: scale(1.08);
+}
+/* Named carousel buttons: keyboard focus shows the accent border + fixed ring.
+   The scale stays pointer-only (decorative motion, killed under reduced-motion). */
+.sf-productcard__img-arrow:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-color: var(--color-accent);
+}
+.sf-productcard__img-arrow[disabled] {
+  /* Disabled is a solid face, never a dimmer: opacity drops the glyph below
+     its contrast floor. The base arrow keeps its geometry and pointer guard. */
+  background: var(--surface-disabled);
+  color: var(--text-disabled);
+  border-color: var(--border);
+  cursor: default;
+}
+
+/* Multi-image indicators */
+.sf-productcard__img-indicators {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  z-index: 4;
+  pointer-events: auto;
+}
+.sf-productcard__img-indicators[data-position="bottom"] {
+  bottom: 8px;
+}
+.sf-productcard__img-indicators[data-position="top"] {
+  top: 8px;
+}
+.sf-productcard__indicator-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: var(--color-surface, #ffffff);
+  opacity: 0.6;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: width 140ms ease, opacity 140ms ease, background-color 140ms ease;
+}
+.sf-productcard__indicator-dot--active {
+  width: 14px;
+  opacity: 1;
+  background: var(--color-accent);
+}
+.sf-productcard__indicator-bar {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  border: 0;
+  padding: 0;
+  background: var(--color-surface, #ffffff);
+  opacity: 0.6;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: opacity 140ms ease, background-color 140ms ease;
+}
+.sf-productcard__indicator-bar--active {
+  opacity: 1;
+  background: var(--color-accent);
+}
+.sf-productcard__indicator-count {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-button-text, #ffffff);
+  line-height: 1.2;
+}
+
+/* Placed option slots */
+.sf-productcard__media-hover-top {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  z-index: 3;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 160ms ease-out, visibility 160ms ease-out;
+}
+.sf-productcard__media:hover .sf-productcard__media-hover-top,
+.sf-productcard__media:focus-within .sf-productcard__media-hover-top {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.sf-productcard__media-options {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  z-index: 3;
+}
+.sf-productcard__eyebrow-container {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-height: 18px;
+}
+.sf-productcard__brand-hover-slot {
+  display: none;
+}
+.sf-productcard:hover .sf-productcard__brand-hover-slot,
+.sf-productcard:focus-within .sf-productcard__brand-hover-slot {
+  display: flex;
+}
+.sf-productcard:hover .sf-productcard__eyebrow-container:has(.sf-productcard__brand-hover-slot) .sf-productcard__dept,
+.sf-productcard:focus-within .sf-productcard__eyebrow-container:has(.sf-productcard__brand-hover-slot) .sf-productcard__dept {
+  display: none;
+}
+.sf-productcard__info {
+  display: grid;
+  gap: 4px;
+}
+.sf-productcard__dept {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pc-muted, var(--pc-dept, var(--text-muted)));
+}
+.sf-productcard__name {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: var(--pc-align, left);
+  cursor: pointer;
+  font-size: var(--pc-name-size, 15px);
+  font-weight: 600;
+  color: var(--pc-name, var(--pc-text, var(--color-ink)));
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sf-productcard__name:disabled {
+  cursor: default;
+}
+.sf-productcard__pricerow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--pc-price-size, 15px);
+  font-weight: 700;
+  color: var(--pc-price, var(--color-ink));
+}
+.sf-productcard[data-align="center"] .sf-productcard__pricerow {
+  justify-content: center;
+}
+.sf-productcard[data-align="right"] .sf-productcard__pricerow {
+  justify-content: flex-end;
+}
+.sf-productcard__compare {
+  font-weight: 500;
+  color: var(--pc-compare-price, var(--text-muted));
+}
+.sf-productcard__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-warning);
+}
+.sf-productcard__rating span {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.sf-productcard__lowstock {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-warning);
+}
+
+/* Card type variants */
+.sf-productcard[data-card-type="minimal"] {
+  gap: 6px;
+  border-color: transparent;
+  background: transparent;
+}
+.sf-productcard[data-card-type="minimal"] .sf-productcard__pricerow {
+  font-weight: 500;
+}
+.sf-productcard[data-card-type="compact"] {
+  gap: 6px;
+}
+.sf-productcard[data-card-type="compact"] .sf-productcard__name {
+  font-size: calc(var(--pc-name-size, 15px) - 2px);
+}
+.sf-productcard[data-card-type="compact"] .sf-productcard__pricerow {
+  font-size: calc(var(--pc-price-size, 15px) - 2px);
+}
+.sf-productcard[data-card-type="overlay"] {
+  position: relative;
+  overflow: hidden;
+  display: block;
+}
+.sf-productcard[data-card-type="overlay"] .sf-productcard__media {
+  width: 100%;
+  height: 100%;
+}
+.sf-productcard[data-card-type="overlay"] .sf-productcard__info {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 20px 14px 14px;
+  background: linear-gradient(to top, rgba(10, 37, 64, 0.88) 0%, rgba(10, 37, 64, 0.45) 60%, transparent 100%);
+  z-index: 2;
+  gap: 2px;
+}
+.sf-productcard[data-card-type="overlay"] .sf-productcard__name {
+  color: var(--color-button-text, #ffffff);
+}
+.sf-productcard[data-card-type="overlay"] .sf-productcard__dept {
+  color: var(--color-section-bg, #f5fafc);
+  opacity: 0.8;
+}
+.sf-productcard[data-card-type="overlay"] .sf-productcard__pricerow {
+  color: var(--color-button-text, #ffffff);
+}
+.sf-productcard[data-card-type="overlay"] .sf-productcard__compare {
+  color: var(--color-section-bg, #f5fafc);
+  opacity: 0.7;
+}
+.sf-productcard[data-card-type="horizontal"] {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+.sf-productcard[data-card-type="horizontal"] .sf-productcard__media {
+  width: 140px;
+  flex-shrink: 0;
+}
+.sf-productcard[data-card-type="horizontal"] .sf-productcard__info {
+  flex: 1;
+}
+
+/* Search palette — overlay variant "palette"
+   (components/shell/SearchPalette). Centered modal card on a dim wash.
+   Paint resolves through --pl-* vars (inlined from resolved palette
+   settings) + --pill-* faces (Pill primitive); fallbacks mirror
+   DEFAULT_NAV_SETTINGS.search.palette. State via data-* hooks only.
+   Backdrop: solid fallback first, color-mix alpha second (progressive
+   enhancement). Motion is fade + scale-rise (centered modal arrival —
+   a sheet-slide would misread as a panel); reduced-motion kills it. */
+.sf-searchpalette {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  padding: 32px 16px;
+  overflow-y: auto;
+}
+.sf-searchpalette__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--pl-backdrop, #0a2540);
+  background: color-mix(in srgb, var(--pl-backdrop, #0a2540) var(--pl-backdrop-alpha, 72%), transparent);
+}
+.sf-searchpalette[data-blur="true"] .sf-searchpalette__backdrop {
+  backdrop-filter: blur(var(--pl-blur-px, 8px));
+  -webkit-backdrop-filter: blur(var(--pl-blur-px, 8px));
+}
+@keyframes sf-palette-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Fit (sf-027): 720px cap (reference takes 640; rows carrying
+   quick-add + ratings need the extra room), tightened stack, and a
+   viewport backstop — the card can never exceed the screen, rows keep
+   their own scroll, card scroll engages only on short viewports. */
+.sf-searchpalette__card {
+  position: relative;
+  margin: auto;
+  width: 100%;
+  max-width: var(--pl-maxw, 720px);
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  /* Flex column + auto top margin (below): the footer pins flush to the
+     card bottom whether content is short (auto absorbs free space) or
+     tall (sticky holds it while scrolling) — no padding math to rot. */
+  display: flex;
+  flex-direction: column;
+  background: var(--pl-card, #ffffff);
+  border-radius: 20px;
+  /* Bottom padding 0 (sf-029): the footer owns the bottom edge — flush
+     by geometry, not by margin/padding cancellation. */
+  padding: 20px 22px 0;
+  color: var(--pl-heading, #0a2540);
+}
+[data-motion="on"] .sf-searchpalette__card {
+  animation: sf-palette-in var(--pl-duration, 320ms) var(--pl-easing, cubic-bezier(0.32, 0.72, 0.32, 1));
+  transition:
+    opacity var(--pl-duration, 320ms) var(--pl-easing, cubic-bezier(0.32, 0.72, 0.32, 1)),
+    transform var(--pl-duration, 320ms) var(--pl-easing, cubic-bezier(0.32, 0.72, 0.32, 1));
+}
+[data-motion="off"] .sf-searchpalette__card {
+  animation: none;
+  transition: none;
+}
+[data-closing="true"] .sf-searchpalette__card {
+  opacity: 0;
+  transform: scale(0.98);
+}
+.sf-searchpalette__searchrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sf-searchpalette__searchicon {
+  flex: none;
+  display: inline-flex;
+  color: var(--pl-icon, #0077b6);
+}
+.sf-searchpalette__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: var(--pl-input-size, 16px);
+  color: var(--pl-input, #0a2540);
+}
+.sf-searchpalette__input::placeholder {
+  color: var(--pl-placeholder, #93a3b1);
+  opacity: 1;
+}
+.sf-searchpalette__divider {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  background: var(--border);
+}
+.sf-searchpalette__esc {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--pl-muted, #5b7286);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: transparent;
+}
+/* Bare X (photo has no circle): 36px hit area, transparent rest. */
+.sf-searchpalette__x {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pl-close, #5b7286);
+  cursor: pointer;
+}
+.sf-searchpalette__x:not([disabled]):hover {
+  background: var(--color-section-bg);
+}
+.sf-searchpalette__x:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.sf-searchpalette__filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.sf-searchpalette__filters-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pl-muted, #5b7286);
+}
+.sf-searchpalette__columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.sf-searchpalette__colhead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pl-muted, #5b7286);
+}
+/* Trending flame borrows rating-gold (heat reads as gold, not info-blue;
+   one knob saved — stated here, not hidden). */
+.sf-searchpalette__colhead svg {
+  color: var(--pl-rating, #f79009);
+}
+.sf-searchpalette__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sf-searchpalette__recenthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.sf-searchpalette__recenthead .sf-searchpalette__colhead {
+  margin: 0;
+}
+.sf-searchpalette__clear {
+  border: 0;
+  background: transparent;
+  padding: 4px 0;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--pl-muted, #5b7286);
+}
+.sf-searchpalette__clear:not([disabled]):hover,
+.sf-searchpalette__clear:focus-visible {
+  color: var(--pl-heading, #0a2540);
+}
+.sf-searchpalette__clear:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.sf-searchpalette__recent {
+  display: grid;
+  gap: 2px;
+}
+.sf-searchpalette__recentrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  padding: 8px 0;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--pl-heading, #0a2540);
+}
+.sf-searchpalette__recentrow svg {
+  flex: none;
+  color: var(--pl-muted, #5b7286);
+}
+.sf-searchpalette__recentrow:not([disabled]):hover,
+.sf-searchpalette__recentrow:focus-visible {
+  text-decoration: underline;
+}
+.sf-searchpalette__recentrow:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.sf-searchpalette__products-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 16px 0 10px;
+}
+.sf-searchpalette__products-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--pl-heading, #0a2540);
+}
+.sf-searchpalette__hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--pl-muted, #5b7286);
+}
+.sf-searchpalette__rows {
+  display: grid;
+  gap: 10px;
+  max-height: var(--pl-rows-max, 300px);
+  overflow-y: auto;
+  padding: 2px;
+  /* Flex child of the column card: takes its capped height, never shoves
+     the footer (min-height: 0 lets the internal scroll engage). */
+  flex: 1 1 auto;
+  min-height: 0;
+  /* Gap above the footer (the footer's own top margin is auto, which
+     collapses to 0 when content is tall — this keeps the 12px rhythm). */
+  margin-bottom: 12px;
+}
+.sf-searchpalette__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--pl-card, #ffffff);
+  padding: 12px;
+}
+.sf-searchpalette__row[data-active="true"] {
+  border-color: var(--color-accent);
+}
+.sf-searchpalette__select {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.sf-searchpalette__select:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.sf-searchpalette__thumb {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--pl-thumb-size, 64px);
+  height: var(--pl-thumb-size, 64px);
+  border-radius: var(--pl-thumb, 14px);
+  background: var(--color-image-bg);
+  overflow: hidden;
+}
+.sf-searchpalette__initial {
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: var(--pl-muted, #5b7286);
+}
+.sf-searchpalette__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.sf-searchpalette__meta {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.sf-searchpalette__tagrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sf-searchpalette__dept {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--pl-dept, #5b7286);
+}
+.sf-searchpalette__name {
+  font-size: var(--pl-name-size, 17px);
+  font-weight: 700;
+  color: var(--pl-name, #0a2540);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sf-searchpalette__pricerow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--pl-price, #0a2540);
+}
+.sf-searchpalette__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pl-rating, #f79009);
+}
+.sf-searchpalette__rating span {
+  font-weight: 500;
+  color: var(--pl-muted, #5b7286);
+}
+.sf-searchpalette__empty {
+  padding: 32px 0;
+  font-size: 15px;
+  color: var(--pl-muted, #5b7286);
+}
+/* Sticky footer: stays visible while rows scroll (negative margins
+   reclaim the card padding so the bar meets the card edge). */
+.sf-searchpalette__footer {
+  position: sticky;
+  bottom: 0;
+  background: var(--pl-card, #ffffff);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  /* auto top: absorbs free space when content is short; sticky holds
+     it when the card scrolls. Zero bottom (card padding-bottom is 0) —
+     the bar meets the card edge exactly. */
+  margin: auto -22px 0;
+  padding: 12px 22px 16px;
+  border-top: 1px solid var(--border);
+}
+.sf-searchpalette__kbd-hints {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--pl-muted, #5b7286);
+}
+.sf-searchpalette__kbd-hints kbd {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 7px;
+  background: transparent;
+  margin-right: 6px;
+}
+.sf-searchpalette__count {
+  margin: 0;
+  font-size: 13px;
+  color: var(--pl-muted, #5b7286);
+  white-space: nowrap;
+}
+/* Narrow screens: single column, tighter card, smaller thumbs. */
+@media (max-width: 640px) {
+  .sf-searchpalette {
+    padding: 24px 12px;
+  }
+  .sf-searchpalette__card {
+    padding: 20px 16px 0;
+  }
+  /* Footer margins track the narrower card padding above. */
+  .sf-searchpalette__footer {
+    margin: auto -16px 0;
+    padding: 12px 16px 16px;
+  }
+  .sf-searchpalette__columns {
+    grid-template-columns: 1fr;
+  }
+  /* Phone floor respects the admin size (min, not override — a 48px
+     admin thumb stays 48px; larger ones clamp to 56px). */
+  .sf-searchpalette__thumb {
+    width: min(var(--pl-thumb-size, 64px), 56px);
+    height: min(var(--pl-thumb-size, 64px), 56px);
+  }
+}
+
+/* QuantityStepper — minus · number · plus (components/ui/QuantityStepper,
+   commerce.md §1). Paint rides --qty-* vars whose fallbacks mirror tokens, so
+   the block reads house tokens only and an admin theme can retint one face.
+   State via data-disabled/data-pending. No transitions by design: a stepper
+   must land instantly on the tapped number, which also leaves nothing to kill
+   under reduced-motion. Disabled faces are explicit solids — opacity would
+   destroy contrast (hard-ban). */
+.sf-qty {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  border: 1px solid var(--qty-border, var(--border));
+  border-radius: var(--radius-button);
+  background: var(--qty-bg, var(--color-navbar-bg));
+  color: var(--qty-text, var(--color-ink));
+  overflow: hidden;
+}
+/* :focus-within shows what :hover shows — the row is one control (AGENTS §3.6). */
+.sf-qty:focus-within,
+.sf-qty:not([data-disabled="true"]):hover {
+  border-color: var(--qty-accent, var(--color-accent));
+}
+.sf-qty__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.sf-qty__btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+/* Bare :hover matches disabled buttons too — gate it. */
+.sf-qty__btn:not([disabled]):hover {
+  background: var(--qty-hover-bg, var(--color-accent-50));
+}
+.sf-qty__btn[disabled] {
+  cursor: not-allowed;
+  background: var(--qty-disabled-bg, var(--color-section-bg));
+  color: var(--qty-disabled-text, var(--text-muted));
+}
+.sf-qty__input {
+  width: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: inherit;
+  text-align: center;
+}
+.sf-qty__input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+.sf-qty[data-disabled="true"] {
+  background: var(--qty-disabled-bg, var(--color-section-bg));
+  color: var(--qty-disabled-text, var(--text-muted));
+}
+/* Pending dims the digits only — the buttons keep their own faces. */
+.sf-qty[data-pending="true"] .sf-qty__input {
+  color: var(--qty-pending-text, var(--text-muted));
+}
+/* PDP buy-box: the stepper is one compact control, not a full-width field.
+   The info column is a flex `column` whose default `align-items: stretch`
+   widens this inline-flex row to the whole column, so pin it to its content
+   width. Cart lines live in a different container and keep their own face. */
+.sf-pdp .sf-qty {
+  align-self: flex-start;
+}
+
+/* EmptyState — the one "nothing here" face (components/ui/EmptyState,
+   commerce.md §1). Glyph wash, title and body resolve through --empty-* vars
+   over tokens; copy and action are the caller's. */
+.sf-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 56px 24px;
+  /* Prototype parity: the empty face is a card, not prose floating on the
+     page. Paint resolves through canonical tokens so the admin can retune it. */
+  border: 1px solid var(--sf-color-border);
+  border-radius: var(--sf-radius-card);
+  background: var(--sf-color-surface);
+}
+.sf-empty__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  background: var(--empty-glyph-bg, var(--color-accent-50));
+  color: var(--empty-glyph-text, var(--color-accent));
+}
+.sf-empty__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--empty-title, var(--color-ink));
+}
+.sf-empty__body {
+  margin: 8px 0 0;
+  max-width: 46ch;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--empty-body, var(--text-muted));
+}
+.sf-empty__action {
+  margin-top: 24px;
+}
+
+/* PDP shell split (app/(shop)/_components/PurchasePanel): gallery column vs
+   info column. 3fr / 2fr == 60 / 40 on desktop, single column below. The split
+   is a var so an admin retheme needs no code. */
+.sf-pdp {
+  display: grid;
+  gap: var(--pdp-gap, 32px);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+  .sf-pdp {
+    grid-template-columns: var(--pdp-gallery-col, 3fr) var(--pdp-info-col, 2fr);
+  }
+}
+
+/* Gallery — one frame plus a thumb rail (components/commerce/Gallery,
+   product.md §14). The frame's aspect ratio arrives as --gallery-ratio
+   inline (one table, PRODUCT_CARD_RATIOS), so the layout knob is a var and
+   every colour still resolves through a token. Active thumb via data-active;
+   no transitions by design (a photo swap should not animate under the
+   shopper's eye). */
+.sf-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sf-gallery__frame {
+  aspect-ratio: var(--gallery-ratio, 4 / 5);
+  overflow: hidden;
+  border-radius: var(--gallery-radius, var(--radius-card));
+  background: var(--gallery-bg, var(--color-image-bg));
+}
+.sf-gallery__img,
+.sf-gallery__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.sf-gallery[data-fit="contain"] .sf-gallery__img {
+  object-fit: contain;
+}
+.sf-gallery__thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sf-gallery__thumb {
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid var(--gallery-thumb-border, var(--border));
+  border-radius: var(--radius-button);
+  background: var(--gallery-bg, var(--color-image-bg));
+}
+.sf-gallery__thumb:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+/* Bare :hover would repaint the thumb the shopper already has open. */
+.sf-gallery__thumb:not([data-active="true"]):hover {
+  border-color: var(--color-accent);
+}
+.sf-gallery__thumb[data-active="true"] {
+  border-color: var(--gallery-thumb-active, var(--color-accent));
+  border-width: 2px;
+}
+/* sf-055: photo knobs reach paint only through vars/data attrs. */
+.sf-gallery[data-layout="grid"] .sf-gallery__thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: var(--gallery-gutter, 8px);
+}
+.sf-gallery[data-layout="carousel"] .sf-gallery__thumbs {
+  gap: var(--gallery-gutter, 8px);
+}
+.sf-gallery__frame {
+  width: var(--gallery-width, 100%);
+  mix-blend-mode: var(--gallery-blend, normal);
+}
+.sf-gallery[data-photos="false"] .sf-gallery__frame {
+  display: none;
+}
+.sf-productcard__compare[data-compare="true"] {
+  border-color: var(--color-accent);
+}
+
+/* VariantSelector — one row per option (components/commerce/VariantSelector,
+   product.md §14). Faces: text / pill / swatch, chosen by data-display.
+   Selected via data-active, unavailable via aria-disabled (kept in the row —
+   removing it reflows the swatches under the shopper's thumb). Swatch hex is
+   admin data and arrives inline; every other colour is a token. */
+.sf-variants {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.sf-variants__label {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--variants-label, var(--text-muted));
+}
+.sf-variants__picked {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  color: var(--variants-picked, var(--color-ink));
+}
+.sf-variants__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sf-variants__value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 36px;
+  padding: 0 12px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--variants-text, var(--color-ink));
+  background: var(--variants-bg, var(--color-navbar-bg));
+  border: 1px solid var(--variants-border, var(--border));
+  border-radius: var(--radius-button);
+}
+.sf-variants__value[data-display="pill"] {
+  border-radius: 999px;
+}
+.sf-variants__value[data-display="swatch"] {
+  width: 36px;
+  min-width: 36px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--variants-swatch-fallback, var(--color-image-bg));
+}
+.sf-variants__swatch-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.sf-variants__value:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.sf-variants__value:not([data-active="true"]):not([aria-disabled="true"]):hover {
+  border-color: var(--color-accent);
+}
+.sf-variants__value[data-active="true"] {
+  border-color: var(--variants-active-border, var(--color-accent));
+  border-width: 2px;
+  background: var(--variants-active-bg, var(--color-accent-50));
+  font-weight: 600;
+}
+/* Explicit solid, not opacity: a sold-out text/pill face must still read as
+   legible copy. Swatches lighten with a wash instead (see below). */
+.sf-variants__value[aria-disabled="true"] {
+  cursor: not-allowed;
+  border-color: var(--variants-disabled-border, var(--border));
+  background: var(--variants-disabled-bg, var(--color-section-bg));
+  color: var(--variants-disabled-text, var(--text-muted));
+}
+.sf-variants__value[data-display="swatch"][aria-disabled="true"] {
+  /* Lighten rather than ring. A dashed outline read as a loading placeholder,
+     not "this colour is out for the size you picked". A translucent white wash
+     over the admin hex keeps the hue visible but clearly muted — and it is a
+     pseudo-element, not the `opacity` property, so the swatch holds its own
+     contrast and the row never reflows under the shopper's thumb. */
+  position: relative;
+}
+.sf-variants__value[data-display="swatch"][aria-disabled="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--variants-disabled-wash, rgba(255, 255, 255, 0.62));
+  pointer-events: none;
+}
+
+/* ProductGrid — a face of product cards (components/commerce/ProductGrid,
+   product.md §15). Columns come in as three inline vars from the theme's
+   `productCard.cols*`, mobile-first; the card itself never learns about
+   siblings. Layout (the track) is geometry; every paint below resolves through
+   a --grid-* var over a token. */
+.sf-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols-phone, 2), 1fr);
+  gap: var(--grid-gap, 20px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .sf-grid {
+    grid-template-columns: repeat(var(--grid-cols-tablet, 3), 1fr);
+  }
+}
+@media (min-width: 1024px) {
+  .sf-grid {
+    grid-template-columns: repeat(var(--grid-cols-desktop, 4), 1fr);
+  }
+}
+/* The cell, not the card, carries the quick-add state — a card that knew about
+   carts would not be a dumb block. */
+.sf-grid__cell {
+  position: relative;
+}
+.sf-grid__cell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 2px dashed transparent;
+  border-radius: var(--grid-cell-radius, var(--radius-card));
+}
+/* A ring, never a veil: the cell border carries the quick-add state, while the
+   fill defaults to transparent so image/name/price stay fully readable. The
+   --grid-*-bg hooks remain so an admin can still layer a CMS tint on top. */
+.sf-grid__cell[data-pending="true"]::after {
+  border-color: var(--grid-pending-border, var(--border));
+  background: var(--grid-pending-bg, transparent);
+}
+.sf-grid__cell[data-added="true"]::after {
+  border-style: solid;
+  border-color: var(--grid-added-border, var(--color-success));
+  background: var(--grid-added-bg, transparent);
+}
+/* A small corner check makes "added" obvious without covering the product. */
+.sf-grid__cell[data-added="true"]::before {
+  content: "\2713";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 6;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--grid-added-badge-bg, var(--color-success));
+  color: var(--grid-added-badge-text, var(--color-button-text));
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* HeroSection — one static slide (components/sections/HeroSection,
+   sections.md §1). Desktop is two columns below the align switch; under 768 px
+   the panels stack text-first and the order never changes. Layout is grid here
+   (not inline utilities) because the column split and the centring are *state*
+   read from data-attrs, and state lives in the stylesheet. Every colour resolves
+   through a token, so an admin retheme needs no code and the style contract can
+   read the fallbacks. */
+.sf-hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  gap: var(--hero-gap, 32px);
+  /* Vertical rhythm only. The horizontal edge belongs to `.sf-shop`
+     (`--sf-page-pad`, §4) — a hero that padded itself would double the gutter
+     and break the ≤50px promise on the page with the biggest headline. */
+  padding: var(--hero-pad-y, 56px) var(--hero-pad-x, 0);
+  background: var(--hero-bg, var(--color-section-bg));
+  color: var(--hero-text, var(--color-ink));
+}
+.sf-hero__eyebrow {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hero-eyebrow, var(--text-muted));
+}
+.sf-hero__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 5vw, 48px);
+  line-height: 1.1;
+  color: var(--hero-title, var(--color-ink));
+}
+.sf-hero__body {
+  margin: 16px 0 0;
+  max-width: 48ch;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--hero-body, var(--text-muted));
+}
+.sf-hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hero-cta-gap, 12px);
+  margin-top: var(--hero-cta-mt, 24px);
+}
+/* Two columns only for a left hero *with* an image — text beside media. A centre
+   hero keeps one column at every width because there is nothing to sit beside
+   (image drops below full width), and a no-image hero has no media box to place. */
+@media (min-width: 768px) {
+  .sf-hero[data-align="left"][data-has-image="true"] {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+.sf-hero[data-align="center"] {
+  text-align: center;
+}
+.sf-hero[data-align="center"] .sf-hero__body {
+  margin-left: auto;
+  margin-right: auto;
+}
+.sf-hero[data-align="center"] .sf-hero__ctas {
+  justify-content: center;
+}
+/* Media box — the ratio arrives as the inline `--hero-ratio` the block sets on
+   the *section root*, so one style attribute covers the slide and its box; the
+   layout knob is a var and the backing fill is still a token. */
+.sf-hero__media {
+  aspect-ratio: var(--hero-ratio, 4 / 3);
+  overflow: hidden;
+  border-radius: var(--hero-media-radius, var(--radius-card, 12px));
+  background: var(--hero-media-bg, var(--color-accent-50));
+}
+.sf-hero__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Banner: one full-width image band. The image is an absolute cover layer and
+   the content is positioned by `data-align`; the scrim is painted in CSS so
+   overlay copy stays readable without a CMS knob for it. */
+.sf-banner {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  min-height: var(--banner-min-height, 320px);
+  padding: 0;
+  background: var(--banner-bg, var(--color-section-bg));
+  color: var(--banner-text, var(--color-ink));
+}
+.sf-banner__media {
+  position: absolute;
+  inset: 0;
+}
+.sf-banner__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: var(--banner-blend, normal);
+}
+.sf-banner__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    var(--banner-scrim-angle, 90deg),
+    var(--banner-scrim, color-mix(in srgb, var(--color-ink) 52%, transparent)),
+    transparent
+  );
+}
+.sf-banner__content {
+  position: relative;
+  display: grid;
+  gap: var(--banner-gap, 16px);
+  align-content: center;
+  min-height: var(--banner-min-height, 320px);
+  max-width: var(--banner-content-width, 640px);
+  padding: var(--banner-pad-y, 56px) 0;
+}
+.sf-banner[data-align="left"] .sf-banner__content {
+  margin-right: auto;
+  text-align: left;
+}
+.sf-banner[data-align="center"] .sf-banner__content {
+  margin-inline: auto;
+  justify-items: center;
+  text-align: center;
+}
+.sf-banner[data-align="right"] .sf-banner__content {
+  margin-left: auto;
+  justify-items: end;
+  text-align: right;
+}
+.sf-banner__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.1;
+  color: var(--banner-title, var(--color-ink));
+}
+.sf-banner__body {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--banner-body, var(--text-muted));
+}
+.sf-banner__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--banner-cta-gap, 12px);
+  margin-top: var(--banner-cta-mt, 8px);
+}
+.sf-banner[data-align="center"] .sf-banner__ctas {
+  justify-content: center;
+}
+.sf-banner[data-align="right"] .sf-banner__ctas {
+  justify-content: flex-end;
+}
+
+/* ── CMS home sections — sf-060 (components/sections/*, sections.md §2) ─────
+   One shell for every section type, then the per-block paint. The shell carries
+   the vertical rhythm and the admin's `bgColor`; the horizontal edge is *not*
+   here, because the page shell already owns `--sf-page-pad` (§4) and a section
+   that padded itself would double the gutter. Every value resolves through a
+   var over a token, so a retheme or a per-section knob is a data change, never
+   a stylesheet edit. State (motion, direction, pause, photos, active slide) is
+   read from data attrs — the blocks set attrs, the CSS does the painting. */
+.sf-section {
+  display: grid;
+  gap: var(--section-gap, 24px);
+  padding: var(--section-pad-y, 48px) var(--section-pad-x, 0);
+  background: var(--section-bg, transparent);
+  color: var(--section-text, var(--color-ink));
+}
+.sf-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--section-head-gap, 12px);
+}
+.sf-section__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-display-3);
+  line-height: 1.2;
+  color: var(--section-title, var(--color-ink));
+}
+
+/* ── PDP sections (components/sections/Pdp*Section.tsx) ─────────────────
+ * Same shell as the home sections; per-block paint only. Layout knobs reach
+ * CSS as data attrs and numbers as vars; all color resolves through tokens. */
+.sf-pdp-description__body,
+.sf-pdp-description__text {
+  color: var(--pdp-text, var(--color-ink));
+}
+.sf-pdp-description__text {
+  margin: 0;
+  font-size: var(--pdp-text-size, 15px);
+  line-height: 1.65;
+  white-space: pre-line;
+}
+.sf-pdp-description[data-layout="wide"] .sf-prose {
+  max-width: 100%;
+}
+.sf-pdp-details__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pdp-details-gap, 4px 32px);
+  margin: 0;
+}
+@media (min-width: 640px) {
+  .sf-pdp-details__grid {
+    grid-template-columns: repeat(var(--details-cols, 2), minmax(0, 1fr));
+  }
+}
+.sf-pdp-details__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--pdp-details-row-gap, 16px);
+  border-bottom: 1px solid var(--pdp-details-border, var(--border));
+  padding-block: var(--pdp-details-pad-y, 6px);
+}
+.sf-pdp-details__term {
+  color: var(--pdp-details-term, var(--text-muted));
+  font-size: var(--pdp-text-size, 14px);
+}
+.sf-pdp-details__value {
+  margin: 0;
+  text-align: right;
+  font-size: var(--pdp-text-size, 14px);
+  color: var(--pdp-details-value, var(--color-ink));
+}
+.sf-pdp-trust__list {
+  display: grid;
+  gap: var(--pdp-trust-gap, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sf-pdp-trust[data-layout="grid"] .sf-pdp-trust__list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+.sf-pdp-trust__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pdp-trust-item-gap, 12px);
+}
+.sf-pdp-trust__icon {
+  flex: none;
+  color: var(--pdp-trust-icon, var(--color-accent));
+}
+.sf-pdp-trust__copy {
+  display: grid;
+  gap: var(--pdp-trust-copy-gap, 2px);
+}
+/* PDP product title (PurchasePanel) - the shared primitive with one admin
+   knob; it used to be Tailwind-only type outside the scale. */
+.sf-pdp__title {
+  font-size: var(--pdp-title-size, var(--fs-display-3));
+}
+
+.sf-pdp-trust__title {
+  font-weight: 600;
+  font-size: var(--pdp-text-size, 14px);
+  color: var(--pdp-trust-title, var(--color-ink));
+}
+.sf-pdp-trust__desc {
+  font-size: var(--pdp-text-size, 14px);
+  color: var(--pdp-trust-desc, var(--text-muted));
+}
+.sf-pdp-story {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sf-pdp-story__body {
+  display: grid;
+  gap: var(--pdp-story-gap, 16px);
+  align-content: start;
+}
+.sf-pdp-story__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pdp-story-cta-gap, 12px);
+}
+.sf-pdp-story__media {
+  margin: 0;
+}
+.sf-pdp-story__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: var(--story-ratio, 4 / 3);
+  mix-blend-mode: var(--story-blend, normal);
+  border-radius: var(--pdp-story-radius, 12px);
+  background: var(--pdp-story-media-bg, var(--color-image-bg));
+}
+@media (min-width: 768px) {
+  .sf-pdp-story[data-layout="image-left"],
+  .sf-pdp-story[data-layout="image-right"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+  }
+  .sf-pdp-story[data-layout="image-left"] .sf-pdp-story__media {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .sf-pdp-story[data-layout="image-left"] .sf-pdp-story__body {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .sf-pdp-story[data-layout="image-right"] .sf-pdp-story__body {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .sf-pdp-story[data-layout="image-right"] .sf-pdp-story__media {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+.sf-faq-wrap .sf-faq[data-layout="list"] .sf-faq__q {
+  cursor: default;
+}
+.sf-faq-wrap .sf-faq[data-layout="list"] .sf-faq__q::after {
+  content: none;
+}
+
+/* Hero: `height: viewport` is a CMS knob, capped so a short slide never leaves
+   a wall of background colour. */
+.sf-hero[data-height="viewport"] {
+  min-height: min(88vh, 820px);
+}
+
+/* Slideshow — the hero's multi-slide shell. Inactive slides are `hidden`, so
+   they are out of the a11y tree *and* the layout: nothing to position, nothing
+   to overlap, and the first paint is exactly one hero (the LCP face). */
+.sf-slideshow {
+  position: relative;
+}
+.sf-slideshow__slide[hidden] {
+  display: none;
+}
+.sf-slideshow__slide {
+  animation: sf-slide-in var(--slideshow-fade, 260ms) ease;
+}
+@keyframes sf-slide-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.sf-slideshow__dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--slideshow-dots-bottom, 18px);
+  display: flex;
+  justify-content: center;
+  gap: var(--slideshow-dot-gap, 8px);
+  z-index: 1;
+}
+.sf-slideshow__dot {
+  width: var(--slideshow-dot-size, 10px);
+  height: var(--slideshow-dot-size, 10px);
+  padding: 0;
+  border: 1px solid var(--slideshow-dot-border, var(--color-accent));
+  border-radius: 999px;
+  background: var(--slideshow-dot-bg, var(--color-navbar-bg));
+  cursor: pointer;
+}
+.sf-slideshow__dot[aria-selected="true"] {
+  background: var(--slideshow-dot-active, var(--color-accent));
+}
+/* The fade is decoration; the dots are navigation. Reduced motion loses the
+   first and keeps the second. */
+@media (prefers-reduced-motion: reduce) {
+  .sf-slideshow__slide {
+    animation: none;
+  }
+}
+
+/* ProductCollectionSection — the grid the CMS curated. `layout: carousel` is not
+   a JS carousel: it is the same `.sf-grid` cells laid out as a native scroll row
+   with snap points, so the cards, the quick-add island and the keyboard all stay
+   exactly as they are on `/products`. A row you can scroll is honest; a row that
+   looked scrollable and was not is the thing this rule prevents. */
+.sf-collection[data-layout="carousel"] .sf-grid {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  padding-block-end: var(--collection-rail-pad, 8px);
+}
+.sf-collection[data-layout="carousel"] .sf-grid__cell {
+  flex: 0 0 var(--collection-cell-w, 260px);
+  scroll-snap-align: start;
+}
+
+/* BrandStripSection — the logo row. `motion: marquee` duplicates the track in
+   the markup and translates `-50%`, so one loop is exactly one copy wide and
+   the duration the block computes (lib/sections/marquee.ts) is honest about
+   px/s. Cell width is fixed for the same reason: a track that sized to its
+   content would change speed with the viewport. */
+.sf-strip__viewport {
+  overflow: hidden;
+}
+.sf-strip__track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--grid-gap, 32px);
+}
+.sf-strip__cell {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--strip-label-gap, 10px);
+  width: var(--strip-cell, 180px);
+  min-height: var(--strip-cell-h, 64px);
+  padding: var(--strip-cell-pad, 10px 14px);
+  border: 1px solid var(--strip-cell-border, var(--border));
+  border-radius: var(--strip-cell-radius, var(--radius-card));
+  background: var(--strip-cell-bg, var(--color-navbar-bg));
+  /* The width is a promise to the marquee clock, so anything longer than the
+     cell is clipped, never allowed to shift a neighbour. */
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+}
+.sf-strip__logo {
+  /* A small brand mark beside the name, never a replacement for it: fixed
+     height, `flex-basis: auto` so it cannot squeeze the wordmark off its line.
+     The cell is a fixed 180px and the mark is measured at 24px because the
+     seeded six names need the room: at 28px the longest one pushed the icon
+     across the 32px track gap and into its neighbour. */
+  flex: 0 0 auto;
+  height: var(--strip-logo-h, 24px);
+  width: auto;
+  max-width: 45%;
+  object-fit: contain;
+}
+.sf-strip__wordmark {
+  font-family: var(--font-display);
+  /* 15px, not 18: the strip cell is `--strip-cell` (180px) and the marquee
+     duration is computed from that width, so the row cannot grow to fit its
+     text. At 18px "Northwind Supply" measured 158px against a 150px content box
+     and, with the mark beside it, overflowed the cell. The size stays a var —
+     shorter names can be pushed back up without touching this file. */
+  font-size: var(--strip-wordmark-size, 15px);
+  color: var(--strip-wordmark, var(--color-ink));
+  /* The name is one row, always. It owns the cell's width now that the label no
+     longer shares it, so the seeded names fit without wrapping; a name longer
+     than what is left beside the mark ellipsises instead of walking into the
+     next cell. */
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sf-strip[data-motion="marquee"] .sf-strip__track {
+  flex-wrap: nowrap;
+  width: max-content;
+  animation: sf-marquee var(--marquee-duration, 30s) linear infinite;
+  animation-direction: var(--marquee-direction, normal);
+}
+.sf-strip[data-motion="marquee"][data-direction="right"] .sf-strip__track {
+  animation-direction: reverse;
+}
+/* Pause is a promise to the shopper: reading a row that moves is work. Both
+   pointer hover and keyboard focus hold the track, only when the admin left
+   `pauseOnHover` on. */
+.sf-strip[data-motion="marquee"][data-pause="true"]:hover .sf-strip__track,
+.sf-strip[data-motion="marquee"][data-pause="true"]:focus-within .sf-strip__track,
+.sf-testimonials[data-layout="marquee"][data-pause="true"]:hover .sf-testimonials__track,
+.sf-testimonials[data-layout="marquee"][data-pause="true"]:focus-within .sf-testimonials__track {
+  animation-play-state: var(--marquee-play-state, paused);
+}
+@keyframes sf-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* Reduced motion: the loop copy exists only to feed the animation, so the static
+   face hides it and lets the row wrap — every brand and every quote still paints
+   exactly once, and nothing that moved is now unreachable. */
+@media (prefers-reduced-motion: reduce) {
+  .sf-strip[data-motion="marquee"] .sf-strip__track,
+  .sf-testimonials[data-layout="marquee"] .sf-testimonials__track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
+  .sf-strip__cell[aria-hidden="true"],
+  .sf-quote[aria-hidden="true"] {
+    display: none;
+  }
+  .sf-testimonials[data-layout="marquee"] .sf-quote {
+    width: min(100%, var(--quote-cell, 340px));
+  }
+}
+
+/* CategoryShowcaseSection — tiles that are links, not pictures with a label. */
+.sf-showcase__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--showcase-cols-phone, 2), 1fr);
+  gap: var(--grid-gap, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .sf-showcase__grid {
+    grid-template-columns: repeat(var(--showcase-cols, 3), 1fr);
+  }
+}
+.sf-showcase__tile {
+  display: grid;
+  gap: var(--showcase-name-gap, 10px);
+  align-content: start;
+  text-decoration: none;
+  color: inherit;
+  border-radius: var(--showcase-radius, var(--radius-card));
+  overflow: hidden;
+  border: 1px solid var(--showcase-border, var(--border));
+  background: var(--showcase-bg, var(--color-navbar-bg));
+  padding: var(--showcase-pad, 12px);
+}
+.sf-showcase__media {
+  display: block;
+  aspect-ratio: var(--showcase-ratio, 4 / 3);
+  overflow: hidden;
+  border-radius: var(--showcase-media-radius, 8px);
+  background: var(--showcase-media-bg, var(--color-accent-50));
+}
+.sf-showcase__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sf-showcase__name {
+  font-weight: 600;
+  color: var(--showcase-name, var(--color-ink));
+}
+/* `showPhotos: false` keeps the box but not the artwork — a name-only tile is
+   what the admin asked for, so it gets its own centring, not a collapsed gap. */
+.sf-showcase[data-photos="false"] .sf-showcase__tile {
+  align-items: center;
+  justify-items: center;
+  min-height: var(--showcase-nameonly-h, 88px);
+}
+
+/* TestimonialSection — quotes the CMS wrote. */
+.sf-testimonials__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--quote-cols-phone, 1), 1fr);
+  gap: var(--grid-gap, 20px);
+}
+@media (min-width: 640px) {
+  .sf-testimonials__grid {
+    grid-template-columns: repeat(var(--quote-cols, 3), 1fr);
+  }
+}
+.sf-testimonials__viewport {
+  overflow: hidden;
+}
+.sf-testimonials__track {
+  display: flex;
+  gap: var(--grid-gap, 20px);
+  width: max-content;
+}
+.sf-testimonials[data-layout="marquee"] .sf-testimonials__track {
+  animation: sf-marquee var(--marquee-duration, 40s) linear infinite;
+}
+.sf-testimonials[data-layout="marquee"] .sf-quote {
+  flex: 0 0 auto;
+  width: var(--quote-cell, 340px);
+}
+.sf-quote {
+  display: grid;
+  gap: var(--quote-gap, 12px);
+  margin: 0;
+  padding: var(--quote-pad, 20px);
+  border: 1px solid var(--quote-border, var(--border));
+  border-radius: var(--quote-radius, var(--radius-card));
+  background: var(--quote-bg, var(--color-navbar-bg));
+}
+.sf-quote__text {
+  margin: 0;
+  font-size: var(--quote-size, 16px);
+  line-height: 1.6;
+  color: var(--quote-text, var(--color-ink));
+}
+.sf-quote__by {
+  display: flex;
+  align-items: center;
+  gap: var(--quote-by-gap, 12px);
+  flex-wrap: wrap;
+}
+.sf-quote__avatar {
+  width: var(--quote-avatar-size, 36px);
+  height: var(--quote-avatar-size, 36px);
+  border-radius: 999px;
+  object-fit: cover;
+  background: var(--quote-avatar-bg, var(--color-accent-50));
+}
+.sf-quote__who {
+  display: grid;
+  margin-right: auto;
+}
+.sf-quote__name {
+  font-weight: 600;
+  color: var(--quote-name, var(--color-ink));
+}
+.sf-quote__role {
+  font-size: 13px;
+  color: var(--quote-role, var(--text-muted));
+}
+.sf-quote__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sf-quote__date {
+  font-size: 13px;
+  color: var(--quote-date, var(--text-muted));
+}
+.sf-stars {
+  display: inline-flex;
+  gap: var(--star-gap, 2px);
+}
+.sf-stars__star {
+  color: var(--star-off, var(--border));
+  font-size: var(--star-size, 15px);
+  line-height: 1;
+}
+.sf-stars__star[data-on="true"] {
+  color: var(--star-on, var(--color-warning));
+}
+/* BlogTeaserSection — cards that go to /blog/[slug]. The media is a thumbnail
+   strip, not a second hero: a 16/9 block filled a third of a card and the list
+   read as a wall of pictures, so the ratio is shallower and the card headline a
+   step smaller. Both stay vars, so an admin can push the picture back up. */
+.sf-blog__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--blog-cols-phone, 1), 1fr);
+  gap: var(--grid-gap, 20px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 768px) {
+  .sf-blog__grid {
+    grid-template-columns: repeat(var(--blog-cols, 3), 1fr);
+  }
+}
+.sf-blog-card {
+  display: grid;
+  gap: var(--blog-gap, 12px);
+  height: 100%;
+  padding: var(--blog-pad, 16px);
+  border: 1px solid var(--blog-border, var(--border));
+  border-radius: var(--blog-radius, var(--radius-card));
+  background: var(--blog-bg, var(--color-navbar-bg));
+  text-decoration: none;
+  color: inherit;
+}
+.sf-blog-card__media {
+  display: block;
+  aspect-ratio: var(--blog-ratio, 5 / 2);
+  overflow: hidden;
+  border-radius: var(--blog-media-radius, 8px);
+  background: var(--blog-media-bg, var(--color-accent-50));
+}
+.sf-blog-card__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sf-blog-card__body {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.sf-blog-card__date {
+  font-size: 12px;
+  color: var(--blog-date, var(--text-muted));
+}
+.sf-blog-card__title {
+  font-family: var(--font-display);
+  font-size: var(--blog-title-size, 17px);
+  line-height: 1.3;
+  color: var(--blog-title, var(--color-ink));
+}
+.sf-blog-card__excerpt {
+  font-size: var(--blog-excerpt-size, 14px);
+  line-height: 1.6;
+  color: var(--blog-excerpt, var(--text-muted));
+}
+
+/* Shared state faces (components/ui/{LoadingState,ErrorState,DegradedState}).
+   Paint and geometry resolve through --state-* vars; size reaches CSS only
+   through data-size. No opacity face: a dimmed message loses its contrast.
+   The spinner is the only motion and it is killed under reduced-motion. */
+@keyframes sf-state-spin {
+  to { transform: rotate(360deg); }
+}
+.sf-state {
+  display: grid;
+  gap: var(--state-gap, 12px);
+  justify-items: center;
+  text-align: center;
+  padding: var(--state-pad, 48px 20px);
+  color: var(--state-text, var(--color-ink));
+}
+.sf-state[data-size="compact"] {
+  gap: var(--state-compact-gap, 6px);
+  padding: var(--state-compact-pad, 16px 12px);
+}
+.sf-state__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--state-title-size, var(--fs-display-3));
+  line-height: 1.2;
+  color: var(--state-title, var(--color-ink));
+}
+.sf-state[data-size="compact"] .sf-state__title {
+  font-size: var(--state-compact-title-size, var(--fs-body));
+}
+.sf-state__body {
+  margin: 0;
+  max-width: var(--state-measure, 46ch);
+  font-size: var(--state-body-size, var(--fs-body));
+  line-height: 1.6;
+  color: var(--state-body, var(--text-muted));
+}
+.sf-state__action {
+  display: flex;
+  justify-content: center;
+}
+.sf-state__spinner {
+  width: var(--state-spinner-size, 28px);
+  height: var(--state-spinner-size, 28px);
+  border: 2px solid var(--state-spinner-track, var(--border));
+  border-top-color: var(--state-spinner-fill, var(--color-accent));
+  border-radius: 999px;
+  animation: sf-state-spin var(--state-spinner-duration, 800ms) linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-state__spinner { animation: none; }
+}
+.sf-state--error .sf-state__title {
+  color: var(--state-error-title, var(--color-error));
+}
+.sf-state--degraded .sf-state__title {
+  color: var(--state-degraded-title, var(--color-ink));
+}
+
+/* The home page's honest degraded face: a real message and a real route, not a
+   scaffold. Two states, one shape (CMS unreachable / nothing published).
+   sf-080: the section used to inherit the section title's 32px and no layout,
+   leaving a heading and blank space. It now has a compact, centred column. */
+.sf-degraded {
+  display: grid;
+  gap: var(--degraded-gap, 12px);
+  justify-items: start;
+  align-content: center;
+  min-height: var(--degraded-min-height, 240px);
+  padding: var(--degraded-pad, 32px 0);
+}
+.sf-degraded .sf-section__title {
+  font-size: var(--degraded-title-size, var(--fs-display-3));
+}
+.sf-degraded__body {
+  margin: 0;
+  max-width: 60ch;
+  line-height: 1.6;
+  color: var(--degraded-body, var(--text-muted));
+}
+.sf-degraded__link {
+  color: var(--degraded-link, var(--color-accent));
+  font-weight: 600;
+}
+
+/* PageHeader — one title shell for every shop page (components/shell/PageHeader,
+   shell-cart.md §3, pages/routing.md §2). The crumb separator is *content*, so it
+   lives in the stylesheet where the style contract can read it; the row/column
+   layout is plain flex. Every colour resolves through a token. */
+/* sf-079 - one title primitive. Route selectors may retune their own size,
+   but the face, leading, ink and scale live here so a PDP, a post and a shop
+   header cannot drift into three different type systems. */
+.sf-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-display-3);
+  line-height: 1.15;
+  color: var(--color-ink);
+}
+.sf-page-header {
+  /* The top gap lives on the first row, so standalone Breadcrumbs (CMS docs)
+     get the same spacing as a full header. */
+  padding: 0 0 var(--page-header-pad-bottom, 20px);
+}
+/* Skeleton — route-level loading faces. Paint resolves through --sf-skeleton-*
+   vars mirroring DEFAULT_SKELETON; the shimmer is transform-based so it never
+   touches opacity on a live face, and reduced motion makes it static. */
+@keyframes sf-skeleton-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+.sf-skeleton {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: var(--sf-skeleton-bg);
+  border-radius: var(--sf-skeleton-radius, 6px);
+}
+.sf-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--sf-skeleton-bg), var(--sf-skeleton-shine), var(--sf-skeleton-bg));
+  transform: translateX(-100%);
+  animation: sf-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+.sf-skeleton__group {
+  display: grid;
+  gap: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-skeleton::after { animation: none; transform: none; }
+}
+/* Composed loading faces use the same 1120px shell and grid halves as the real
+   auth/shop pages, so the skeleton never shifts the layout when data arrives. */
+.sf-skeleton-auth,
+.sf-skeleton-page {
+  max-width: var(--auth-page-width, 1120px);
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+.sf-skeleton-auth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.sf-skeleton-auth__hero,
+.sf-skeleton-auth__form {
+  display: grid;
+  align-content: center;
+  gap: 16px;
+  min-height: 400px;
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.sf-skeleton-page {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+.sf-skeleton-page[data-rail="true"] {
+  grid-template-columns: 220px 1fr;
+}
+.sf-skeleton-page__body {
+  display: grid;
+  gap: 20px;
+}
+.sf-skeleton-page__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+}
+.sf-skeleton-page__card {
+  display: grid;
+  gap: 10px;
+}
+@media (max-width: 640px) {
+  .sf-skeleton-auth,
+  .sf-skeleton-page[data-rail="true"] {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sf-page-header__crumbs {
+  padding-top: var(--page-header-pad-top, 28px);
+  margin-bottom: var(--page-header-crumb-gap, 12px);
+}
+/* The global crumb row sits directly under the persistent navbar; it shares
+   the crumb block and the same page gutter as the navbar and footer. */
+.sf-global-crumbs {
+  padding-inline: var(--sf-page-pad);
+}
+.sf-page-header__crumb-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--page-header-crumb-gap, 12px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-caption);
+}
+.sf-page-header__crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--page-header-crumb-gap, 12px);
+  color: var(--page-header-crumb, var(--text-muted));
+}
+/* Separator via pseudo-content so the DOM stays a clean ordered list for a screen
+   reader (the "/" is decoration, never a crumb). */
+.sf-page-header__crumb + .sf-page-header__crumb::before {
+  content: "/";
+  color: var(--page-header-separator, var(--border));
+}
+.sf-page-header__crumb a {
+  color: var(--page-header-crumb-link, var(--color-accent));
+  text-decoration: none;
+}
+.sf-page-header__crumb a:hover {
+  text-decoration: underline;
+}
+.sf-page-header__crumb a:focus-visible {
+  outline: 2px solid var(--page-header-focus, var(--color-accent));
+  outline-offset: 2px;
+}
+.sf-page-header__crumb span[aria-current="page"] {
+  color: var(--page-header-crumb-current, var(--color-ink));
+}
+.sf-page-header__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--page-header-row-gap, 16px);
+}
+.sf-page-header__row:first-child {
+  padding-top: var(--page-header-pad-top, 28px);
+}
+.sf-page-header__eyebrow {
+  margin: 0 0 6px;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--page-header-eyebrow, var(--text-muted));
+}
+.sf-page-header__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--page-header-title-size, var(--fs-display-3));
+  line-height: 1.15;
+  color: var(--page-header-title, var(--color-ink));
+}
+.sf-page-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--page-header-action-gap, 12px);
+}
+
+/* CartLineItem — one cart row (components/shell/CartLineItem, shell-cart.md §4).
+   Thumb + info + a right rail (total stacked over remove). Paint through tokens;
+   the pending face is an explicit solid via data-pending, never `opacity` — a
+   dimmed price loses the contrast a shopper reads a total by. */
+/* Cart list shell (sf-081): the rows are shared CartLineItems; only this
+   scope adds the batch-select and unit-price columns. */
+.sf-carttable__head {
+  display: grid;
+  grid-template-columns: auto 64px minmax(0, 1fr) auto auto;
+  gap: var(--cartline-gap, 12px);
+  align-items: center;
+  padding-block: var(--carttable-head-pad, 8px);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-caption);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.sf-carttable__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sf-carttable .sf-cartline {
+  grid-template-columns: auto 64px minmax(0, 1fr) auto auto;
+}
+.sf-cartline__stock {
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+}
+.sf-cartline__unit {
+  font-weight: 500;
+  color: var(--color-ink);
+}
+.sf-cartline {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: var(--cartline-gap, 12px);
+  align-items: center;
+  padding: var(--cartline-pad, 12px 0);
+  border-bottom: 1px solid var(--cartline-border, var(--border));
+}
+.sf-cartline__thumb {
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--cartline-thumb-radius, var(--radius-card, 8px));
+  background: var(--cartline-thumb-bg, var(--color-image-bg));
+  overflow: hidden;
+}
+.sf-cartline__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sf-cartline__name {
+  margin: 0;
+  font-size: 15px;
+  color: var(--cartline-name, var(--color-ink));
+}
+.sf-cartline__variant {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--cartline-variant, var(--text-muted));
+}
+.sf-cartline__info .sf-qty {
+  margin-top: var(--cartline-qty-mt, 8px);
+}
+.sf-cartline__end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.sf-cartline__total {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--cartline-total, var(--color-ink));
+}
+.sf-cartline__remove {
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--cartline-remove, var(--text-muted));
+  border-radius: 6px;
+}
+.sf-cartline__remove:not([disabled]):hover {
+  color: var(--cartline-remove-hover, var(--color-error));
+}
+.sf-cartline__remove:focus-visible {
+  outline: 2px solid var(--cartline-focus, var(--color-accent));
+  outline-offset: 2px;
+}
+.sf-cartline__remove[disabled] {
+  color: var(--cartline-remove-disabled, var(--border));
+}
+.sf-cartline[data-pending="true"] .sf-cartline__total {
+  color: var(--cartline-pending, var(--text-muted));
+}
+
+/* MiniCartDrawer — the navbar cart peek (components/shell/MiniCartDrawer,
+   shell-cart.md §4). Fixed overlay + right-hand panel, flex column so the line
+   list scrolls and the footer stays pinned. Scrim mirrors the MobileDrawer value;
+   every fill is a token fallback. */
+.sf-minicart {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+.sf-minicart__overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--minicart-scrim, rgba(10, 37, 64, 0.5));
+}
+.sf-minicart__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: var(--minicart-width, 380px);
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--minicart-bg, var(--color-card));
+  border-left: 1px solid var(--minicart-border, var(--border));
+}
+.sf-minicart__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--minicart-pad, 20px);
+  border-bottom: 1px solid var(--minicart-border, var(--border));
+}
+.sf-minicart__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--minicart-title, var(--color-ink));
+}
+.sf-minicart__x {
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--minicart-close, var(--text-muted));
+  border-radius: 6px;
+}
+.sf-minicart__x:hover {
+  color: var(--minicart-close-hover, var(--color-ink));
+}
+.sf-minicart__x:focus-visible {
+  outline: 2px solid var(--minicart-focus, var(--color-accent));
+  outline-offset: 2px;
+}
+.sf-minicart__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0 var(--minicart-pad, 20px);
+}
+.sf-minicart__note {
+  padding: var(--minicart-pad, 20px) 0;
+  text-align: center;
+  color: var(--minicart-note, var(--text-muted));
+}
+.sf-minicart__lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sf-minicart__foot {
+  padding: var(--minicart-pad, 20px);
+  border-top: 1px solid var(--minicart-border, var(--border));
+}
+.sf-minicart__subtotal {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: var(--minicart-subtotal, var(--color-ink));
+}
+.sf-minicart__subtotal span {
+  font-weight: 700;
+}
+.sf-minicart__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* (shop) route container — the full-bleed page shell every commerce page sits in
+   (pages/routing.md §2, design-system §4/§8). sf-060 removed the old 1280px cap:
+   the page spans the viewport and the only horizontal gap is `--sf-page-pad`
+   (padding-only, ≤50px on desktop), so nothing needs rebuilding when a wider
+   layout or a new section arrives. Vertical rhythm is unchanged. Geometry only,
+   no paint — nothing here resolves a color token. */
+.sf-shop {
+  margin-inline: 0;
+  padding-inline: var(--sf-page-pad);
+  padding-block: 28px 64px;
+}
+
+/* Footer — the global link shell from cms-svc (components/shell/Footer,
+   shell-cart.md §5, plan §7). Geometry is fixed here; every fill, text color and
+   size resolves through a --footer-* var with a token fallback, because the
+   document is admin data and the theme is the designer's. The inner container
+   shares `--sf-page-pad` with the navbar and every (shop) page so the shell
+   aligns on one gutter. The minimal (CMS-down) face changes layout only through
+   `[data-face="minimal"]` — same block, fewer rows, no invented content. */
+.sf-footer {
+  padding: var(--footer-pad-block, 56px) var(--sf-page-pad) var(--footer-pad-block-end, 28px);
+  background: var(--footer-bg, var(--sf-color-footer-bg));
+  color: var(--footer-text, var(--sf-color-footer-text));
+  font-size: var(--footer-size, 14px);
+  line-height: 1.6;
+}
+.sf-footer__inner {
+  display: grid;
+  gap: var(--footer-gap, 32px);
+  margin-inline: auto;
+  /* sf-079: the old 1400px cap stopped the links short of the page grid on
+     wide screens. The shared --sf-page-pad is now the only horizontal edge. */
+  max-width: var(--footer-measure, none);
+}
+.sf-footer a {
+  color: var(--footer-link, var(--sf-color-footer-link));
+  text-decoration: none;
+}
+.sf-footer a:hover {
+  color: var(--footer-link-hover, var(--sf-color-footer-hover));
+  text-decoration: underline;
+}
+.sf-footer a:focus-visible {
+  outline: 2px solid var(--footer-focus, var(--sf-state-focus-outline));
+  outline-offset: 2px;
+  border-radius: var(--sf-radius-sm, 6px);
+}
+.sf-footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--footer-list-gap, 8px);
+}
+.sf-footer__brand {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.sf-footer__logo {
+  display: block;
+  height: var(--footer-logo-height, 32px);
+  width: auto;
+}
+.sf-footer__wordmark {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--footer-wordmark-size, 18px);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.sf-footer__tagline {
+  margin: 0;
+  max-width: var(--footer-tagline-measure, 34ch);
+  color: var(--footer-tagline, var(--text-muted));
+}
+/* Columns: an admin-authored count (1..6) must never look broken, so the row
+   wraps instead of stretching to a fixed count. */
+.sf-footer__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--footer-col-min, 160px), 1fr));
+  gap: var(--footer-col-gap, 24px);
+}
+.sf-footer__col-title {
+  margin: 0 0 12px;
+  font-size: var(--footer-col-title-size, 12px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--footer-col-title, rgba(255, 255, 255, 0.55));
+}
+.sf-footer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--footer-meta-gap, 24px);
+}
+.sf-footer__contact {
+  font-style: normal;
+  display: grid;
+  gap: 4px;
+}
+.sf-footer__contact-line {
+  color: var(--footer-contact, var(--color-accent-50));
+}
+/* Social is a horizontal icon row centred in the meta band. The selector is
+   `ul`-qualified so it beats the `.sf-footer ul { display: grid }` reset (equal
+   class count, later in source), which otherwise stacked the links vertically. */
+.sf-footer ul.sf-footer__social {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--footer-social-gap, 16px);
+  flex: 1 1 auto;
+}
+.sf-footer__social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--footer-social-chip, 34px);
+  height: var(--footer-social-chip, 34px);
+  border-radius: var(--footer-social-radius, 8px);
+  color: var(--footer-social-icon, rgba(255, 255, 255, 0.85));
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.sf-footer__social a:hover {
+  background: var(--footer-social-hover-bg, rgba(255, 255, 255, 0.1));
+  color: var(--footer-social-hover, #ffffff);
+  text-decoration: none;
+}
+.sf-footer__social-icon {
+  width: var(--footer-social-size, 20px);
+  height: var(--footer-social-size, 20px);
+  display: block;
+}
+/* The legal links (Privacy/Terms) now live up in the meta row beside the
+   address; push them to the right edge so they read as a separate cluster. */
+.sf-footer__meta .sf-footer__legal-nav {
+  margin-left: auto;
+}
+.sf-footer ul.sf-footer__payments {
+  /* One horizontal row, never a wrapped column — the bottom bar's right edge is
+     wide enough for the marks, and a stacked rail looked broken. `ul`-qualified
+     so it beats the `.sf-footer ul { display: grid }` reset that stacked them. */
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--footer-pay-gap, 8px);
+}
+.sf-footer__pay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--footer-pay-height, 28px);
+  padding: 0 var(--footer-pay-pad, 10px);
+  border: 1px solid var(--footer-pay-border, rgba(255, 255, 255, 0.22));
+  border-radius: var(--footer-pay-radius, 6px);
+  background: var(--footer-pay-bg, rgba(255, 255, 255, 0.08));
+  font-size: var(--footer-pay-size, 11px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--footer-pay-text, var(--footer-link, #ffffff));
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.sf-footer__pay:hover {
+  background: var(--footer-pay-hover-bg, rgba(255, 255, 255, 0.16));
+  border-color: var(--footer-pay-hover-border, rgba(255, 255, 255, 0.4));
+}
+.sf-footer__pay-img {
+  height: var(--footer-pay-img-height, 14px);
+  width: auto;
+  max-width: var(--footer-pay-img-max, 48px);
+  display: block;
+}
+.sf-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: var(--footer-legal-pad, 20px);
+  border-top: 1px solid var(--footer-legal-border, rgba(255, 255, 255, 0.18));
+}
+.sf-footer__legal-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.sf-footer__copyright {
+  margin: 0;
+  color: var(--footer-copyright, var(--text-muted));
+  font-size: var(--footer-copyright-size, 12px);
+}
+/* Minimal face: the honest outage shell — real routes plus the static payment
+   marks, laid out like the CMS face so an outage reads as deliberate. */
+.sf-footer--minimal .sf-footer__fallback ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 16px;
+}
+.sf-footer--minimal .sf-footer__brand {
+  align-content: start;
+}
+.sf-footer--minimal .sf-footer__minimal-payments ul {
+  justify-content: flex-end;
+}
+@media (min-width: 900px) {
+  .sf-footer__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: start;
+  }
+  .sf-footer__meta,
+  .sf-footer__legal {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Blog list + post + legal pages — sf-063 (plan §7). The list reuses the home
+   teaser's `.sf-blog-card` painter, so only the page framing lives here. The
+   legal page still carries a *text measure* only (a max-width on the prose
+   element, never on the page — design-system §4 / decision §10.2): a full-bleed
+   50 000-character page is unreadable, and capping the running line keeps the
+   "no page max-width" promise intact.
+
+   The blog *article* is the deliberate exception: the shopper asked for the post
+   to sit in the middle of the page rather than stretch edge to edge, so
+   `.sf-post` takes a column measure and centres itself. The `/blog` list is the
+   opposite ask — the grid runs the full width of the shell, because cards laid
+   edge-to-edge read as a shelf, not a narrow column stranded in the margin. The
+   legal `.sf-page` is untouched. All fills resolve through a doc-scoped custom
+   property with a token fallback, like every other block.
+
+   The measure lives on `.sf-post` in the doc vocabulary rather than the section
+   one, and on purpose: `.sf-blog__grid` and `.sf-blog-card` are the home teaser's
+   painters, and neither the home page nor the `/blog` list carries a px container
+   in that vocabulary (sections-style contract §3). The list stays full-bleed by
+   simply not opting into any measure. */
+.sf-post,
+.sf-page {
+  display: grid;
+  gap: var(--doc-gap, 20px);
+}
+.sf-post {
+  max-width: var(--doc-measure, 860px);
+  margin-inline: auto;
+}
+.sf-post__head,
+.sf-page__head {
+  display: grid;
+  gap: 10px;
+}
+.sf-post__title,
+.sf-page__title {
+  margin: 0;
+  max-width: var(--doc-title-measure, 24ch);
+  font-family: var(--font-display);
+  font-size: var(--doc-title-size, var(--fs-display-3));
+  line-height: 1.15;
+  color: var(--doc-title, var(--color-ink));
+}
+.sf-post__standfirst {
+  margin: 0;
+  max-width: var(--prose-measure, 72ch);
+  font-size: var(--post-standfirst-size, 18px);
+  line-height: 1.6;
+  color: var(--post-standfirst, var(--text-muted));
+}
+.sf-post__byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: var(--post-byline-size, 13px);
+  color: var(--post-byline, var(--text-muted));
+}
+.sf-post__author {
+  font-weight: 600;
+  color: var(--post-author, var(--color-ink));
+}
+.sf-post__cover,
+.sf-post__figure,
+.sf-page__figure {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+/* The cover is a banner, not a hero: it took the whole article width at its
+   natural height, which on a tall source image swallowed the page before a word
+   of prose. It now crops into a fixed-height band.
+
+   The height is a number rather than `auto` on purpose: `<img height: auto>`
+   resolves to 0 until the file decodes (these covers carry no width/height
+   attributes, and `aspect-ratio` alone does not rescue it once a `max-height`
+   cap is in play), so the article jumped as the cover loaded. A fixed box never
+   jumps, and `object-fit: cover` keeps the crop honest for tall and wide sources
+   alike. --post-cover-height is the knob for a shorter band on small screens. */
+.sf-post__cover {
+  margin-inline: auto;
+  max-width: var(--post-cover-measure, 100%);
+}
+.sf-post__cover-img {
+  width: 100%;
+  height: var(--post-cover-height, 320px);
+  object-fit: cover;
+}
+@media (max-width: 640px) {
+  /* A 320px band on a 375px screen is a square crop of a landscape photo, which
+     loses the point of the shot. Narrow screens get a shorter band. */
+  .sf-post__cover-img {
+    height: var(--post-cover-height-phone, 200px);
+  }
+}
+.sf-post__img,
+.sf-page__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--doc-img-radius, var(--radius-card));
+  background: var(--doc-img-bg, var(--color-accent-50));
+}
+.sf-post__caption,
+.sf-page__caption {
+  font-size: var(--doc-caption-size, 13px);
+  color: var(--doc-caption, var(--text-muted));
+}
+.sf-post__blocks,
+.sf-page__blocks {
+  display: grid;
+  gap: var(--doc-block-gap, 22px);
+}
+/* Sanitized rich_text lands here. Descendant selectors style the allowlist's
+   tags (p/h2-h4/ul/ol/li) so the sanitizer stays attribute-free; the measure is
+   on the prose wrapper, the running line, not the page. */
+.sf-prose {
+  max-width: var(--prose-measure, 72ch);
+  font-size: var(--prose-size, 16px);
+  line-height: var(--prose-line, 1.7);
+  color: var(--prose-text, var(--color-ink));
+}
+.sf-prose p {
+  margin: 0 0 1em;
+}
+.sf-prose :is(h2, h3, h4) {
+  margin: 1.6em 0 0.6em;
+  font-family: var(--font-display);
+  line-height: 1.25;
+  color: var(--prose-heading, var(--color-ink));
+}
+.sf-prose :is(ul, ol) {
+  margin: 0 0 1em;
+  padding-left: 1.4em;
+}
+.sf-prose ul {
+  list-style: disc;
+}
+.sf-prose ol {
+  list-style: decimal;
+}
+.sf-prose li {
+  margin-bottom: 0.4em;
+}
+.sf-prose a {
+  color: var(--prose-link, var(--color-accent));
+  text-decoration: underline;
+}
+.sf-post p,
+.sf-page p {
+  /* Plain-text blocks (post paragraph, faq answer) honour the author's line
+     breaks with no HTML sink — the only markup a `paragraph` block can carry. */
+  margin: 0;
+  max-width: var(--prose-measure, 72ch);
+  white-space: pre-line;
+  line-height: var(--prose-line, 1.7);
+  color: var(--prose-text, var(--color-ink));
+}
+.sf-post__quote {
+  margin: 0;
+  padding-left: var(--post-quote-pad, 20px);
+  border-left: 3px solid var(--post-quote-border, var(--color-accent));
+  font-family: var(--font-display);
+  font-size: var(--post-quote-size, 20px);
+  line-height: 1.5;
+  color: var(--post-quote, var(--color-ink));
+}
+.sf-post__quote footer {
+  margin-top: 8px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-style: normal;
+  color: var(--post-quote-cite, var(--text-muted));
+}
+/* FAQ disclosure: `<details>`/`<summary>`, closed by default, zero JS. The
+   marker is replaced with a real glyph so the row reads as a control. */
+.sf-faq {
+  display: grid;
+  gap: 8px;
+  max-width: var(--prose-measure, 72ch);
+}
+.sf-faq__item {
+  border: 1px solid var(--faq-border, var(--border));
+  border-radius: var(--faq-radius, 10px);
+  background: var(--faq-bg, var(--color-navbar-bg));
+  overflow: hidden;
+}
+.sf-faq__q {
+  cursor: pointer;
+  list-style: none;
+  padding: var(--faq-pad, 16px);
+  font-weight: 600;
+  color: var(--faq-q, var(--color-ink));
+}
+.sf-faq__q::-webkit-details-marker {
+  display: none;
+}
+.sf-faq__q::after {
+  content: "+";
+  float: right;
+  color: var(--faq-marker, var(--color-accent));
+}
+.sf-faq__item[open] .sf-faq__q::after {
+  content: "\2013";
+}
+.sf-faq__a {
+  margin: 0;
+  padding: 0 var(--faq-pad, 16px) var(--faq-pad, 16px);
+  color: var(--faq-a, var(--text-muted));
+}
+.sf-page__cta {
+  display: grid;
+  gap: 14px;
+}
+.sf-page__cta-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--cta-title-size, 22px);
+  color: var(--cta-title, var(--color-ink));
+}
+.sf-page__cta-row,
+.sf-post__more-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.sf-post__more-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex-direction: column;
+}
+.sf-post__more-list a {
+  color: var(--post-more, var(--color-accent));
+  text-decoration: none;
+}
+.sf-post__more-list a:hover {
+  text-decoration: underline;
+}
+.sf-bloglist {
+  margin-top: var(--bloglist-gap, 8px);
+}
+
+
+
+
+/* -- Listing controls + filter rail � sf-054 -----------------------------
+ * Layout lives in utilities/vars; state (busy, discounted) reaches paint only
+ * through data attrs. The rail is a sidebar on wide screens and a stacked
+ * panel on narrow ones, with no per-component CSS module. */
+.sf-listing-controls {
+  display: grid;
+  gap: var(--listing-controls-gap, 20px);
+  margin-block: var(--listing-controls-margin-y, 16px 24px);
+}
+@media (min-width: 1024px) {
+  .sf-listing-controls {
+    grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.sf-sort {
+  display: flex;
+  justify-content: flex-end;
+}
+.sf-filter-rail {
+  display: grid;
+  align-content: start;
+  gap: var(--facet-gap, 20px);
+  padding: var(--facet-pad, 16px);
+  border: 1px solid var(--facet-border, var(--border));
+  border-radius: var(--facet-radius, 10px);
+  background: var(--facet-bg, var(--color-navbar-bg));
+}
+/* sf-081: the rail is a capped disclosure. The owner owns `open`; CSS only
+   hides the body and caps its scroll height so the first product stays near
+   the top of a short viewport. */
+.sf-filter-rail__actions {
+  display: inline-flex;
+  gap: var(--facet-action-gap, 8px);
+  align-items: center;
+}
+.sf-filter-rail__body {
+  display: grid;
+  gap: var(--facet-gap, 20px);
+  max-height: var(--facet-max-height, 320px);
+  overflow-y: auto;
+  align-content: start;
+}
+.sf-filter-rail__body[data-open="false"] {
+  display: none;
+}
+.sf-filter-rail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--facet-head-gap, 8px);
+}
+.sf-filter-rail__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--facet-title-size, 18px);
+  color: var(--facet-title, var(--color-ink));
+}
+.sf-facet {
+  display: grid;
+  gap: var(--facet-inner-gap, 8px);
+}
+.sf-facet__label {
+  font-size: var(--facet-label-size, 14px);
+  font-weight: 600;
+  color: var(--facet-label, var(--color-ink));
+}
+.sf-facet__price {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--facet-price-gap, 8px);
+}
+.sf-facet__tags {
+  display: grid;
+  gap: var(--facet-tag-gap, 6px);
+  max-height: var(--facet-tag-max, 220px);
+  overflow-y: auto;
+}
+.sf-listing-grid {
+  display: grid;
+  gap: var(--listing-grid-gap, 16px);
+}
+.sf-listing-grid[data-status="loading"] {
+  /* Loading is announced by aria-busy and the disabled Load more control, not
+     by fading the whole grid below its text contrast floor. Keep the surface
+     opaque so the products already on screen do not flash translucent. */
+  background: var(--surface-base);
+}
+.sf-listing-grid__more {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--listing-more-pad-y, 24px);
+}
+.sf-listing-grid__error {
+  margin: 0;
+  padding: var(--listing-error-pad, 12px);
+  border: 1px solid var(--listing-error-border, var(--color-error));
+  border-radius: var(--listing-error-radius, 8px);
+  color: var(--listing-error, var(--color-error));
+}
+
+/* -- Compare tray — sf-055 (A3.7) -----------------------------------------
+ * Session-only tray; the shareable artifact is /compare?ids=. State reaches
+ * CSS through data attrs, all faces through vars. */
+/* Comparison table (sf-081): one column per product. The media cell is the
+   card's own painter, so the cover and its solid fallback are identical. */
+.sf-compare {
+  overflow-x: auto;
+}
+.sf-compare__table {
+  width: 100%;
+  min-width: var(--compare-table-min, 640px);
+  border-collapse: collapse;
+  text-align: left;
+}
+.sf-compare__col,
+.sf-compare__cell,
+.sf-compare__rowhead,
+.sf-compare__corner {
+  padding: var(--compare-cell-pad, 12px);
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.sf-compare__rowhead,
+.sf-compare__corner {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.sf-compare__col a {
+  display: grid;
+  gap: var(--compare-media-gap, 8px);
+  text-decoration: none;
+  color: var(--color-ink);
+}
+.sf-compare__media {
+  display: block;
+  width: var(--compare-media-size, 120px);
+  aspect-ratio: 4 / 5;
+}
+.sf-compare__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sf-compare__name {
+  font-weight: 600;
+}
+.sf-compare__cell {
+  font-size: var(--fs-body);
+}
+.sf-compare-tray {
+  position: fixed;
+  inset-inline-end: var(--compare-inset, 16px);
+  inset-block-end: var(--compare-inset, 16px);
+  z-index: var(--compare-z, 40);
+  display: grid;
+  gap: var(--compare-gap, 10px);
+  min-width: var(--compare-min-width, 220px);
+  padding: var(--compare-pad, 14px);
+  border: 1px solid var(--compare-border, var(--border));
+  border-radius: var(--compare-radius, 12px);
+  background: var(--compare-bg, var(--color-navbar-bg));
+  box-shadow: var(--compare-shadow, none);
+}
+.sf-compare-tray__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--compare-head-gap, 8px);
+}
+.sf-compare-tray__count {
+  font-weight: 600;
+  color: var(--compare-title, var(--color-ink));
+}
+.sf-compare-tray__clear {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--compare-clear, var(--color-accent));
+}
+.sf-compare-tray__go {
+  display: block;
+  text-align: center;
+  padding: var(--compare-go-pad, 10px);
+  border-radius: var(--radius-button);
+  background: var(--compare-go-bg, var(--color-accent));
+  color: var(--compare-go-text, var(--color-navbar-bg));
+  text-decoration: none;
+}
+.sf-compare-tray__go[data-disabled="true"] {
+  background: var(--surface-disabled);
+  color: var(--text-disabled);
+  pointer-events: none;
+}
+.sf-compare-tray__notice {
+  margin: 0;
+  color: var(--compare-notice, var(--color-ink));
+}
+
+/* -- Shop chrome fundamentals — sf-087 -----------------------------------
+ * Controlled primitives only: every face below is reached through a data-*
+ * hook, and every paint value resolves through a var with a token fallback.
+ * The numeric fallbacks mirror lib/shop/models.ts resolvers. */
+.sf-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--segmented-gap, 2px);
+  padding: var(--segmented-pad, 3px);
+  border: 1px solid var(--segmented-border, var(--border));
+  border-radius: var(--segmented-radius, var(--radius-pill));
+  background: var(--segmented-bg, var(--surface-muted));
+}
+.sf-segmented[data-size="sm"] {
+  --segmented-btn-pad: 4px 8px;
+  --segmented-font-size: var(--fs-caption);
+}
+.sf-segmented[data-size="md"] {
+  --segmented-btn-pad: 6px 12px;
+  --segmented-font-size: var(--fs-body);
+}
+.sf-segmented__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--segmented-icon-gap, 6px);
+  padding: var(--segmented-btn-pad, 6px 12px);
+  border: 0;
+  border-radius: var(--segmented-radius, var(--radius-pill));
+  background: var(--segmented-btn-bg, transparent);
+  color: var(--segmented-fg, var(--text-muted));
+  font-size: var(--segmented-font-size, var(--fs-body));
+  cursor: pointer;
+  transition: background var(--segmented-duration, 160ms) var(--segmented-easing, ease-out);
+}
+.sf-segmented__btn[data-selected="true"] {
+  background: var(--segmented-selected-bg, var(--color-accent));
+  color: var(--segmented-selected-fg, var(--color-button-text));
+  font-weight: 600;
+}
+.sf-segmented__btn:not([data-selected="true"]):not([disabled]):hover,
+.sf-segmented__btn:not([data-selected="true"]):focus-within {
+  background: var(--segmented-hover-bg, var(--surface-hover));
+  color: var(--color-ink);
+}
+.sf-segmented__btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.sf-segmented__btn[disabled] {
+  background: var(--surface-disabled);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+.sf-menu {
+  position: relative;
+  display: inline-flex;
+}
+.sf-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--menu-gap, 6px);
+  border: 0;
+  background: var(--menu-trigger-bg, transparent);
+  color: var(--menu-fg, var(--color-ink));
+  font: inherit;
+  cursor: pointer;
+}
+.sf-menu__trigger:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.sf-menu__panel {
+  position: absolute;
+  inset-block-start: calc(100% + var(--menu-offset, 8px));
+  z-index: var(--menu-z, 30);
+  min-width: var(--menu-min-width, 180px);
+  padding: var(--menu-pad, 8px);
+  border: 1px solid var(--menu-border, var(--border));
+  border-radius: var(--menu-radius, var(--radius-md, 10px));
+  background: var(--menu-bg, var(--surface-raised, var(--surface)));
+  box-shadow: var(--menu-shadow, none);
+  transform: translateY(var(--menu-travel, -8px));
+  transition: transform var(--menu-duration, 160ms) var(--menu-easing, ease-out);
+}
+.sf-menu[data-open="true"] .sf-menu__panel {
+  transform: translateY(0);
+}
+.sf-menu[data-align="end"] .sf-menu__panel {
+  inset-inline-end: 0;
+}
+.sf-menu[data-align="start"] .sf-menu__panel {
+  inset-inline-start: 0;
+}
+.sf-menu__panel[hidden] {
+  display: none;
+}
+
+.sf-filter-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--drawer-z, 60);
+}
+.sf-filter-drawer__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim, rgba(0, 0, 0, 0.5));
+}
+.sf-filter-drawer__panel {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--drawer-width, 320px), 100vw);
+  background: var(--drawer-bg, var(--surface));
+  color: var(--drawer-fg, var(--color-ink));
+  box-shadow: var(--drawer-shadow, none);
+}
+.sf-filter-drawer[data-side="right"] .sf-filter-drawer__panel {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+.sf-filter-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--drawer-head-gap, 8px);
+  padding: var(--drawer-head-pad, 16px);
+  border-bottom: 1px solid var(--border);
+}
+.sf-filter-drawer__title {
+  margin: 0;
+  font-size: var(--drawer-title-size, 18px);
+  color: var(--drawer-title, var(--color-ink));
+}
+.sf-filter-drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--drawer-body-pad, 16px);
+}
+.sf-filter-drawer__footer {
+  position: sticky;
+  inset-block-end: 0;
+  display: flex;
+  gap: var(--drawer-footer-gap, 8px);
+  padding: var(--drawer-footer-pad, 12px 16px);
+  border-top: 1px solid var(--border);
+  background: var(--drawer-footer-bg, var(--surface));
+}
+
+.sf-shop-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--toolbar-gap, 12px);
+}
+.sf-shop-toolbar__sort {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--toolbar-control-gap, 8px);
+}
+.sf-shop-toolbar__count {
+  margin: 0;
+  color: var(--toolbar-count, var(--text-muted));
+  font-size: var(--fs-caption);
+}
+.sf-shop-toolbar__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--toolbar-chip-gap, 6px);
+}
+
+/* sf-092: one listing shell, two column faces. The controls are mobile-only
+   because the desktop rail is always on screen — the same split as the
+   prototype. Paint stays in vars; display is a layout decision. */
+.sf-listing {
+  display: grid;
+  gap: var(--listing-gap, 24px);
+}
+.sf-listing__rail {
+  display: none;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .sf-listing {
+    grid-template-columns: var(--listing-rail-width, 260px) minmax(0, 1fr);
+  }
+  .sf-listing__rail {
+    display: block;
+  }
+  .sf-shop-toolbar__filter,
+  .sf-gridmode {
+    display: none;
+  }
+}
+
+/* sf-092: the PDP tab strip paints through vars; panels stay in the DOM and
+   are hidden natively so no second state vocabulary is needed. */
+.sf-pdp-tabs {
+  display: grid;
+  gap: var(--pdp-tabs-gap, 16px);
+  padding: var(--pdp-tabs-pad, 20px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface);
+}
+.sf-pdp-tabs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pdp-tabs-chip-gap, 8px);
+  padding-bottom: var(--pdp-tabs-head-pad, 12px);
+  border-bottom: 1px solid var(--border);
+}
+.sf-pdp-tabs__panel[hidden] {
+  display: none;
+}
+
+/* sf-093: money-page chrome. Paint resolves through vars; selected/motion
+   faces are data attributes so the stylesheet owns every visual decision. */
+.sf-cart__summary,
+.sf-checkout__summary {
+  display: grid;
+  align-content: start;
+  gap: var(--money-stack-gap, 16px);
+  min-width: 0;
+}
+.sf-checkout__summary-card {
+  position: sticky;
+  top: var(--money-sticky-top, 16px);
+}
+.sf-summary__stack {
+  display: grid;
+  gap: var(--money-action-gap, 8px);
+}
+.sf-summary__coupon {
+  display: grid;
+  gap: var(--money-coupon-gap, 8px);
+  border-top: 1px solid var(--border);
+  padding-top: var(--money-coupon-pad, 12px);
+}
+.sf-summary__coupon-row {
+  display: flex;
+  gap: var(--money-coupon-gap, 8px);
+}
+.sf-summary__coupon-label {
+  color: var(--text-muted);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: var(--money-label-track, 0.06em);
+  text-transform: uppercase;
+}
+.sf-summary__coupon-error,
+.sf-summary__note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-caption);
+}
+.sf-summary__coupon-error {
+  color: var(--color-error-fg, var(--color-error));
+}
+.sf-quickpromos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--promo-gap, 6px);
+  color: var(--text-muted);
+  font-size: var(--fs-caption);
+}
+.sf-payment-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--payment-gap, 8px);
+}
+.sf-payment-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--payment-pill-gap, 6px);
+  padding: var(--payment-pill-pad, 8px 12px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface);
+  color: var(--color-ink);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+}
+.sf-payment-pill[data-selected="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-50, var(--brand-wash, var(--surface)));
+  color: var(--color-accent);
+}
+.sf-payment-pill[aria-disabled="true"] {
+  cursor: default;
+  color: var(--text-muted);
+}
+.sf-payment-pill__icon {
+  width: var(--payment-icon-size, 20px);
+  height: var(--payment-icon-size, 20px);
+}
+.sf-confirmation__timeline {
+  display: grid;
+  gap: var(--timeline-section-gap, 10px);
+}
+
+/* sf-094: account tabs and the compare differences face. Both are layout plus
+   var paint; the tab's active face is already reported by Pill's data-active. */
+.sf-account-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--account-tab-gap, 8px);
+  padding-bottom: var(--account-tab-pad, 10px);
+  border-bottom: 1px solid var(--border);
+}
+.sf-compare-view {
+  display: grid;
+  gap: var(--compare-view-gap, 16px);
+}
+.sf-compare-view__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--compare-toggle-gap, 8px);
+  color: var(--color-ink);
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+.sf-compare[data-differences-only="true"] .sf-compare__rowhead {
+  color: var(--color-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-segmented__btn,
+  .sf-menu__panel {
+    transition: none;
+  }
+  .sf-menu__panel,
+  .sf-menu[data-open="true"] .sf-menu__panel {
+    transform: none;
+  }
+}
+
+/* -- Composed shell/commerce artifacts — sf-088 ----------------------------
+ * Rails, mega menu, summary and timeline are painters: the resolver decided
+ * every number, CSS only reads vars and data-* hooks. */
+.sf-rail {
+  display: grid;
+  gap: var(--rail-gap, 12px);
+}
+.sf-rail__track {
+  display: flex;
+  gap: var(--rail-cell-gap, 12px);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.sf-rail__track:active {
+  cursor: grabbing;
+}
+.sf-rail__cell {
+  flex: 0 0 var(--rail-cell-width, 240px);
+  scroll-snap-align: start;
+}
+.sf-rail__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rail-control-gap, 10px);
+}
+.sf-rail__dots {
+  display: flex;
+  gap: var(--rail-dot-gap, 6px);
+}
+.sf-rail__dot {
+  width: var(--rail-dot-size, 8px);
+  height: var(--rail-dot-size, 8px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--rail-dot-bg, var(--border-strong, var(--border)));
+  cursor: pointer;
+  transition: background var(--rail-duration, 160ms) var(--rail-easing, ease-out);
+}
+.sf-rail__dot[aria-selected="true"] {
+  background: var(--rail-dot-active-bg, var(--color-accent));
+}
+.sf-rail__dot:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.sf-rail[data-motion="off"] .sf-rail__dot,
+.sf-rail[data-motion="off"] .sf-rail__track {
+  transition: none;
+  scroll-behavior: auto;
+}
+
+/* sf-091: a CMS `carousel` section reuses the rail painter. The section adds
+   no second motion vocabulary — it only supplies the cell width through a var
+   so a merchant can retune the strip without touching this stylesheet. */
+.sf-collection__rail[data-layout="carousel"] {
+  --rail-cell-width: var(--collection-rail-cell-width, 240px);
+}
+.sf-collection__rail .sf-rail__track {
+  padding-bottom: var(--rail-track-pad, 4px);
+}
+
+/* sf-090 shared overlay language. Scrim and drawer paint resolve only through
+   --sf-* tokens; side/open/motion are data attrs, never class toggles. Focus
+   trapping and Escape stay with the owning island (controlled-only rule). */
+.sf-scrim {
+  background: var(--scrim, var(--sf-color-scrim-panel));
+}
+.sf-drawer {
+  position: fixed;
+  inset-block: 0;
+  z-index: var(--sf-drawer-z);
+  display: flex;
+  flex-direction: column;
+  width: var(--drawer-width, 380px);
+  max-width: 100vw;
+  background: var(--drawer-bg, var(--sf-color-surface));
+  color: var(--drawer-fg, var(--sf-color-ink));
+  box-shadow: var(--sf-shadow-nav);
+}
+.sf-drawer[data-side="left"] {
+  left: 0;
+  transform: translateX(calc(-100% - 8px));
+}
+.sf-drawer[data-side="right"] {
+  right: 0;
+  transform: translateX(calc(100% + 8px));
+}
+.sf-drawer[data-open="true"] {
+  transform: none;
+}
+.sf-drawer[data-motion="on"] {
+  transition: transform var(--drawer-duration, 240ms) var(--drawer-easing, cubic-bezier(0.32, 0.72, 0.32, 1));
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-drawer[data-motion="on"] {
+    transition: none;
+  }
+}
+/* Toast stack (bottom-right, prototype face). Each Toast stays a single
+   dumb card; the wrap owns geometry so N notices stack without overlapping. */
+.sf-toast-wrap {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: var(--sf-toast-z);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 340px;
+  pointer-events: none;
+}
+.sf-toast-wrap .sf-toast {
+  position: static;
+  left: auto;
+  bottom: auto;
+  max-width: 100%;
+  pointer-events: auto;
+  border-radius: var(--sf-radius-button, 8px);
+  animation: sf-toast-stack-in 200ms ease-out;
+}
+@keyframes sf-toast-stack-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-toast-wrap .sf-toast {
+    animation: none;
+  }
+}
+
+/* Navbar-anchored mega menu (sf-089): positioned against the sticky bar and
+   dropped in with the prototype's 180ms ease. The drop is motion, not data —
+   `data-open` is the only state hook and reduced-motion kills the animation. */
+.sf-megamenu--nav {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 45;
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--sf-shadow-nav);
+  animation: sf-mega-drop 180ms ease-out;
+}
+@keyframes sf-mega-drop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-6px - 2px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-megamenu--nav {
+    animation: none;
+  }
+}
+.sf-megamenu {
+  display: grid;
+  grid-template-columns: repeat(var(--mega-columns, 3), minmax(0, 1fr));
+  gap: var(--mega-gap, 24px);
+  padding: var(--mega-pad, 24px);
+  border-top: 1px solid var(--border);
+  background: var(--mega-bg, var(--surface-raised, var(--surface)));
+  color: var(--mega-fg, var(--color-ink));
+}
+.sf-megamenu__group[data-columns="1"] { --mega-columns: 1; }
+.sf-megamenu__group[data-columns="2"] { --mega-columns: 2; }
+.sf-megamenu__group[data-columns="3"] { --mega-columns: 3; }
+.sf-megamenu__group[data-columns="4"] { --mega-columns: 4; }
+.sf-megamenu__title {
+  margin: 0 0 var(--mega-title-gap, 8px);
+  font-size: var(--mega-title-size, var(--fs-caption, 12px));
+  color: var(--mega-title, var(--text-muted));
+  text-transform: uppercase;
+  letter-spacing: var(--mega-tracking, 0.08em);
+}
+.sf-megamenu__items {
+  display: grid;
+  gap: var(--mega-item-gap, 6px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sf-megamenu__item a {
+  display: grid;
+  gap: var(--mega-desc-gap, 2px);
+  color: var(--mega-link, var(--color-ink));
+  text-decoration: none;
+}
+.sf-megamenu__item a:hover,
+.sf-megamenu__item a:focus-within {
+  color: var(--mega-link-hover, var(--color-accent));
+}
+.sf-megamenu__item a[aria-current="page"] {
+  font-weight: 600;
+}
+.sf-megamenu__desc {
+  color: var(--mega-desc, var(--text-muted));
+  font-size: var(--fs-caption);
+}
+.sf-megamenu__promo {
+  display: grid;
+  gap: var(--mega-desc-gap, 4px);
+  margin-top: var(--mega-promo-gap, 12px);
+  padding: var(--mega-promo-pad, 12px);
+  border-radius: var(--mega-promo-radius, var(--radius-md, 10px));
+  background: var(--mega-promo-bg, var(--surface-hover));
+  color: var(--mega-promo-fg, var(--color-ink));
+  text-decoration: none;
+}
+
+.sf-summary {
+  display: grid;
+  gap: var(--summary-gap, 16px);
+  padding: var(--summary-pad, 20px);
+  border: 1px solid var(--summary-border, var(--border));
+  border-radius: var(--summary-radius, var(--radius-md, 10px));
+  background: var(--summary-bg, var(--surface-raised, var(--surface)));
+}
+.sf-summary__ship {
+  display: grid;
+  gap: var(--summary-ship-gap, 8px);
+  color: var(--summary-ship-fg, var(--text-muted));
+  font-size: var(--fs-caption);
+}
+.sf-summary__bar {
+  width: 100%;
+  height: var(--summary-bar-height, 6px);
+  border-radius: var(--radius-pill);
+  background: var(--summary-bar-bg, var(--surface-muted));
+}
+.sf-summary[data-free-ship="true"] .sf-summary__bar {
+  background: var(--summary-bar-done, var(--color-accent));
+}
+.sf-summary__bar::before {
+  content: "";
+  display: block;
+  width: var(--summary-progress, 0%);
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--summary-bar-fill, var(--color-accent));
+}
+.sf-summary__lines {
+  display: grid;
+  gap: var(--summary-line-gap, 8px);
+  margin: 0;
+}
+.sf-summary__lines > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--summary-line-gap, 8px);
+}
+.sf-summary__lines dt {
+  color: var(--summary-muted, var(--text-muted));
+}
+.sf-summary__lines dd {
+  margin: 0;
+  color: var(--color-ink);
+}
+.sf-summary__lines button {
+  border: 0;
+  background: none;
+  color: var(--summary-remove, var(--color-error));
+  cursor: pointer;
+}
+.sf-summary__total {
+  border-top: 1px solid var(--border);
+  padding-top: var(--summary-total-pad, 10px);
+  font-weight: 600;
+}
+
+.sf-timeline {
+  display: grid;
+  gap: var(--timeline-gap, 10px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sf-timeline__step {
+  display: flex;
+  align-items: center;
+  gap: var(--timeline-step-gap, 10px);
+  color: var(--timeline-muted, var(--text-muted));
+}
+.sf-timeline__dot {
+  width: var(--timeline-dot, 12px);
+  height: var(--timeline-dot, 12px);
+  border: 2px solid var(--timeline-dot-border, var(--border-strong, var(--border)));
+  border-radius: var(--radius-pill);
+  background: var(--timeline-dot-bg, var(--surface));
+}
+.sf-timeline__step[data-state="done"] .sf-timeline__dot {
+  background: var(--timeline-done, var(--color-success));
+  border-color: var(--timeline-done, var(--color-success));
+}
+.sf-timeline__step[data-state="active"] {
+  color: var(--timeline-active, var(--color-ink));
+  font-weight: 600;
+}
+.sf-timeline__step[data-state="active"] .sf-timeline__dot {
+  border-color: var(--color-accent);
+  background: var(--surface-raised, var(--surface));
+}
+.sf-timeline__current {
+  color: var(--timeline-current, var(--color-accent));
+  font-size: var(--fs-caption);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-rail__dot,
+  .sf-rail__track {
+    transition: none;
+  }
+}
