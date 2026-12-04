@@ -17,7 +17,7 @@
 
 .PARAMETER Only
     Restrict the run to one or more repo names from the table below
-    (e.g. -Only cms-svc, storefront).
+    (for example: -Only cms-svc, storefront).
 
 .PARAMETER NoPush
     Work the subtrees but do not push.
@@ -41,53 +41,75 @@ param(
     [switch] $List
 )
 
-Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+
+# Run from the repo root, never from wherever the caller happened to be: every
+# git call below is relative to the current directory, and a wrong one would add
+# remotes and pull subtrees into whichever repo the shell was sitting in.
+Set-Location -LiteralPath (Join-Path $PSScriptRoot '..')
+
+# And prove it is the mirror before touching anything: `origin` must be the
+# monorepo, not one of the sixteen sources (whose remotes have the same names
+# this script wants to add).
+$originUrl = (& git remote get-url origin) -join ''
+if ($originUrl -notlike '*DharmilG/E-Commerce*') {
+    throw "Refusing to run: origin is '$originUrl', not the monorepo mirror. Run this from the E-Commerce monorepo checkout."
+}
 
 # name, remote url, branch, prefix. Order mirrors the parent tree.
 $sources = @(
-    @{ name = 'admin-app';       remote = 'https://github.com/E-Commerce-BDA/admin-app.git';       branch = 'main';    prefix = 'admin-app' }
-    @{ name = 'analytics-svc';   remote = 'https://github.com/E-Commerce-BDA/analytics-svc.git';   branch = 'master';  prefix = 'analytics-svc' }
-    @{ name = 'auth-svc';        remote = 'https://github.com/E-Commerce-BDA/auth-svc.git';        branch = 'master';  prefix = 'auth-svc' }
-    @{ name = 'cart-svc';        remote = 'https://github.com/E-Commerce-BDA/cart-svc.git';        branch = 'master';  prefix = 'cart-svc' }
-    @{ name = 'catalog-svc';     remote = 'https://github.com/E-Commerce-BDA/catalog-svc.git';     branch = 'master';  prefix = 'catalog-svc' }
-    @{ name = 'cms-svc';         remote = 'https://github.com/E-Commerce-BDA/cms-svc.git';         branch = 'master';  prefix = 'cms-svc' }
-    @{ name = 'ecom-contracts';  remote = 'https://github.com/E-Commerce-BDA/ecom-contracts.git';  branch = 'main';    prefix = 'ecom-contracts' }
-    @{ name = 'ecom-infra';      remote = 'https://github.com/E-Commerce-BDA/ecom-infra.git';      branch = 'master';  prefix = 'ecom-infra' }
-    @{ name = 'ecom-messaging';  remote = 'https://github.com/E-Commerce-BDA/ecom-messaging.git';  branch = 'master';  prefix = 'ecom-messaging' }
-    @{ name = 'import-svc';      remote = 'https://github.com/E-Commerce-BDA/import-svc.git';      branch = 'master';  prefix = 'import-svc' }
-    @{ name = 'notify-svc';      remote = 'https://github.com/E-Commerce-BDA/notify-svc.git';      branch = 'master';  prefix = 'notify-svc' }
-    @{ name = 'order-svc';       remote = 'https://github.com/E-Commerce-BDA/order-svc.git';       branch = 'main';    prefix = 'order-svc' }
-    @{ name = 'search-svc';      remote = 'https://github.com/E-Commerce-BDA/search-svc.git';      branch = 'master';  prefix = 'search-svc' }
-    @{ name = 'storefront';      remote = 'https://github.com/E-Commerce-BDA/storefront-frontend.git'; branch = 'staging'; prefix = 'frontend/storefront' }
-    @{ name = 'state-for-agents'; remote = 'https://github.com/E-Commerce-BDA/state-for-agents.git'; branch = 'master'; prefix = 'state-for-agents' }
-    @{ name = 'Documentation';   remote = 'https://github.com/E-Commerce-BDA/Documentation.git';   branch = 'master';  prefix = 'Documentation' }
+    [pscustomobject]@{ name = 'admin-app';        remote = 'https://github.com/E-Commerce-BDA/admin-app.git';        branch = 'main';    prefix = 'admin-app' }
+    [pscustomobject]@{ name = 'analytics-svc';    remote = 'https://github.com/E-Commerce-BDA/analytics-svc.git';    branch = 'master';  prefix = 'analytics-svc' }
+    [pscustomobject]@{ name = 'auth-svc';         remote = 'https://github.com/E-Commerce-BDA/auth-svc.git';         branch = 'master';  prefix = 'auth-svc' }
+    [pscustomobject]@{ name = 'cart-svc';         remote = 'https://github.com/E-Commerce-BDA/cart-svc.git';         branch = 'master';  prefix = 'cart-svc' }
+    [pscustomobject]@{ name = 'catalog-svc';      remote = 'https://github.com/E-Commerce-BDA/catalog-svc.git';      branch = 'master';  prefix = 'catalog-svc' }
+    [pscustomobject]@{ name = 'cms-svc';          remote = 'https://github.com/E-Commerce-BDA/cms-svc.git';          branch = 'master';  prefix = 'cms-svc' }
+    [pscustomobject]@{ name = 'ecom-contracts';   remote = 'https://github.com/E-Commerce-BDA/ecom-contracts.git';   branch = 'main';    prefix = 'ecom-contracts' }
+    [pscustomobject]@{ name = 'ecom-infra';       remote = 'https://github.com/E-Commerce-BDA/ecom-infra.git';       branch = 'master';  prefix = 'ecom-infra' }
+    [pscustomobject]@{ name = 'ecom-messaging';   remote = 'https://github.com/E-Commerce-BDA/ecom-messaging.git';   branch = 'master';  prefix = 'ecom-messaging' }
+    [pscustomobject]@{ name = 'import-svc';       remote = 'https://github.com/E-Commerce-BDA/import-svc.git';       branch = 'master';  prefix = 'import-svc' }
+    [pscustomobject]@{ name = 'notify-svc';       remote = 'https://github.com/E-Commerce-BDA/notify-svc.git';       branch = 'master';  prefix = 'notify-svc' }
+    [pscustomobject]@{ name = 'order-svc';        remote = 'https://github.com/E-Commerce-BDA/order-svc.git';        branch = 'main';    prefix = 'order-svc' }
+    [pscustomobject]@{ name = 'search-svc';       remote = 'https://github.com/E-Commerce-BDA/search-svc.git';       branch = 'master';  prefix = 'search-svc' }
+    [pscustomobject]@{ name = 'storefront';       remote = 'https://github.com/E-Commerce-BDA/storefront-frontend.git'; branch = 'staging'; prefix = 'frontend/storefront' }
+    [pscustomobject]@{ name = 'state-for-agents'; remote = 'https://github.com/E-Commerce-BDA/state-for-agents.git'; branch = 'master';  prefix = 'state-for-agents' }
+    [pscustomobject]@{ name = 'Documentation';    remote = 'https://github.com/E-Commerce-BDA/Documentation.git';    branch = 'master';  prefix = 'Documentation' }
 )
 
+function Get-Git {
+    param([Parameter(Mandatory = $true)][string[]]$GitArgs)
+    $output = & git @GitArgs
+    if ($LASTEXITCODE -ne 0) {
+        throw "git $($GitArgs -join ' ') exited $LASTEXITCODE"
+    }
+    return $output
+}
+
+function Test-CleanTree {
+    $dirty = & git status --porcelain
+    return [string]::IsNullOrWhiteSpace(($dirty -join ''))
+}
+
 if ($List) {
-    $sources | Sort-Object { $_.prefix } | Format-Table name, branch, prefix -AutoSize
+    $sources | Sort-Object prefix | Select-Object name, branch, prefix | Format-Table -AutoSize
     return
 }
 
-function Invoke-Git {
-    param([Parameter(Mandatory = $true)][string[]] $Args)
-    Write-Verbose "git $($Args -join ' ')"
-    & git @Args
-    if ($LASTEXITCODE -ne 0) { throw "git $($Args -join ' ') exited $LASTEXITCODE" }
-}
-
-$branch = (Invoke-Git @('rev-parse', '--abbrev-ref', 'HEAD')).Trim()
+$branch = (Get-Git @('rev-parse', '--abbrev-ref', 'HEAD')).Trim()
 if ($branch -ne 'staging') {
     throw "This script only runs on 'staging' (currently on '$branch'). Switch first: git checkout staging. 'main' is production and is only updated by a human merging a pull request."
 }
 
-if ((Invoke-Git @('status', '--porcelain')).Trim() -ne '') {
+if (-not (Test-CleanTree)) {
     throw 'Working tree is dirty. Commit or stash first, so a subtree merge can never swallow local edits.'
 }
 
 if ($Only) {
-    $unknown = $Only | Where-Object { $_ -notin $sources.name }
-    if ($unknown) { throw "Unknown repo(s): $($unknown -join ', '). Run with -List to see the table." }
+    $known = $sources | ForEach-Object { $_.name }
+    $unknown = $Only | Where-Object { $known -notcontains $_ }
+    if ($unknown) {
+        throw "Unknown repo(s): $($unknown -join ', '). Run with -List to see the table."
+    }
     $selected = $sources | Where-Object { $_.name -in $Only }
 } else {
     $selected = $sources
@@ -95,21 +117,23 @@ if ($Only) {
 
 Write-Host "monorepo-sync: $($selected.Count) source repo(s) on '$branch'"
 
-Invoke-Git @('fetch', '--all', '--prune')
+Get-Git @('fetch', '--all', '--prune') | Out-Null
 
 $moved = 0
 foreach ($source in $selected) {
-    $remote = $source.name
-    if ((Invoke-Git @('remote')).Trim() -split "`r?`n" -notcontains $remote) {
-        Invoke-Git @('remote', 'add', $remote, $source.remote)
-        Write-Host "  added remote $remote"
+    $existing = & git remote
+    if ($existing -notcontains $source.name) {
+        Get-Git @('remote', 'add', $source.name, $source.remote) | Out-Null
+        Write-Host "  added remote $($source.name)"
     }
 
-    $ref = "$remote/$($source.branch)"
-    $oldRef = Invoke-Git @('rev-parse', '--verify', '--quiet', $ref)
-    $old = if ($oldRef) { $oldRef.Trim().Substring(0, 7) } else { '(new)' }
-    Invoke-Git @('fetch', $remote, $source.branch)
-    $new = (Invoke-Git @('rev-parse', $ref)).Trim().Substring(0, 7)
+    $ref = "$($source.name)/$($source.branch)"
+    $oldRef = & git rev-parse --verify --quiet $ref
+    $old = if ($oldRef) { "$oldRef".Trim().Substring(0, 7) } else { '(new)' }
+
+    Get-Git @('fetch', $source.name, $source.branch) | Out-Null
+    $newRef = (Get-Git @('rev-parse', $ref)).Trim()
+    $new = $newRef.Substring(0, 7)
 
     if ($old -eq $new) {
         Write-Host "  = $($source.name) unchanged ($new)"
@@ -118,7 +142,7 @@ foreach ($source in $selected) {
 
     $message = "sync $($source.name): $old..$new"
     if ($PSCmdlet.ShouldProcess("$($source.prefix) from $ref", "subtree pull ($message)")) {
-        Invoke-Git @('subtree', 'pull', '--prefix', $source.prefix, $remote, $source.branch, '-m', $message)
+        Get-Git @('subtree', 'pull', '--prefix', $source.prefix, $source.name, $source.branch, '-m', $message) | Out-Null
         $moved++
         Write-Host "  + $($source.name) $old..$new"
     }
@@ -130,9 +154,9 @@ if ($moved -eq 0) {
 }
 
 if ($NoPush) {
-    Write-Host "monorepo-sync: $moved subtree(s) moved; -NoPush set, so 'staging' was not pushed."
+    Write-Host "monorepo-sync: $moved subtree(s) moved; -NoPush is set, so 'staging' was not pushed."
     return
 }
 
-Invoke-Git @('push', 'origin', 'staging')
+Get-Git @('push', 'origin', 'staging') | Out-Null
 Write-Host "monorepo-sync: pushed $moved update(s) to staging. Open a pull request when you want them in main."
