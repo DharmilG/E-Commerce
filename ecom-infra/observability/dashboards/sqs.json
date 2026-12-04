@@ -1,0 +1,26 @@
+{
+  "dashboard": "SQS task queues",
+  "transport": "sqs",
+  "panels": [
+    {
+      "title": "Oldest message age",
+      "metric": "ecom_sqs_oldest_message_age_seconds",
+      "dimensions": ["queue"],
+      "unit": "seconds",
+      "note": "ApproximateAgeOfOldestMessage; >300s for 5 min fires sqs-oldest-message-age."
+    },
+    {
+      "title": "Visible messages",
+      "metric": "ecom_sqs_visible_messages",
+      "dimensions": ["queue"],
+      "unit": "messages"
+    },
+    {
+      "title": "DLQ depth",
+      "metric": "ecom_sqs_dlq_depth",
+      "dimensions": ["queue"],
+      "unit": "messages",
+      "note": "Each queue's -dlq twin. Any non-zero value is backlog."
+    }
+  ]
+}

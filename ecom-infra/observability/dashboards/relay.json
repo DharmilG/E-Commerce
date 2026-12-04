@@ -1,0 +1,20 @@
+{
+  "dashboard": "Relay, lag and queue age",
+  "transport": "relay",
+  "note": "One board for the question 'where is the pipeline stuck?' — relay health per producer on the left, consumer lag and task queue age on the right.",
+  "panels": [
+    { "title": "Failed outbox rows by producer", "metric": "ecom_outbox_failed_rows", "dimensions": ["store"], "unit": "rows" },
+    { "title": "Relay lease remaining by producer", "metric": "ecom_outbox_relay_lease_seconds", "dimensions": ["store"], "unit": "seconds" },
+    { "title": "Relay lock held by producer", "metric": "ecom_outbox_relay_lock_held", "dimensions": ["store"], "unit": "boolean" },
+
+    { "title": "notify-svc lag", "metric": "ecom_kafka_consumer_lag", "filter": { "group": "notify-svc" }, "unit": "messages" },
+    { "title": "analytics-svc lag", "metric": "ecom_kafka_consumer_lag", "filter": { "group": "analytics-svc" }, "unit": "messages" },
+    { "title": "cart-svc lag", "metric": "ecom_kafka_consumer_lag", "filter": { "group": "cart-svc" }, "unit": "messages" },
+    { "title": "catalog-svc lag", "metric": "ecom_kafka_consumer_lag", "filter": { "group": "catalog-svc" }, "unit": "messages" },
+    { "title": "search-svc lag", "metric": "ecom_kafka_consumer_lag", "filter": { "group": "search-svc" }, "unit": "messages" },
+
+    { "title": "notify-send-email age", "metric": "ecom_sqs_oldest_message_age_seconds", "filter": { "queue": "notify-send-email" }, "unit": "seconds" },
+    { "title": "import-process-row age", "metric": "ecom_sqs_oldest_message_age_seconds", "filter": { "queue": "import-process-row" }, "unit": "seconds" },
+    { "title": "media-resize-image age", "metric": "ecom_sqs_oldest_message_age_seconds", "filter": { "queue": "media-resize-image" }, "unit": "seconds" }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "dashboard": "Kafka transport",
+  "transport": "kafka",
+  "panels": [
+    {
+      "title": "Consumer lag by group and topic",
+      "metric": "ecom_kafka_consumer_lag",
+      "dimensions": ["group", "topic", "partition"],
+      "unit": "messages",
+      "note": "A gap from zero that persists for 10 min fires kafka-consumer-lag-growing."
+    },
+    {
+      "title": "Never-committed partitions",
+      "metric": "ecom_kafka_uncommitted",
+      "dimensions": ["group", "topic", "partition"],
+      "unit": "boolean",
+      "note": "-1 offsets are reported here, not as zero lag."
+    },
+    {
+      "title": "DLQ depth by topic",
+      "metric": "ecom_kafka_dlq_depth",
+      "dimensions": ["topic"],
+      "unit": "messages",
+      "note": "End offsets of each .dlq twin; any non-zero value is backlog."
+    }
+  ]
+}

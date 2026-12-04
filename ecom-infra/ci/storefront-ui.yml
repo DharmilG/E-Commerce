@@ -1,0 +1,18 @@
+# CI caller for storefront-ui (inf-004). Copy to .github/workflows/ci.yml.
+# `pnpm lint` is dead here (Next 16 removed `next lint`), so the type check
+# joins the blocking test step instead of the lint step.
+name: CI storefront-ui
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  gate:
+    uses: ./.github/workflows/reusable-build.yml
+    with:
+      image-name: storefront-ui
+      lint-command: node -e ""
+      test-command: pnpm test && pnpm exec tsc --noEmit
+      build-command: pnpm exec next build --webpack

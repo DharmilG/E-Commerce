@@ -1,0 +1,47 @@
+{
+  "name": "ecom-infra",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local harness, Kafka/SQS provisioning and Terraform for the e-commerce platform",
+  "license": "UNLICENSED",
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "up": "docker compose up -d",
+    "down": "docker compose down",
+    "verify": "node scripts/verify-stack.mjs",
+    "topics:provision": "node scripts/provision-topics.mjs",
+    "topics:smoke": "node scripts/smoke-topics.mjs",
+    "search:reindex": "node scripts/search/reindex.mjs",
+    "seed:demo": "node scripts/demo-seed/seed-demo.mjs",
+    "pdp:backfill": "node scripts/backfill-pdp-sections.mjs",
+    "smoke": "node scripts/smoke-deploy.mjs",
+    "check:deploy-config": "node scripts/check-deploy-config.mjs",
+    "check:observability": "node scripts/check-observability.mjs",
+    "check:terraform-config": "node scripts/check-terraform-config.mjs",
+    "retention:sweep": "node scripts/retention/sweep.mjs",
+    "observe": "node scripts/observability/collect.mjs",
+    "observe:relay": "node scripts/observability/relay.mjs",
+    "test:k6": "k6 run tests/k6/cart-mutation.js && k6 run tests/k6/pdp-400-variants.js && k6 run tests/k6/suggest-burst.js && k6 run tests/k6/checkout-ratelimit.js",
+    "test:e2e": "npx playwright test --config tests/playwright/playwright.config.js",
+    "test:a11y-seo": "playwright test tests/playwright/a11y-seo.spec.js --config tests/playwright/playwright.config.js",
+    "test:visual-parity": "node scripts/visual-parity.mjs",
+    "e2e:flow": "node scripts/e2e/flow.mjs",
+    "e2e:faults": "node scripts/e2e/regression.mjs",
+    "dlq:replay:dry": "node scripts/dlq/replay.mjs --dry-run",
+    "dlq:replay": "node scripts/dlq/replay.mjs",
+    "check:test-suites": "node scripts/check-test-suites.mjs",
+    "test:local": "node --test scripts/*.test.mjs scripts/observability/*.test.mjs scripts/e2e/*.test.mjs scripts/dlq/*.test.mjs"
+  },
+  "dependencies": {
+    "@ecom/contracts": "https://github.com/E-Commerce-BDA/ecom-contracts/releases/download/v2.2.0/ecom-contracts-2.2.0.tgz"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.0",
+    "pixelmatch": "5.3.0",
+    "pngjs": "6.0.0"
+  }
+}

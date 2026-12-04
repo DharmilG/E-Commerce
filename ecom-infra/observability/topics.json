@@ -1,0 +1,21 @@
+{
+  "_comment": "Local mirror of @ecom/contracts EVENT_TOPICS for the collector. The registry is the source of truth; update this file in the same commit as a registry change. Auto-create is off, so every DLQ twin must be listed here.",
+  "topics": [
+    { "name": "user.registered", "retention": "7d", "consumers": ["notify-svc", "analytics-svc"] },
+    { "name": "cart.updated", "retention": "7d", "consumers": ["analytics-svc"] },
+    { "name": "cart.abandoned", "retention": "7d", "consumers": ["notify-svc"] },
+    { "name": "order.created", "retention": "30d", "consumers": ["cart-svc", "catalog-svc", "notify-svc", "analytics-svc"] },
+    { "name": "order.status.updated", "retention": "30d", "consumers": ["catalog-svc", "notify-svc"] },
+    { "name": "product.imported", "retention": "7d", "consumers": ["catalog-svc", "search-svc"] },
+    { "name": "product.updated", "retention": "7d", "consumers": ["search-svc"] },
+    { "name": "category.updated", "retention": "7d", "consumers": ["search-svc"] },
+    { "name": "cms.updated", "retention": "7d", "consumers": [] },
+    { "name": "blog.updated", "retention": "7d", "consumers": ["search-svc"] },
+    { "name": "page.viewed", "retention": "3d", "consumers": ["analytics-svc"] }
+  ],
+  "taskQueues": [
+    "notify-send-email",
+    "import-process-row",
+    "media-resize-image"
+  ]
+}

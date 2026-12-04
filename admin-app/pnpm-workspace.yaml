@@ -1,0 +1,4 @@
+# Local workspace boundary: stop pnpm walking up to E:\E-Commerce\pnpm-workspace.yaml.
+# The admin app is a standalone repo with its own store; Turbopack must resolve
+# Next from inside this directory.
+packages: []
