@@ -1,0 +1,14 @@
+# inf-008 — one scheduled sweep per store, staggered so no two touch the same
+# Postgres instance or Mongo at once. Install this crontab in the scheduler
+# container (busybox crond) with `crontab /etc/retention/crontab`. The sweep is
+# idempotent, so a missed or repeated run is harmless.
+#
+# min hour dom mon dow  command
+17  3   *   *   *   node /app/scripts/retention/sweep.mjs --store auth
+27  3   *   *   *   node /app/scripts/retention/sweep.mjs --store cart
+37  3   *   *   *   node /app/scripts/retention/sweep.mjs --store catalog
+47  3   *   *   *   node /app/scripts/retention/sweep.mjs --store order
+57  3   *   *   *   node /app/scripts/retention/sweep.mjs --store import
+7   4   *   *   *   node /app/scripts/retention/sweep.mjs --store search
+17  4   *   *   *   node /app/scripts/retention/sweep.mjs --store notify
+27  4   *   *   *   node /app/scripts/retention/sweep.mjs --store cms

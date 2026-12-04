@@ -1,0 +1,45 @@
+{
+  "_comment": "inf-005 thresholds copied from Documentation/10.Observability.md §4. Each rule names a series emitted by scripts/observability/collect.mjs and a runbook section.",
+  "rules": [
+    {
+      "id": "kafka-consumer-lag-growing",
+      "metric": "ecom_kafka_consumer_lag",
+      "condition": "increasing for 600s",
+      "severity": "BACKLOG",
+      "summary": "A consumer group is falling behind on at least one partition.",
+      "runbook": "RUNBOOK.md#consumer-lag"
+    },
+    {
+      "id": "kafka-dlq-depth",
+      "metric": "ecom_kafka_dlq_depth",
+      "condition": "> 0 for 300s",
+      "severity": "BACKLOG",
+      "summary": "A Kafka .dlq twin has messages; events did not reach their side effect.",
+      "runbook": "RUNBOOK.md#dlq-replay"
+    },
+    {
+      "id": "outbox-oldest-pending-age",
+      "metric": "ecom_outbox_oldest_pending_age_seconds",
+      "condition": "> 300 for 300s",
+      "severity": "BACKLOG",
+      "summary": "A producer's relay has not published its oldest pending row.",
+      "runbook": "RUNBOOK.md#stuck-outbox"
+    },
+    {
+      "id": "sqs-oldest-message-age",
+      "metric": "ecom_sqs_oldest_message_age_seconds",
+      "condition": "> 300 for 300s",
+      "severity": "BACKLOG",
+      "summary": "A task queue's oldest message is older than the SLO.",
+      "runbook": "RUNBOOK.md#consumer-lag"
+    },
+    {
+      "id": "sqs-dlq-depth",
+      "metric": "ecom_sqs_dlq_depth",
+      "condition": "> 0 for 300s",
+      "severity": "BACKLOG",
+      "summary": "A task queue redrive landed messages in its DLQ.",
+      "runbook": "RUNBOOK.md#dlq-replay"
+    }
+  ]
+}

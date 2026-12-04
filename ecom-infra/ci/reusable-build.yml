@@ -1,0 +1,96 @@
+# Shared build gate for every code repo (inf-004).
+#
+# Template owned here. A repo owner copies this file to
+# `.github/workflows/reusable-build.yml` in their own repo, then copies their
+# `ci/<repo>.yml` caller to `.github/workflows/ci.yml`. This repo does not
+# install hooks in other repos and holds no CI credentials.
+#
+# The order is the point: lint -> test -> build -> push. There is no
+# `continue-on-error` on the test step and the push step is downstream of it,
+# so a red test cannot produce an image.
+
+name: Reusable build gate
+
+on:
+  workflow_call:
+    inputs:
+      image-name:
+        description: Repository image name under the registry.
+        type: string
+        required: true
+      registry:
+        description: Container registry root.
+        type: string
+        default: ghcr.io/e-commerce-bda
+      node-version:
+        type: string
+        default: '22'
+      pnpm-version:
+        type: string
+        default: '11.25.0'
+      lint-command:
+        description: Lint command. Set to `node -e ''` for repos with no linter.
+        type: string
+        default: pnpm lint
+      test-command:
+        description: Test command that gates the push.
+        type: string
+        required: true
+      build-command:
+        description: Command that produces the runnable artifact.
+        type: string
+        required: true
+    secrets:
+      REGISTRY_TOKEN:
+        description: Optional push token; omit for build-only repos.
+        required: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ inputs.pnpm-version }}
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: ${{ inputs.lint-command }}
+
+      # The gate. A failure here stops every later step, including the push.
+      - name: Test (blocks image push)
+        run: ${{ inputs.test-command }}
+
+      - name: Build
+        run: ${{ inputs.build-command }}
+
+      - name: Log in to registry
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && secrets.REGISTRY_TOKEN != '' }}
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ inputs.registry }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.REGISTRY_TOKEN }}
+
+      - name: Build and push immutable image
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ secrets.REGISTRY_TOKEN != '' }}
+          tags: ${{ inputs.registry }}/${{ inputs.image-name }}:0.1.0-${{ github.sha }}

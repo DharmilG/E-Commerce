@@ -1,0 +1,43 @@
+{
+  "_comment": "inf-009 alert rules. Relay rules are evaluated by scripts/observability/relay.mjs against the in-process state model; the lag and queue rules reuse the series from collect.mjs so the same cross-transport dashboard drives one alerting path.",
+  "rules": [
+    {
+      "id": "outbox-failed-rows",
+      "metric": "ecom_outbox_failed_rows",
+      "field": "failedRows",
+      "greaterThan": 0,
+      "forSeconds": 300,
+      "severity": "BACKLOG",
+      "summary": "A forced or repeated failed publish parked an outbox row; that event has no side effect until replayed.",
+      "runbook": "RUNBOOK.md#relay-lock-and-failed-rows"
+    },
+    {
+      "id": "outbox-relay-lock-held",
+      "metric": "ecom_outbox_relay_lock_held",
+      "field": "lockHeld",
+      "greaterThan": 0,
+      "forSeconds": 300,
+      "severity": "BACKLOG",
+      "summary": "A relay lease has been held longer than one batch should take; the relay may have crashed mid-claim.",
+      "runbook": "RUNBOOK.md#relay-lock-and-failed-rows"
+    },
+    {
+      "id": "relay-dashboard-kafka-lag",
+      "metric": "ecom_kafka_consumer_lag",
+      "dimension": "group",
+      "condition": "increasing for 600s",
+      "severity": "BACKLOG",
+      "summary": "A consumer on the relay dashboard is behind; see the lag runbook.",
+      "runbook": "RUNBOOK.md#consumer-lag"
+    },
+    {
+      "id": "relay-dashboard-sqs-age",
+      "metric": "ecom_sqs_oldest_message_age_seconds",
+      "dimension": "queue",
+      "condition": "> 300 for 300s",
+      "severity": "BACKLOG",
+      "summary": "A task queue on the relay dashboard is older than the SLO.",
+      "runbook": "RUNBOOK.md#consumer-lag"
+    }
+  ]
+}

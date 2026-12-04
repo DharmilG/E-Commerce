@@ -1,0 +1,12 @@
+{
+  "dashboard": "Outbox by producer",
+  "transport": "outbox",
+  "panels": [
+    { "title": "auth.outbox oldest pending", "metric": "ecom_outbox_oldest_pending_age_seconds", "store": "auth", "unit": "seconds" },
+    { "title": "cart.outbox oldest pending", "metric": "ecom_outbox_oldest_pending_age_seconds", "store": "cart", "unit": "seconds" },
+    { "title": "catalog.outbox oldest pending", "metric": "ecom_outbox_oldest_pending_age_seconds", "store": "catalog", "unit": "seconds" },
+    { "title": "order.outbox oldest pending", "metric": "ecom_outbox_oldest_pending_age_seconds", "store": "order", "unit": "seconds" },
+    { "title": "import.outbox oldest pending", "metric": "ecom_outbox_oldest_pending_age_seconds", "store": "import", "unit": "seconds" },
+    { "title": "cms_outbox oldest pending", "metric": "ecom_outbox_oldest_pending_age_seconds", "store": "cms", "unit": "seconds" }
+  ]
+}

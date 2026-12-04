@@ -1,0 +1,16 @@
+# CI caller for catalog-svc (inf-004). Copy to .github/workflows/ci.yml.
+name: CI catalog-svc
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  gate:
+    uses: ./.github/workflows/reusable-build.yml
+    with:
+      image-name: catalog-svc
+      lint-command: pnpm lint
+      test-command: pnpm test
+      build-command: pnpm build

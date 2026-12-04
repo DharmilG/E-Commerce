@@ -1,0 +1,114 @@
+name: Integration (tst-001)
+
+# One command, one integration job: the real compose stack plus real service
+# processes, with --require-live so a skipped dependency cannot pass CI.
+# Developer runs keep the friendly skip behaviour; only this job is strict.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+  PNPM_VERSION: 11.25.0
+
+jobs:
+  integration:
+    name: checkout -> events -> assertions
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout ecom-infra
+        uses: actions/checkout@v4
+        with:
+          path: ecom-infra
+
+      # The harness starts sibling service processes from their compiled
+      # entrypoints, so a fresh runner needs those repos and the two library
+      # tarballs. Paths are relative to the workspace root, exactly as locally.
+      - name: Checkout sibling repositories
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for repo in ecom-contracts ecom-messaging auth-svc catalog-svc cart-svc order-svc analytics-svc notify-svc search-svc; do
+            gh repo clone "${{ github.repository_owner }}/$repo" "$repo" -- --depth 1
+          done
+
+      # Local manifests use Windows separators in `file:` dependency specifiers.
+      # Normalize them on the runner only; no repository file is changed.
+      - name: Normalize local tarball paths for Linux
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const repos = ['ecom-infra', 'auth-svc', 'catalog-svc', 'cart-svc', 'order-svc',
+            'analytics-svc', 'notify-svc', 'search-svc'];
+          for (const repo of repos) {
+            const path = `${repo}/package.json`;
+            if (!fs.existsSync(path)) continue;
+            const pkg = JSON.parse(fs.readFileSync(path, 'utf8'));
+            for (const section of ['dependencies', 'devDependencies']) {
+              for (const [name, spec] of Object.entries(pkg[section] ?? {})) {
+                if (typeof spec === 'string' && spec.startsWith('file:..\\')) {
+                  pkg[section][name] = spec.replaceAll('\\', '/');
+                }
+              }
+            }
+            fs.writeFileSync(path, `${JSON.stringify(pkg, null, 2)}\n`);
+          }
+          NODE
+
+      - name: Install pnpm ${{ env.PNPM_VERSION }}
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          run_install: false
+
+      - name: Install Node ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: |
+            ecom-infra/pnpm-lock.yaml
+            auth-svc/pnpm-lock.yaml
+            catalog-svc/pnpm-lock.yaml
+            cart-svc/pnpm-lock.yaml
+            order-svc/pnpm-lock.yaml
+            analytics-svc/pnpm-lock.yaml
+            notify-svc/pnpm-lock.yaml
+            search-svc/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: |
+          set -euo pipefail
+          pnpm --dir ecom-infra install --ignore-workspace --no-frozen-lockfile
+          for repo in auth-svc catalog-svc cart-svc order-svc analytics-svc notify-svc search-svc; do
+            pnpm --dir "$repo" install --ignore-workspace --no-frozen-lockfile
+          done
+
+      - name: Bring up the compose stack
+        run: |
+          docker compose -f ecom-infra/docker-compose.yml up -d
+          pnpm --dir ecom-infra verify
+
+      - name: Run the event-flow harness (strict)
+        working-directory: ecom-infra
+        run: pnpm e2e:flow -- --require-live
+
+      - name: Collect harness logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-service-logs
+          path: ecom-infra/.tmp/e2e/*.log
+          if-no-files-found: warn
+
+      - name: Tear down compose
+        if: always()
+        run: docker compose -f ecom-infra/docker-compose.yml down
