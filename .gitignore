@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+.next/
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# Test / coverage
+coverage/
+*.log
+
+# Infrastructure caches (re-downloadable, and large)
+.terraform/
+*.tfstate
+*.tfstate.*
+.venv/
+__pycache__/
+*.pyc
+
+# Local tool state
+.fallow/
+.lyzo/
+.tmp/
+
+# Secrets — each service owns its own .env; the mono repo never carries them.
+.env
+.env.*
+!.env.example
+!.env.example.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
